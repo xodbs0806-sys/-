@@ -1,7 +1,7 @@
 """Phase 4 Gemini 3-Way 하이브리드 Function Calling 챗봇 에이전트.
 
 통합 도구(Tools):
-1. tool_search_official_stats : 로컬 NumPy Vector DB(RAG) 기반 43개국 공식 거시·직무군·세부직무 통계 조회
+1. tool_search_official_stats : 로컬 NumPy Vector DB(RAG) 기반 43개국 공식 거시·직무군·세부직무 통계, 워킹홀리데이·청년교류제도(YMS) 비자 조건, 한국산업인력공단 청년 해외취업자 통계(2013~2025) 조회
 2. tool_calculate_stats       : Pandas 통계 엔진 기반 다조건 순위 필터링(rank) 및 국가 간 비교(compare)
 3. tool_search_realtime_web   : Serper API 기반 비자 요건·생활비·현업 초세부 직무 실시간 영문 웹 검색
 """
@@ -32,8 +32,7 @@ def _get_genai_client() -> genai.Client:
     with _CLIENT_LOCK:
         if not config.GEMINI_API_KEY or config.GEMINI_API_KEY == "your_gemini_api_key_here":
             raise PermissionError(
-                ".env 파일에 유효한 GEMINI_API_KEY가 설정되어 있지 않습니다. "
-                ".env.example을 참고해 키를 등록한 뒤 서버를 다시 시작해 주세요."
+                "AI 키가 설정되지 않았어요. .env 파일에 유효한 GEMINI_API_KEY를 등록한 뒤 서버를 다시 시작해 주세요."
             )
         if _GENAI_CLIENT is None:
             _GENAI_CLIENT = genai.Client(api_key=config.GEMINI_API_KEY)
@@ -45,6 +44,15 @@ def _is_rate_limit_error(exc: Exception) -> bool:
         return True
     msg = str(exc).lower()
     return any(tok in msg for tok in ("429", "resource_exhausted", "resourceexhausted", "quota", "rate limit"))
+
+
+def _is_server_error(exc: Exception) -> bool:
+    if isinstance(exc, errors.ServerError):
+        return True
+    code = getattr(exc, "code", None)
+    if isinstance(code, int) and 500 <= code < 600:
+        return True
+    return False
 
 
 def _build_system_instruction(active_iso: str) -> str:
@@ -66,7 +74,7 @@ def _build_system_instruction(active_iso: str) -> str:
         "[반드시 지켜야 할 불변 규칙]\n"
         "1. 문맥 지시어 해석: 질문에 '이 나라', '여기', '현재 국가', '현지' 같은 지시어가 있거나 국가명이 생략된 경우, "
         "반드시 위 active_country 국가로 해석하여 도구를 호출하라.\n"
-        "2. 공식 수치 추측 금지: 청년 고용률, 실업률, 국가/직무군/세부직무 공식 평균 임금 및 초봉은 절대 임의로 추측하지 말고, "
+        "2. 공식 수치 추측 금지: 청년 고용률, 실업률, 국가/직무군/세부직무 공식 평균 임금·초봉, 워킹홀리데이·청년교류제도(YMS) 비자 조건(협정 유무·신청 만 나이·인원·신청 시기·체류 기간·취업/어학 제한), 한국산업인력공단 청년 해외취업자 통계(2013~2025)는 절대 임의로 추측하지 말고, "
         "반드시 `tool_search_official_stats` 또는 `tool_calculate_stats` 호출 결과만 정확히 인용하라.\n"
         "3. 조건부 순위·비교 연산: '고용률 OO% 이상', '한국보다 임금이 높은 나라 Top N', '여러 국가 비교' 질문에는 "
         "반드시 `tool_calculate_stats`를 호출하여 정확한 계산 결과를 제시하라.\n"
@@ -79,14 +87,21 @@ def _build_system_instruction(active_iso: str) -> str:
         "   - 대시보드 공식 통계상의 상위/유사 세부 직무(예: 증권·금융상품 세일즈 등) 평균 연봉·초봉·청년 기준 연령 제시\n"
         "   ### 2. 현업 실시간 시장 동향 (웹 검색)\n"
         "   - 실시간 웹 검색으로 파악한 현업 세부 직무 연봉 밴드·보너스·채용 특징 정리 및 하단에 참고 링크 첨부\n"
-        "6. 색인 외 주제(비자·물가·생활비·세금·채용동향·미수록 세부직무 등) 질문 시 검색 및 링크 제시 의무: "
-        "로컬 공식 통계 색인(고용률·실업률·국가/직무 연봉)에 포함되지 않은 내용—예를 들어 취업 비자·체류 자격 요건, 현지 물가·월세·생활비, "
-        "세금·실수령액, 워킹홀리데이, 최신 채용 공고·동향, 세부직무 미수록 국가의 직무 정보 등—을 질문받으면 반드시 `tool_search_realtime_web`을 호출하라 "
+        "6. 워킹홀리데이·공단 해외취업 통계 우선 조회 원칙: "
+        "워킹홀리데이(영국은 청년교류제도 YMS)의 협정 유무·신청 나이·모집인원·신청 시기·최대 체류 기간·취업/어학 제한과 "
+        "한국산업인력공단 청년 해외취업 인원·순위·누적 통계(2013~2025) 질문은 반드시 먼저 `tool_search_official_stats`로 로컬 공식 문서를 찾아 그 값을 그대로 인용하라 "
+        "(특정 국가가 아닌 전체 해외취업 1위 국가·연도별 합계 질문은 `iso_code='KOR'` 또는 `iso_code=''`로 조회). "
+        "웹 검색(`tool_search_realtime_web`)은 공식 문서에 없는 최신 공지(올해 세부 접수 일정 등)가 꼭 필요할 때만 보조로 호출하라. "
+        "만약 웹 검색 결과가 공식 문서와 다르면 반드시 공식 문서(재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준) 값을 우선하여 답하고, "
+        "워킹홀리데이 관련 답변 끝에는 \"최신 공고는 대사관·워킹홀리데이 인포센터에서 확인하세요.\" 한 줄을 붙여라.\n"
+        "7. 색인 외 주제(일반 취업비자·물가·생활비·세금·채용동향·미수록 세부직무 등) 질문 시 검색 및 링크 제시 의무: "
+        "로컬 공식 통계 색인(고용률·실업률·국가/직무 연봉·워킹홀리데이·공단 해외취업 통계)에 포함되지 않은 내용—예를 들어 일반 취업 비자·체류 자격 요건, 현지 물가·월세·생활비, "
+        "세금·실수령액, 최신 채용 공고·동향, 세부직무 미수록 국가의 직무 정보 등—을 질문받으면 반드시 `tool_search_realtime_web`을 호출하라 "
         "(공식 통계와 함께 비교할 필요가 있으면 `tool_search_official_stats` 병행 호출). "
-        "그리고 답변 마지막에 반드시 `### 참고 및 상세 확인 링크` 소제목을 달고, 사용자가 해당 내용을 직접 찾아볼 수 있도록 검색 결과의 실제 출처를 "
+        "그리고 실시간 웹 검색을 호출한 답변 마지막에는 반드시 `### 참고 및 상세 확인 링크` 소제목을 달고, 검색 결과의 실제 출처를 "
         "`- [사이트·문서 제목](URL)` 형식의 클릭 가능한 마크다운 링크(2~4개, 대괄호 `[]`가 제목 안에 있으면 소괄호 `()`로 치환)로 함께 제시하라. "
         "검색 결과에 없는 가짜 URL을 임의로 지어내지 마라.\n"
-        "7. 어조 및 형식: 대학생·취업준비생 눈높이에 맞춰 핵심 수치를 굵게(**수치**) 강조하고 간결·구조화된 한국어로 답변하라."
+        "8. 어조 및 형식: 대학생·취업준비생 눈높이에 맞춰 핵심 수치를 굵게(**수치**) 강조하고 간결·구조화된 한국어로 답변하라."
     )
 
 
@@ -152,6 +167,7 @@ def generate_chat_reply(
             "reply": "질문 내용을 입력해 주세요.",
             "used_tools": [],
             "sources": [],
+            "model_used": "",
         }
 
     active_iso = (active_country or "KOR").strip().upper()
@@ -166,6 +182,7 @@ def generate_chat_reply(
                 "reply": cached_resp["reply"],
                 "used_tools": list(cached_resp["used_tools"]),
                 "sources": [dict(s) for s in cached_resp["sources"]],
+                "model_used": cached_resp.get("model_used", config.GEMINI_CHAT_MODEL),
             }
 
     used_tools: list[str] = []
@@ -180,11 +197,11 @@ def generate_chat_reply(
     # 요청 스코프 Tool 3종 정의 (스레드 안전 기록 보장)
     # ------------------------------------------------------------------
     def tool_search_official_stats(query: str, iso_code: str = "") -> dict[str, Any]:
-        """대시보드와 동일한 43개국 공식 청년 고용률, 실업률, 명목/PPP 평균 연봉, 10대 직무군, 세부 직무(초봉·평균연봉) 및 청년 기준 연령(youth_age_range)을 로컬 공식 통계 Vector DB(RAG)에서 검색한다.
+        """대시보드와 동일한 43개국 공식 청년 고용률, 실업률, 명목/PPP 평균 연봉, 10대 직무군, 세부 직무(초봉·평균연봉), 청년 기준 연령(youth_age_range)뿐만 아니라 워킹홀리데이·청년교류제도(YMS) 비자 조건(나이·인원·신청 시기·체류·취업/어학 제한)과 한국산업인력공단 청년 해외취업자 통계(2013~2025)를 로컬 공식 통계 Vector DB(RAG)에서 검색한다.
 
         Args:
-            query: 검색할 한국어 질의어 (예: '미국 증권 금융 세일즈 공식 연봉과 청년 기준 연령').
-            iso_code: 특정 국가 조회 시 대문자 ISO-3 국가 코드 (예: 'USA', 'DEU', 'KOR', 'SGP'). 전체 검색 시 빈 문자열 ''.
+            query: 검색할 한국어 질의어 (예: '호주 워킹홀리데이 나이 제한 인원', '2025년 한국 청년 해외취업 국가 순위', '미국 증권 금융 세일즈 공식 연봉').
+            iso_code: 특정 국가 조회 시 대문자 ISO-3 국가 코드 (예: 'AUS', 'JPN', 'USA', 'KOR'). 전체 해외취업 순위·요약은 'KOR' 또는 빈 문자열 ''.
         """
         _record_tool("tool_search_official_stats")
         target_iso = iso_code.strip().upper() if iso_code and iso_code.strip() else None
@@ -283,7 +300,6 @@ def generate_chat_reply(
 
     system_instruction = _build_system_instruction(active_iso)
     normalized_history = _normalize_history(history)
-    client = _get_genai_client()
 
     gen_config = types.GenerateContentConfig(
         system_instruction=system_instruction,
@@ -299,42 +315,109 @@ def generate_chat_reply(
         ),
     )
 
-    # 429 에러 방어: 429 발생 시 2초 대기 후 1회 자동 재시도
-    for attempt in range(2):
-        try:
-            chat_session = client.chats.create(
-                model=config.GEMINI_CHAT_MODEL,
-                config=gen_config,
-                history=normalized_history,
-            )
-            response = chat_session.send_message(clean_msg)
-            reply_text = (response.text or "").strip()
-            if not reply_text:
-                reply_text = "분석 결과를 생성했으나 텍스트 응답이 비어 있습니다. 질문을 조금 더 구체적으로 입력해 주세요."
-            else:
-                reply_text = _ensure_reference_links_in_reply(reply_text, used_tools, sources)
+    primary_model = (config.GEMINI_CHAT_MODEL or "gemini-3.5-flash-lite").strip()
+    fallback_model = (getattr(config, "GEMINI_FALLBACK_MODEL", "") or "gemini-3.8-flash").strip()
 
-            result_payload = {
-                "reply": reply_text,
-                "used_tools": list(used_tools),
-                "sources": list(sources),
-            }
+    try:
+        client = _get_genai_client()
+    except PermissionError as exc:
+        return {
+            "reply": str(exc),
+            "used_tools": list(used_tools),
+            "sources": list(sources),
+            "model_used": "",
+        }
+    except Exception as exc:
+        return {
+            "reply": (
+                f"AI 응답 생성 준비 중 오류가 발생했습니다({type(exc).__name__}). "
+                "잠시 후 다시 시도해 주세요."
+            ),
+            "used_tools": list(used_tools),
+            "sources": list(sources),
+            "model_used": "",
+        }
+
+    def _invoke_model_once(model_name: str) -> dict[str, Any]:
+        chat_session = client.chats.create(
+            model=model_name,
+            config=gen_config,
+            history=normalized_history,
+        )
+        response = chat_session.send_message(clean_msg)
+        raw_reply = (response.text or "").strip()
+        is_empty_reply = not raw_reply
+        if is_empty_reply:
+            reply_text = "분석 결과를 생성했으나 텍스트 응답이 비어 있습니다. 질문을 조금 더 구체적으로 입력해 주세요."
+        else:
+            reply_text = _ensure_reference_links_in_reply(raw_reply, used_tools, sources)
+
+        result_payload = {
+            "reply": reply_text,
+            "used_tools": list(used_tools),
+            "sources": list(sources),
+            "model_used": model_name,
+        }
+        # 빈 답은 캐시에 저장하지 않음 (재질문 시 다시 호출되도록 보장)
+        if not is_empty_reply:
             with _CHAT_CACHE_LOCK:
                 CHAT_RESPONSE_CACHE[cache_key] = result_payload
-            return {
-                "reply": result_payload["reply"],
-                "used_tools": list(result_payload["used_tools"]),
-                "sources": [dict(s) for s in result_payload["sources"]],
-            }
+        return {
+            "reply": result_payload["reply"],
+            "used_tools": list(result_payload["used_tools"]),
+            "sources": [dict(s) for s in result_payload["sources"]],
+            "model_used": model_name,
+        }
+
+    # 1) 기본 모델 실행 (429는 2초 대기 후 1회 재시도, 5xx ServerError는 1.5초 대기 후 1회 재시도 -> 실패 시 대체 모델 1회 시도)
+    rate_limit_retried = False
+    server_err_retried = False
+    last_model_used = primary_model
+
+    while True:
+        try:
+            last_model_used = primary_model
+            return _invoke_model_once(primary_model)
         except PermissionError as exc:
             return {
                 "reply": str(exc),
                 "used_tools": list(used_tools),
                 "sources": list(sources),
+                "model_used": last_model_used,
             }
         except Exception as exc:
+            if _is_server_error(exc):
+                if not server_err_retried:
+                    server_err_retried = True
+                    time.sleep(1.5)
+                    continue
+                # 기본 모델이 5xx를 2번 연속 내면 대체 모델(GEMINI_FALLBACK_MODEL)로 1회 더 시도
+                if fallback_model and fallback_model != primary_model:
+                    try:
+                        last_model_used = fallback_model
+                        return _invoke_model_once(fallback_model)
+                    except PermissionError as fb_perm_exc:
+                        return {
+                            "reply": str(fb_perm_exc),
+                            "used_tools": list(used_tools),
+                            "sources": list(sources),
+                            "model_used": last_model_used,
+                        }
+                    except Exception as fb_exc:
+                        exc = fb_exc
+                return {
+                    "reply": (
+                        f"현재 AI 서버가 일시적으로 혼잡합니다({type(exc).__name__}). "
+                        "잠시 후 다시 질문해 주세요."
+                    ),
+                    "used_tools": list(used_tools),
+                    "sources": list(sources),
+                    "model_used": last_model_used,
+                }
+
             if _is_rate_limit_error(exc):
-                if attempt == 0:
+                if not rate_limit_retried:
+                    rate_limit_retried = True
                     time.sleep(2.0)
                     continue
                 return {
@@ -344,7 +427,9 @@ def generate_chat_reply(
                     ),
                     "used_tools": list(used_tools),
                     "sources": list(sources),
+                    "model_used": last_model_used,
                 }
+
             return {
                 "reply": (
                     f"AI 응답 생성 중 일시적인 통신 오류가 발생했습니다({type(exc).__name__}). "
@@ -352,10 +437,5 @@ def generate_chat_reply(
                 ),
                 "used_tools": list(used_tools),
                 "sources": list(sources),
+                "model_used": last_model_used,
             }
-
-    return {
-        "reply": "일시적인 요청 지연이 발생했습니다. 잠시 후 다시 시도해 주세요.",
-        "used_tools": list(used_tools),
-        "sources": list(sources),
-    }

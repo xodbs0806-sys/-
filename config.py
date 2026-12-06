@@ -16,7 +16,8 @@ load_dotenv(dotenv_path=ENV_PATH)
 # ---------------------------------------------------------------------------
 GEMINI_API_KEY: str = (os.getenv("GEMINI_API_KEY") or "").strip()
 SERPER_API_KEY: str = (os.getenv("SERPER_API_KEY") or "").strip()
-GEMINI_CHAT_MODEL: str = (os.getenv("GEMINI_CHAT_MODEL") or "gemini-2.5-flash").strip()
+GEMINI_CHAT_MODEL: str = (os.getenv("GEMINI_CHAT_MODEL") or "gemini-3.5-flash-lite").strip()
+GEMINI_FALLBACK_MODEL: str = (os.getenv("GEMINI_FALLBACK_MODEL") or "gemini-3.8-flash").strip()
 GEMINI_EMBED_MODEL: str = (os.getenv("GEMINI_EMBED_MODEL") or "gemini-embedding-001").strip()
 
 # ---------------------------------------------------------------------------
@@ -69,6 +70,7 @@ class Config:
     GEMINI_API_KEY: str = GEMINI_API_KEY
     SERPER_API_KEY: str = SERPER_API_KEY
     GEMINI_CHAT_MODEL: str = GEMINI_CHAT_MODEL
+    GEMINI_FALLBACK_MODEL: str = GEMINI_FALLBACK_MODEL
     GEMINI_EMBED_MODEL: str = GEMINI_EMBED_MODEL
 
     BASE_DIR: Path = BASE_DIR

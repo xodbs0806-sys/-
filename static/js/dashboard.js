@@ -12,18 +12,21 @@
   const METRIC_META = {
     employment: {
       label: "청년 고용률 (%)",
+      shortLabel: "청년 고용률",
       unit: "%",
       colors: ["#dbeafe", "#93c5fd", "#3b82f6", "#1d4ed8", "#1e3a8a"],
       format: (v) => `${Number(v).toFixed(1)}%`,
     },
     wage_nominal: {
       label: "전 연령 명목 평균 연봉 (USD)",
+      shortLabel: "전 연령 명목 평균 임금",
       unit: "USD",
       colors: ["#e0f2fe", "#7dd3fc", "#0284c7", "#0369a1", "#0c4a6e"],
       format: (v) => `$${Math.round(Number(v)).toLocaleString()}`,
     },
     wage_ppp: {
       label: "전 연령 물가보정(PPP) 실질 연봉 (USD)",
+      shortLabel: "전 연령 물가보정(PPP) 임금",
       unit: "USD PPP",
       colors: ["#ccfbf1", "#5eead4", "#0d9488", "#0f766e", "#134e4a"],
       format: (v) => `$${Math.round(Number(v)).toLocaleString()}`,
@@ -45,6 +48,16 @@
 
   const DEFAULT_MAP_ZOOM = 1.18;
   const DEFAULT_MAP_CENTER = [16, 22];
+  const REGION_FILTER_SPECS = [
+    { key: "all", label: "전체", defaultCount: 43, subRegions: null, center: [...DEFAULT_MAP_CENTER], zoom: DEFAULT_MAP_ZOOM },
+    { key: "asia", label: "아시아", defaultCount: 6, subRegions: new Set(["동아시아", "동남아시아"]), center: [115, 19], zoom: 2.08 },
+    { key: "europe", label: "유럽", defaultCount: 26, subRegions: new Set(["서유럽", "북유럽", "남유럽", "동유럽"]), center: [10, 53], zoom: 3.35 },
+    { key: "north_america", label: "북미", defaultCount: 2, subRegions: new Set(["북미"]), center: [-101, 49], zoom: 2.25 },
+    { key: "latin_america", label: "중남미", defaultCount: 4, subRegions: new Set(["중남미"]), center: [-83, -11], zoom: 1.82 },
+    { key: "oceania", label: "오세아니아", defaultCount: 2, subRegions: new Set(["오세아니아"]), center: [152, -32], zoom: 3.0 },
+    { key: "middle_east", label: "중동", defaultCount: 3, subRegions: new Set(["중동", "서아시아"]), center: [42, 31], zoom: 3.8 },
+  ];
+  const REGION_SPEC_MAP = Object.fromEntries(REGION_FILTER_SPECS.map((r) => [r.key, r]));
   const LARGE_AREA_ISOS = new Set(["USA", "CAN", "AUS", "CHN"]);
   const MEDIUM_LARGE_ISOS = new Set([
     "MEX", "COL", "CHL", "TUR", "IDN", "FRA", "ESP", "SWE",
@@ -65,12 +78,17 @@
     currentMetric: "employment",
     currentWageBasis: "nominal", // 'nominal' | 'ppp'
     overviewCountries: [],
+    oecdAverage: null,
+    korBaseline: null,
+    detailSourceExpanded: false,
     echartsNameToIso: {},
     activeDetail: null,
     selectedJobGroupId: null,
     worldMapReady: false,
     mapZoom: DEFAULT_MAP_ZOOM,
     mapCenter: [...DEFAULT_MAP_CENTER],
+    regionFilter: "all", // 'all' | 'asia' | 'europe' | 'north_america' | 'latin_america' | 'oceania' | 'middle_east'
+    miniRankSortDir: "desc", // 'desc' | 'asc'
     rankSortCol: "youth_employment_rate",
     rankSortDir: "desc", // 'desc' | 'asc'
     rankScope: "all", // 'all' | 'oecd' | 'non_oecd'
@@ -80,6 +98,8 @@
     customPreset: "balanced", // 'balanced' | 'easy_job' | 'high_wage' | 'wh_start' | 'custom'
     customWeights: { emp: 5, unemp: 5, wage: 5 },
     customWageMode: "youth", // 'youth' | 'all_age_ppp'
+    customView: "list", // 'list' | 'card'
+    customSort: "score", // 'score' | 'emp' | 'unemp' | 'wage' | 'name'
     customShowAll: false,
     whOnly: false,
     userAge: null,
@@ -123,7 +143,17 @@
   let resizeRafId = null;
   let countryRequestSeq = 0;
 
+  function updateMastheadHeightVar() {
+    const mastheadEl = document.getElementById("topMasthead") || document.querySelector(".top-masthead");
+    if (!mastheadEl) return;
+    const h = Math.ceil(mastheadEl.getBoundingClientRect().height);
+    if (h > 0) {
+      document.documentElement.style.setProperty("--masthead-h", `${h}px`);
+    }
+  }
+
   function scheduleChartsResize() {
+    updateMastheadHeightVar();
     if (resizeRafId !== null) {
       cancelAnimationFrame(resizeRafId);
     }
@@ -167,34 +197,82 @@
     return `${sign}${num.toFixed(1)}${suffix}`;
   }
 
-  function setChatbotExpanded(expanded) {
+  function setChatbotUnread(hasUnread) {
+    const unreadDot = document.getElementById("chatbotUnreadDot");
+    if (unreadDot) {
+      unreadDot.hidden = !hasUnread;
+    }
+  }
+  window.setChatbotUnread = setChatbotUnread;
+
+  function isChatbotExpanded() {
     const dock = document.getElementById("aiChatbotDock");
-    const rightCol = document.getElementById("rightDetailColumn");
-    const toggleHeader = document.getElementById("chatbotToggleHeader");
-    const toggleBtn = document.getElementById("chatbotToggleBtn");
+    return Boolean(dock && !dock.classList.contains("collapsed"));
+  }
+  window.isChatbotExpanded = isChatbotExpanded;
+
+  function setChatbotExpanded(expanded, opts = {}) {
+    const dock = document.getElementById("aiChatbotDock");
+    const fab = document.getElementById("chatbotFab");
+    const fabIcon = document.getElementById("chatbotFabIcon");
+    const inputEl = document.getElementById("chatInput");
     if (!dock) return;
 
     const isExpanded = Boolean(expanded);
     dock.classList.toggle("collapsed", !isExpanded);
-    if (rightCol) {
-      rightCol.classList.toggle("chat-expanded", isExpanded);
+    dock.setAttribute("aria-hidden", isExpanded ? "false" : "true");
+
+    if (fab) {
+      fab.classList.toggle("is-open", isExpanded);
+      fab.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+      fab.setAttribute(
+        "aria-label",
+        isExpanded ? "AI에게 질문 대화창 닫기" : "AI에게 질문 대화창 열기"
+      );
     }
-    if (toggleHeader) {
-      toggleHeader.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+    if (fabIcon) {
+      fabIcon.textContent = isExpanded ? "×" : "💬";
     }
-    if (toggleBtn) {
-      toggleBtn.textContent = isExpanded ? "접기 ▼" : "열기 ▲";
+
+    if (isExpanded) {
+      setChatbotUnread(false);
+      if (opts.focusInput !== false && inputEl) {
+        requestAnimationFrame(() => {
+          inputEl.focus();
+        });
+      }
+    } else if (opts.returnFocus && fab) {
+      requestAnimationFrame(() => {
+        fab.focus();
+      });
     }
-    scheduleChartsResize();
   }
   window.setChatbotExpanded = setChatbotExpanded;
 
+  const ALLOWED_QUERY_METRICS = new Set(["employment", "wage_nominal", "wage_ppp"]);
+  const ALLOWED_QUERY_VIEWS = new Set(["table", "scatter", "custom_rank", "compare", "hrdk"]);
+
   /* ---------------- 1. 초기화 및 로컬 GeoJSON 로드 ---------------- */
   async function initDashboard() {
+    updateMastheadHeightVar();
     const mapDom = document.getElementById("worldMapChart");
     const jobDom = document.getElementById("jobGroupChart");
     mapChart = echarts.init(mapDom);
     jobChart = echarts.init(jobDom);
+
+    const searchParams = new URLSearchParams(window.location.search || "");
+    const initialMetricParam = (searchParams.get("metric") || "").trim().toLowerCase();
+    const initialViewParam = (searchParams.get("view") || "").trim().toLowerCase();
+    const initialCountryParam = (searchParams.get("country") || "").trim().toUpperCase();
+
+    if (ALLOWED_QUERY_METRICS.has(initialMetricParam)) {
+      state.currentMetric = initialMetricParam;
+      document.querySelectorAll(".metric-toggle-btn").forEach((b) => {
+        const active = b.getAttribute("data-metric") === state.currentMetric;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
 
     bindUIEvents();
 
@@ -208,8 +286,27 @@
       state.worldMapReady = true;
 
       await loadOverview(state.currentMetric);
-      applyHashRankState({ scrollIfMatched: true });
-      await selectCountry("KOR", { skipMapRefresh: false, zoomToCountry: false });
+      const hasExplicitView = ALLOWED_QUERY_VIEWS.has(initialViewParam);
+      const hashMatched = applyHashRankState({ scrollIfMatched: false });
+
+      if (hasExplicitView && state.bottomView !== initialViewParam) {
+        switchBottomView(initialViewParam, { updateHash: !window.location.hash });
+      }
+
+      const validCountryHit = initialCountryParam
+        ? (state.overviewCountries || []).some((c) => c.iso_code === initialCountryParam)
+        : false;
+      const startIso = validCountryHit ? initialCountryParam : "KOR";
+      await selectCountry(startIso, { skipMapRefresh: false, zoomToCountry: startIso !== "KOR" });
+
+      if ((hasExplicitView && initialViewParam !== "table") || (!hasExplicitView && hashMatched)) {
+        const sectionEl = document.getElementById("fullRankingSection");
+        if (sectionEl) {
+          requestAnimationFrame(() => {
+            sectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
+      }
     } catch (err) {
       console.error("[Dashboard Init Error]", err);
       mapDom.innerHTML = `<div style="padding:24px;color:#b91c1c;font-weight:700;">세계 지도 데이터를 불러오지 못했습니다: ${escapeHtml(err.message)}</div>`;
@@ -220,6 +317,10 @@
       const ro = new ResizeObserver(() => scheduleChartsResize());
       ro.observe(mapDom);
       ro.observe(jobDom);
+      const mastheadEl = document.getElementById("topMasthead");
+      if (mastheadEl) {
+        ro.observe(mastheadEl);
+      }
     }
   }
 
@@ -232,6 +333,8 @@
     const payload = await resp.json();
     state.currentMetric = payload.metric;
     state.overviewCountries = payload.countries || [];
+    state.oecdAverage = payload.oecd_average || state.oecdAverage || null;
+    state.korBaseline = payload.kor_baseline || state.korBaseline || null;
     if (payload.hrdk_overseas) {
       state.hrdkOverseas = payload.hrdk_overseas;
       validateAndInitHrdkData(state.hrdkOverseas);
@@ -242,7 +345,8 @@
       state.echartsNameToIso[c.echarts_name] = c.iso_code;
     });
 
-    // 지도 지표 변경 시 하단 전체 순위표 정렬 기준 및 점 그래프 임금 축 자동 동기화
+    // 지도 지표 변경 시 미니 순위·하단 전체 순위표 정렬 기준 및 점 그래프 임금 축 자동 동기화
+    state.miniRankSortDir = "desc";
     state.rankSortCol = METRIC_TO_SORT_COL[state.currentMetric] || "youth_employment_rate";
     state.rankSortDir = "desc";
     if (state.currentMetric === "wage_nominal" || state.currentMetric === "wage_ppp") {
@@ -252,10 +356,12 @@
       });
     }
 
+    syncRegionFilterChips();
     populateCountryDropdown(state.overviewCountries, document.getElementById("countryFilterInput").value);
     populateComparePicker(state.compareSearchKw);
     syncAgeAndWhInputsToDom();
-    renderTopRankStrip(state.overviewCountries, state.currentMetric);
+    renderCompareBasketBtn();
+    renderMiniRankList();
     renderFullRankingTable();
     renderCustomRanking();
     renderCompareView({ skipChartResize: state.bottomView !== "compare" });
@@ -266,6 +372,56 @@
     renderWorldMap();
   }
 
+  function matchesRegionFilter(country, regionKey = state.regionFilter) {
+    if (!regionKey || regionKey === "all") return true;
+    const spec = REGION_SPEC_MAP[regionKey];
+    if (!spec || !spec.subRegions) return true;
+    return spec.subRegions.has(String((country && country.region) || "").trim());
+  }
+
+  function syncRegionFilterChips() {
+    const allCountries = state.overviewCountries || [];
+    const countByKey = {};
+    REGION_FILTER_SPECS.forEach((spec) => {
+      countByKey[spec.key] =
+        allCountries.length > 0
+          ? allCountries.filter((c) => matchesRegionFilter(c, spec.key)).length
+          : spec.defaultCount;
+    });
+
+    document.querySelectorAll(".region-chip[data-region]").forEach((btn) => {
+      const key = btn.getAttribute("data-region");
+      const spec = REGION_SPEC_MAP[key];
+      if (!spec) return;
+      const isActive = key === state.regionFilter;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+      btn.textContent = `${spec.label} ${countByKey[key]}`;
+    });
+  }
+
+  function setRegionFilter(regionKey, opts = {}) {
+    const nextKey = REGION_SPEC_MAP[regionKey] ? regionKey : "all";
+    const spec = REGION_SPEC_MAP[nextKey];
+    state.regionFilter = nextKey;
+
+    if (opts.updateViewport !== false) {
+      state.mapCenter = [...spec.center];
+      state.mapZoom = spec.zoom;
+    }
+
+    syncRegionFilterChips();
+    renderMiniRankList();
+    renderFullRankingTable();
+    renderCustomRanking();
+    if (state.bottomView === "scatter") {
+      renderScatterPlot(true);
+    }
+    if (opts.refreshMap !== false) {
+      renderWorldMap();
+    }
+  }
+
   function renderWorldMap() {
     if (!state.worldMapReady || !mapChart) return;
 
@@ -273,25 +429,81 @@
     const values = state.overviewCountries.map((c) => Number(c.value));
     const minVal = values.length ? Math.min(...values) : 0;
     const maxVal = values.length ? Math.max(...values) : 100;
+    const hasRegionFilter = state.regionFilter !== "all";
 
-    document.getElementById("activeMetricDesc").innerHTML =
-      `현재 지도 지표: <strong>${escapeHtml(meta.label)}</strong> — 국가 폴리곤 또는 소형국 핀(●)을 클릭하면 우측 상세 패널이 갱신됩니다.`;
+    const activeDescEl = document.getElementById("activeMetricDesc");
+    if (activeDescEl) {
+      activeDescEl.textContent = "나라를 누르면 오른쪽에 자세히 나와요";
+    }
 
-    // Series 1: 43개국 Choropleth Map 데이터
+    const mapDefEl = document.getElementById("mapChartDefText");
+    const mapCautionEl = document.getElementById("mapChartCautionText");
+    const mapSourceEl = document.getElementById("mapChartSourceText");
+    if (state.currentMetric === "wage_nominal" || state.currentMetric === "wage_ppp") {
+      if (mapDefEl) {
+        mapDefEl.textContent =
+          "전 연령 평균 연봉 (명목 = 시장 환율 달러, PPP = 나라별 물가 차이를 반영한 달러)";
+      }
+      if (mapCautionEl) {
+        mapCautionEl.textContent =
+          "주의: 앱 초기 입력값이라 OECD 공식 평균 연봉(Average annual wages)과 기준이 달라요";
+        mapCautionEl.hidden = false;
+      }
+      if (mapSourceEl) {
+        mapSourceEl.textContent =
+          "자료: 앱 초기 입력 테이블(data/oecd_plus_macro.csv) — 데이터 출처 창 4번 참고";
+      }
+    } else {
+      if (mapDefEl) {
+        mapDefEl.textContent =
+          "청년 인구 중 일하는 사람의 비율(%) · 대부분 만 15~29세 (스페인·영국·미국·아이슬란드 16~29세, 중국 16~24세)";
+      }
+      if (mapCautionEl) {
+        mapCautionEl.hidden = true;
+      }
+      if (mapSourceEl) {
+        mapSourceEl.textContent =
+          "자료: OECD Data Explorer 2025(OECD 38개국) · 비OECD 5개국은 데이터 출처 창의 각국 자료(2024~2025)";
+      }
+    }
+
+    const geoRegions = [];
+
+    // Series 1: 43개국 Choropleth Map 데이터 (지역 필터 활성 시 지역 밖 국가는 투명도 약 0.35로 흐림 처리)
     const mapSeriesData = state.overviewCountries.map((c) => {
       const isSelected = c.iso_code === window.ACTIVE_COUNTRY_ISO;
+      const inRegion = matchesRegionFilter(c, state.regionFilter);
+      if (hasRegionFilter && !inRegion) {
+        geoRegions.push({
+          name: c.echarts_name,
+          itemStyle: {
+            opacity: 0.35,
+            borderColor: "#cbd5e1",
+            borderWidth: 0.55,
+          },
+        });
+      }
+      let itemStyle;
+      if (isSelected) {
+        itemStyle = {
+          borderColor: "#f59e0b",
+          borderWidth: 2.3,
+          shadowBlur: 8,
+          shadowColor: "rgba(245, 158, 11, 0.55)",
+          opacity: hasRegionFilter && !inRegion ? 0.55 : 1,
+        };
+      } else if (hasRegionFilter && !inRegion) {
+        itemStyle = {
+          opacity: 0.35,
+          borderColor: "#cbd5e1",
+          borderWidth: 0.55,
+        };
+      }
       return {
         name: c.echarts_name,
         value: c.value,
         countryData: c,
-        itemStyle: isSelected
-          ? {
-              borderColor: "#f59e0b",
-              borderWidth: 2.3,
-              shadowBlur: 8,
-              shadowColor: "rgba(245, 158, 11, 0.55)",
-            }
-          : undefined,
+        itemStyle,
       };
     });
 
@@ -300,10 +512,15 @@
     const pinnedEchartsNames = new Set(
       state.overviewCountries.filter((c) => c.is_small_marker).map((c) => c.echarts_name)
     );
+    const inRegionEchartsNames = new Set(
+      state.overviewCountries
+        .filter((c) => matchesRegionFilter(c, state.regionFilter))
+        .map((c) => c.echarts_name)
+    );
 
-    // Series 2: 소형국 및 핵심 관심국(is_small_marker=True) 좌표 핀
+    // Series 2: 선택 지역 내 소형국·핵심 관심국 핀 (물결 효과 유지)
     const scatterData = state.overviewCountries
-      .filter((c) => c.is_small_marker)
+      .filter((c) => c.is_small_marker && (!hasRegionFilter || matchesRegionFilter(c, state.regionFilter)))
       .map((c) => ({
         name: c.country_kr,
         value: [c.lon, c.lat, c.value],
@@ -314,6 +531,23 @@
           borderWidth: 1.5,
         },
       }));
+
+    // Series 3: 지역 필터 밖 소형국 핀 (클릭 가능하되 투명도 0.35로 흐림 처리)
+    const dimmedScatterData = hasRegionFilter
+      ? state.overviewCountries
+          .filter((c) => c.is_small_marker && !matchesRegionFilter(c, state.regionFilter))
+          .map((c) => ({
+            name: c.country_kr,
+            value: [c.lon, c.lat, c.value],
+            countryData: c,
+            itemStyle: {
+              color: c.iso_code === window.ACTIVE_COUNTRY_ISO ? "#dc2626" : "#f59e0b",
+              borderColor: "#ffffff",
+              borderWidth: 1,
+              opacity: 0.35,
+            },
+          }))
+      : [];
 
     const tooltipFormatter = (params) => {
       const c = params.data && params.data.countryData;
@@ -388,6 +622,7 @@
         zoom: state.mapZoom,
         center: state.mapCenter,
         scaleLimit: { min: 1.0, max: 12.0 },
+        regions: geoRegions,
         label: {
           show: isZoomedIn,
           color: "#1e293b",
@@ -399,6 +634,9 @@
           formatter: (params) => {
             const enName = params.name || "";
             if (!enName || pinnedEchartsNames.has(enName)) {
+              return "";
+            }
+            if (hasRegionFilter && !inRegionEchartsNames.has(enName)) {
               return "";
             }
             if (
@@ -417,6 +655,7 @@
           areaColor: "#e2e8f0",
           borderColor: "#cbd5e1",
           borderWidth: 0.65,
+          opacity: hasRegionFilter ? 0.45 : 1,
         },
         emphasis: {
           label: {
@@ -484,6 +723,16 @@
           },
           data: scatterData,
         },
+        {
+          name: "지역 밖 소형국 핀",
+          type: "scatter",
+          coordinateSystem: "geo",
+          geoIndex: 0,
+          zlevel: 1,
+          symbolSize: 8,
+          label: { show: false },
+          data: dimmedScatterData,
+        },
       ],
     };
 
@@ -524,32 +773,125 @@
       .join("");
   }
 
-  function renderTopRankStrip(countries, metric) {
-    const meta = METRIC_META[metric] || METRIC_META.employment;
-    document.getElementById("topRankLabel").textContent = `${meta.label} 상위 5개국`;
+  function renderMiniRankList() {
+    const listEl = document.getElementById("miniRankList");
+    if (!listEl) return;
 
-    const sortedAll = [...countries].sort((a, b) => Number(b.value) - Number(a.value));
-    const top5 = sortedAll.slice(0, 5);
-    const container = document.getElementById("topRankChips");
-    container.innerHTML = top5
-      .map((c, idx) => {
-        const activeCls = c.iso_code === window.ACTIVE_COUNTRY_ISO ? "active" : "";
-        return `
-          <button type="button" class="rank-chip ${activeCls}" data-iso="${escapeHtml(c.iso_code)}">
-            ${idx + 1}. ${escapeHtml(c.country_kr)} <strong>${meta.format(c.value)}</strong>
-          </button>
-        `;
-      })
-      .join("");
+    const allCountries = state.overviewCountries || [];
+    const metric = state.currentMetric || "employment";
+    const meta = METRIC_META[metric] || METRIC_META.employment;
+    const shortMetricName = meta.shortLabel || meta.label;
+    const regionSpec = REGION_SPEC_MAP[state.regionFilter] || REGION_SPEC_MAP.all;
+    const isAsc = state.miniRankSortDir === "asc";
+
+    const sortBtn = document.getElementById("miniRankSortBtn");
+    if (sortBtn) {
+      sortBtn.textContent = isAsc ? "낮은 순 ▲" : "높은 순 ▼";
+    }
+
+    // 43개국 전체 최댓값 고정 (지역을 바꿔도 막대 너비 기준 불변)
+    const allVals = allCountries.map((c) => Number(c.value)).filter((v) => Number.isFinite(v));
+    const maxVal43 = allVals.length ? Math.max(...allVals) : 0;
+
+    const sortedAllDesc = [...allCountries].sort((a, b) => {
+      const diff = Number(b.value) - Number(a.value);
+      if (diff !== 0) return diff;
+      return a.country_kr.localeCompare(b.country_kr, "ko");
+    });
 
     const jumpBtn = document.getElementById("jumpToFullRankBtn");
     if (jumpBtn) {
-      const korIdx = sortedAll.findIndex((c) => c.iso_code === "KOR");
+      const korIdx = sortedAllDesc.findIndex((c) => c.iso_code === "KOR");
       jumpBtn.textContent =
         korIdx >= 0
-          ? `전체 43개국 순위 보기 (한국 ${korIdx + 1}위) ↓`
+          ? `전체 ${allCountries.length || 43}개국 순위 보기 (한국 ${korIdx + 1}위) ↓`
           : "전체 43개국 순위 보기 ↓";
     }
+
+    const regionList = allCountries.filter((c) => matchesRegionFilter(c, state.regionFilter));
+    const filterInputEl = document.getElementById("countryFilterInput");
+    const kw = (filterInputEl ? filterInputEl.value : "").trim().toLowerCase();
+    const filteredList = kw
+      ? regionList.filter(
+          (c) =>
+            c.country_kr.toLowerCase().includes(kw) ||
+            c.iso_code.toLowerCase().includes(kw) ||
+            c.echarts_name.toLowerCase().includes(kw)
+        )
+      : regionList;
+
+    const titleEl = document.getElementById("topRankLabel");
+    if (titleEl) {
+      titleEl.textContent = `${shortMetricName} 순위 · ${regionSpec.label} ${filteredList.length}개국`;
+    }
+    const guideEl = document.getElementById("activeMetricDesc");
+    if (guideEl) {
+      guideEl.textContent = "나라를 누르면 오른쪽에 자세히 나와요";
+    }
+
+    const sortedList = [...filteredList].sort((a, b) => {
+      const diff = Number(a.value) - Number(b.value);
+      if (diff !== 0) return isAsc ? diff : -diff;
+      return a.country_kr.localeCompare(b.country_kr, "ko");
+    });
+
+    const buildMiniRowHtml = (c, rankLabel, opts = {}) => {
+      const isKor = c.iso_code === "KOR";
+      const isRef = Boolean(opts.isRef);
+      const isSelected = c.iso_code === window.ACTIVE_COUNTRY_ISO;
+      const valNum = Number(c.value);
+      const barPct =
+        maxVal43 > 0 && Number.isFinite(valNum)
+          ? Math.max(0, Math.min(100, (valNum / maxVal43) * 100))
+          : 0;
+      const rowCls = [
+        "mini-rank-row",
+        isKor && !isRef ? "is-kor" : "",
+        isRef ? "is-kor-ref" : "",
+        isSelected ? "is-selected" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const korBadgeHtml = isKor
+        ? `<span class="mini-rank-badge ${isRef ? "ref" : "kor"}">기준</span>`
+        : "";
+
+      return `
+        <button
+          type="button"
+          class="${rowCls}"
+          data-iso="${escapeHtml(c.iso_code)}"
+          title="${escapeHtml(c.country_kr)} 상세 보기"
+        >
+          <span class="mini-rank-bar" style="width: ${barPct.toFixed(2)}%;" aria-hidden="true"></span>
+          <span class="mini-rank-rank">${escapeHtml(String(rankLabel))}</span>
+          <span class="mini-rank-country">
+            <span class="mini-rank-name">${escapeHtml(c.country_kr)}</span>
+            <span class="mini-rank-iso">${escapeHtml(c.iso_code)}</span>
+            ${korBadgeHtml}
+          </span>
+          <strong class="mini-rank-val">${escapeHtml(meta.format(c.value))}</strong>
+        </button>
+      `;
+    };
+
+    const korObj = allCountries.find((c) => c.iso_code === "KOR") || null;
+    const hasKorInList = sortedList.some((c) => c.iso_code === "KOR");
+
+    let html = "";
+    if (sortedList.length === 0) {
+      html = `<div class="mini-rank-empty">${kw ? "검색 결과가 없어요" : "해당하는 나라가 없어요"}</div>`;
+      if (korObj) {
+        html += buildMiniRowHtml(korObj, "기준", { isRef: true });
+      }
+    } else {
+      html = sortedList.map((c, idx) => buildMiniRowHtml(c, idx + 1, { isRef: false })).join("");
+      if (!hasKorInList && korObj) {
+        html += buildMiniRowHtml(korObj, "기준", { isRef: true });
+      }
+    }
+
+    listEl.innerHTML = html;
   }
 
   function buildVsKoreaCellHtml(country, korBaseline, sortCol) {
@@ -654,9 +996,10 @@
       }
     });
 
-    // 1) 그룹 범위(전체 / OECD / 비OECD) 필터 후 순위 부여
+    // 1) 그룹 범위(전체 / OECD / 비OECD) 및 지역 필터 후 순위 부여
     const scopedList = allCountries
       .filter((c) => {
+        if (!matchesRegionFilter(c, state.regionFilter)) return false;
         if (state.rankScope === "oecd") return Boolean(c.is_oecd);
         if (state.rankScope === "non_oecd") return !c.is_oecd;
         return true;
@@ -675,67 +1018,90 @@
         )
       : scopedList;
 
+    const buildTableRowHtml = (c, rank, opts = {}) => {
+      const isKorRef = Boolean(opts.isKorRef);
+      const isKor = c.iso_code === "KOR";
+      const isSelected = c.iso_code === window.ACTIVE_COUNTRY_ISO;
+      const rowClasses = [
+        isKorRef ? "is-kor-ref-row" : isKor ? "is-kor-row" : "",
+        isSelected ? "is-active-row" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      const rankCls = isKorRef
+        ? "ref-pill"
+        : rank === 1
+          ? "top-1"
+          : rank === 2
+            ? "top-2"
+            : rank === 3
+              ? "top-3"
+              : "";
+      const rankLabelTxt = isKorRef ? "기준" : `${rank}위`;
+      const groupCls = c.is_oecd ? "oecd" : "non-oecd";
+      const groupTxt = c.is_oecd ? "OECD" : "비OECD 진출국";
+      const ageIsDiff = c.youth_age_range !== "만 15~29세";
+
+      const empCls = sortCol === "youth_employment_rate" ? "sorted-cell" : "";
+      const unempCls = sortCol === "youth_unemployment_rate" ? "sorted-cell" : "";
+      const nomCls = sortCol === "avg_wage_nominal_usd" ? "sorted-cell" : "";
+      const pppCls = sortCol === "avg_wage_ppp_usd" ? "sorted-cell" : "";
+
+      const isNot2025 = Number(c.data_year) !== 2025;
+      const korTagHtml = isKorRef
+        ? '<span class="row-tag-pill ref">기준국</span>'
+        : isKor
+          ? '<span class="row-tag-pill kor">기준국</span>'
+          : "";
+
+      return `
+        <tr class="${rowClasses}" data-iso="${escapeHtml(c.iso_code)}" title="${escapeHtml(c.country_kr)} 상세 보기">
+          <td class="col-rank">
+            <span class="rank-num-pill ${rankCls}">${escapeHtml(rankLabelTxt)}</span>
+          </td>
+          <td>
+            <div class="rank-country-cell">
+              <span class="rank-country-kr">${escapeHtml(c.country_kr)}</span>
+              <span class="rank-iso-code">(${escapeHtml(c.iso_code)})</span>
+              ${korTagHtml}
+              ${isNot2025 ? `<span class="row-tag-pill year-warn">${Number(c.data_year)}년 자료</span>` : ""}
+              ${isSelected ? '<span class="row-tag-pill selected">선택됨</span>' : ""}
+            </div>
+          </td>
+          <td>
+            <div class="rank-group-cell">
+              <span class="mini-group-badge ${groupCls}">${groupTxt}</span>
+              <span class="rank-region-txt">${escapeHtml(c.region)}</span>
+            </div>
+          </td>
+          <td class="col-wh">${buildFullTableWhCellHtml(c)}</td>
+          <td>
+            <span class="age-criteria-pill ${ageIsDiff ? "diff" : ""}">${escapeHtml(c.youth_age_range)}</span>
+          </td>
+          <td class="col-num ${empCls}">${Number(c.youth_employment_rate).toFixed(1)}%</td>
+          <td class="col-num ${unempCls}">${Number(c.youth_unemployment_rate).toFixed(1)}%</td>
+          <td class="col-num ${nomCls}">$${Math.round(c.avg_wage_nominal_usd).toLocaleString()}</td>
+          <td class="col-num ${pppCls}">$${Math.round(c.avg_wage_ppp_usd).toLocaleString()}</td>
+          <td class="col-vs-kr">${buildVsKoreaCellHtml(c, korObj, sortCol)}</td>
+        </tr>
+      `;
+    };
+
     if (visibleRows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="10" class="ranking-empty-cell">검색 조건에 일치하는 국가가 없습니다.</td></tr>';
+      const emptyHtml = '<tr><td colspan="10" class="ranking-empty-cell">해당하는 나라가 없어요</td></tr>';
+      const korRefHtml = korObj ? buildTableRowHtml(korObj, "기준", { isKorRef: true }) : "";
+      tbody.innerHTML = emptyHtml + korRefHtml;
       return;
     }
 
-    tbody.innerHTML = visibleRows
-      .map(({ country: c, rank }) => {
-        const isKor = c.iso_code === "KOR";
-        const isSelected = c.iso_code === window.ACTIVE_COUNTRY_ISO;
-        const rowClasses = [
-          isKor ? "is-kor-row" : "",
-          isSelected ? "is-active-row" : "",
-        ]
-          .filter(Boolean)
-          .join(" ");
-
-        const rankCls = rank === 1 ? "top-1" : rank === 2 ? "top-2" : rank === 3 ? "top-3" : "";
-        const groupCls = c.is_oecd ? "oecd" : "non-oecd";
-        const groupTxt = c.is_oecd ? "OECD" : "비OECD 진출국";
-        const ageIsDiff = c.youth_age_range !== "만 15~29세";
-
-        const empCls = sortCol === "youth_employment_rate" ? "sorted-cell" : "";
-        const unempCls = sortCol === "youth_unemployment_rate" ? "sorted-cell" : "";
-        const nomCls = sortCol === "avg_wage_nominal_usd" ? "sorted-cell" : "";
-        const pppCls = sortCol === "avg_wage_ppp_usd" ? "sorted-cell" : "";
-
-        const isNot2025 = Number(c.data_year) !== 2025;
-
-        return `
-          <tr class="${rowClasses}" data-iso="${escapeHtml(c.iso_code)}" title="${escapeHtml(c.country_kr)} 상세 보기">
-            <td class="col-rank">
-              <span class="rank-num-pill ${rankCls}">${rank}위</span>
-            </td>
-            <td>
-              <div class="rank-country-cell">
-                <span class="rank-country-kr">${escapeHtml(c.country_kr)}</span>
-                <span class="rank-iso-code">(${escapeHtml(c.iso_code)})</span>
-                ${isKor ? '<span class="row-tag-pill kor">기준국</span>' : ""}
-                ${isNot2025 ? `<span class="row-tag-pill year-warn">${Number(c.data_year)}년 자료</span>` : ""}
-                ${isSelected ? '<span class="row-tag-pill selected">선택됨</span>' : ""}
-              </div>
-            </td>
-            <td>
-              <div class="rank-group-cell">
-                <span class="mini-group-badge ${groupCls}">${groupTxt}</span>
-                <span class="rank-region-txt">${escapeHtml(c.region)}</span>
-              </div>
-            </td>
-            <td class="col-wh">${buildFullTableWhCellHtml(c)}</td>
-            <td>
-              <span class="age-criteria-pill ${ageIsDiff ? "diff" : ""}">${escapeHtml(c.youth_age_range)}</span>
-            </td>
-            <td class="col-num ${empCls}">${Number(c.youth_employment_rate).toFixed(1)}%</td>
-            <td class="col-num ${unempCls}">${Number(c.youth_unemployment_rate).toFixed(1)}%</td>
-            <td class="col-num ${nomCls}">$${Math.round(c.avg_wage_nominal_usd).toLocaleString()}</td>
-            <td class="col-num ${pppCls}">$${Math.round(c.avg_wage_ppp_usd).toLocaleString()}</td>
-            <td class="col-vs-kr">${buildVsKoreaCellHtml(c, korObj, sortCol)}</td>
-          </tr>
-        `;
-      })
+    const hasKorInVisible = visibleRows.some(({ country: c }) => c.iso_code === "KOR");
+    const rowsHtml = visibleRows
+      .map(({ country: c, rank }) => buildTableRowHtml(c, rank, { isKorRef: false }))
       .join("");
+    const korRefHtml = !hasKorInVisible && korObj ? buildTableRowHtml(korObj, "기준", { isKorRef: true }) : "";
+
+    tbody.innerHTML = rowsHtml + korRefHtml;
   }
 
   function ensureScatterChart() {
@@ -778,6 +1144,7 @@
     const hrdkPane = document.getElementById("bottomHrdkPane");
     const extraControls = document.getElementById("scatterExtraControls");
     const scopeTabs = document.querySelector(".rank-scope-tabs");
+    const bottomRegionRow = document.getElementById("bottomRegionChipsRow");
     const rankSearchEl = document.getElementById("rankTableSearchInput");
 
     const isScatter = viewMode === "scatter";
@@ -792,6 +1159,7 @@
     if (hrdkPane) hrdkPane.hidden = !isHrdk;
     if (extraControls) extraControls.hidden = !isScatter;
     if (scopeTabs) scopeTabs.hidden = isCompare || isHrdk;
+    if (bottomRegionRow) bottomRegionRow.hidden = isCompare || isHrdk;
     if (rankSearchEl) rankSearchEl.hidden = isCustom || isCompare || isHrdk;
 
     if (!opts.keepFeedback) {
@@ -1158,6 +1526,7 @@
     const wageMode = opts.wageModeOverride || state.customWageMode;
     const useAllAgeWage = wageMode === "all_age_ppp";
     const activeScope = opts.scopeOverride || state.rankScope;
+    const activeRegion = opts.regionOverride || (opts.scopeOverride === "all" ? "all" : state.regionFilter);
     const applyWhFilter = opts.ignoreWhFilter ? false : Boolean(state.whOnly);
 
     // 1) 필터와 무관하게 43개국 전체 기준으로 각 지표 min-max 산출 (공통 정규화 함수 호출 — 점수 기준 불변)
@@ -1181,7 +1550,7 @@
       }
     }
 
-    // 2) 그룹 필터(전체 / OECD / 비OECD) 적용
+    // 2) 그룹 필터(전체 / OECD / 비OECD) 적용 (점수·순위 번호 계산은 지역 필터 전 전체 범위 기준 유지)
     const scopedCountries = allCountries.filter((c) => {
       if (activeScope === "oecd") return Boolean(c.is_oecd);
       if (activeScope === "non_oecd") return !c.is_oecd;
@@ -1194,6 +1563,7 @@
         totalWeight: 0,
         ranked: [],
         excluded: [],
+        overallRankedCount: 0,
         normMap,
         korRefScore: null,
       };
@@ -1292,11 +1662,22 @@
       item.rank = idx + 1;
     });
 
+    const overallRankedCount = ranked.length;
+    const finalRanked =
+      activeRegion && activeRegion !== "all"
+        ? ranked.filter((item) => matchesRegionFilter(item.country, activeRegion))
+        : ranked;
+    const finalExcluded =
+      activeRegion && activeRegion !== "all"
+        ? excluded.filter((ex) => matchesRegionFilter(ex.country, activeRegion))
+        : excluded;
+
     return {
       allZeroWeights: false,
       totalWeight,
-      ranked,
-      excluded,
+      ranked: finalRanked,
+      excluded: finalExcluded,
+      overallRankedCount,
       normMap,
       korRefScore,
     };
@@ -1323,6 +1704,8 @@
     const { emp: wEmp, unemp: wUnemp, wage: wWage } = state.customWeights;
     const totalWeight = wEmp + wUnemp + wWage;
     const useAllAgeWage = state.customWageMode === "all_age_ppp";
+    const isCardView = state.customView === "card";
+    const sortMode = state.customSort || "score";
 
     // 컨트롤 UI 상태 동기화
     syncAgeAndWhInputsToDom();
@@ -1337,9 +1720,27 @@
       allAgeNoticeEl.hidden = !useAllAgeWage;
     }
 
+    // 결과 도구줄(정렬 선택지 이름·선택값 및 목록/카드 버튼 상태) 동기화
+    const wageOptEl = document.getElementById("customSortWageOption");
+    if (wageOptEl) {
+      wageOptEl.textContent = useAllAgeWage ? "전 연령 연봉 높은 순" : "청년 임금 높은 순";
+    }
+    const sortSelectEl = document.getElementById("customSortSelect");
+    if (sortSelectEl && sortSelectEl.value !== sortMode) {
+      sortSelectEl.value = sortMode;
+    }
+    document.querySelectorAll(".custom-view-btn[data-custom-view]").forEach((btn) => {
+      const active = btn.getAttribute("data-custom-view") === state.customView;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    listEl.classList.toggle("is-list-view", !isCardView);
+    listEl.classList.toggle("is-card-view", isCardView);
+
     const fmtWeightHtml = (w) => {
       const pct = totalWeight > 0 ? Math.round((w / totalWeight) * 100) : 0;
-      return `<strong>${w}</strong> <em>(${pct}%)</em>`;
+      return `<strong class="weight-num-circle">${w}</strong> <em>(${pct}%)</em>`;
     };
     const empDisp = document.getElementById("weightEmpDisplay");
     const unempDisp = document.getElementById("weightUnempDisplay");
@@ -1348,14 +1749,24 @@
     if (unempDisp) unempDisp.innerHTML = fmtWeightHtml(wUnemp);
     if (wageDisp) wageDisp.innerHTML = fmtWeightHtml(wWage);
 
-    const { allZeroWeights, ranked, excluded, korRefScore } = computeCustomRankings();
+    const { allZeroWeights, ranked, excluded, overallRankedCount, korRefScore } = computeCustomRankings();
 
+    const toolbarSummaryEl = document.getElementById("customToolbarSummary");
     const whKorRefEl = document.getElementById("customWhKorRefBar");
     const korPinEl = document.getElementById("customKorPinnedBanner");
     const showAllWrap = document.getElementById("customShowAllWrap");
     const showAllBtn = document.getElementById("toggleCustomShowAllBtn");
     const korBadgeEl = document.getElementById("korRankSummaryBadge");
     const captionEl = document.getElementById("rankingSortCaption");
+
+    const sortSummaryLabels = {
+      score: "종합 점수",
+      emp: "청년 고용률 높은 순",
+      unemp: "청년 실업률 낮은 순",
+      wage: useAllAgeWage ? "전 연령 연봉 높은 순" : "청년 임금 높은 순",
+      name: "이름순(가나다)",
+    };
+    const sortSummaryTxt = sortSummaryLabels[sortMode] || "종합 점수";
 
     // 제외된 나라 섹션 갱신 ('비교에 추가(＋)' 버튼 함께 제공)
     const exSummaryEl = document.getElementById("customExcludedSummary");
@@ -1379,6 +1790,9 @@
     }
 
     if (allZeroWeights) {
+      if (toolbarSummaryEl) {
+        toolbarSummaryEl.textContent = `0개국 · 정렬: ${sortSummaryTxt}`;
+      }
       if (whKorRefEl) whKorRefEl.hidden = true;
       if (korPinEl) korPinEl.hidden = true;
       if (showAllWrap) showAllWrap.hidden = true;
@@ -1392,17 +1806,18 @@
       return;
     }
 
-    // 워홀만 보기 활성 시 목록 맨 위 회색 줄 '기준: 대한민국 53.1점' 표시
+    const korItem = ranked.find((item) => item.country.iso_code === "KOR") || null;
+    const totalScopeCount = overallRankedCount || ranked.length;
+
+    // 워홀만 보기 또는 지역·범위 필터로 대한민국이 순위 목록에서 빠졌을 때 맨 위 회색 줄 '기준: 대한민국 53.1점' 유지
     if (whKorRefEl) {
-      if (state.whOnly && korRefScore !== null) {
+      if ((state.whOnly || !korItem) && korRefScore !== null) {
         whKorRefEl.textContent = `기준: 대한민국 ${korRefScore.toFixed(1)}점`;
         whKorRefEl.hidden = false;
       } else {
         whKorRefEl.hidden = true;
       }
     }
-
-    const korItem = ranked.find((item) => item.country.iso_code === "KOR") || null;
     if (korBadgeEl && state.bottomView === "custom_rank") {
       if (state.whOnly) {
         const ageSummary = state.userAge !== null ? `만 ${state.userAge}세 · ` : "";
@@ -1412,7 +1827,7 @@
             : `워홀 가능국 ${ranked.length}개국`;
       } else {
         korBadgeEl.textContent = korItem
-          ? `대한민국: ${ranked.length}개국 중 ${korItem.rank}위 (종합 ${korItem.totalScore.toFixed(1)}점)`
+          ? `대한민국: ${totalScopeCount}개국 중 ${korItem.rank}위 (종합 ${korItem.totalScore.toFixed(1)}점)`
           : `현재 필터 대상: ${ranked.length}개국`;
       }
     }
@@ -1422,14 +1837,49 @@
         ? ` · <strong>워홀·YMS 가능국 필터 켜짐${state.userAge !== null ? `(만 ${state.userAge}세)` : ""}</strong>`
         : "";
       captionEl.innerHTML =
-        `현재 가중치: <strong>고용률 ${wEmp} · 실업률 ${wUnemp} · ${escapeHtml(wageLabel)} ${wWage}</strong>${whTag} — 행을 클릭하면 해당 국가 상세 패널로 이동합니다.`;
+        `현재 가중치: <strong>고용률 ${wEmp} · 실업률 ${wUnemp} · ${escapeHtml(wageLabel)} ${wWage}</strong>${whTag} — 항목을 클릭하면 해당 국가 상세 패널로 이동합니다.`;
+    }
+
+    // 보이는 순서만 정렬 전환 (item.rank 종합 점수 순위 번호는 항상 그대로 보존)
+    const sortedRanked = [...ranked].sort((a, b) => {
+      if (sortMode === "emp") {
+        const diff = Number(b.country.youth_employment_rate) - Number(a.country.youth_employment_rate);
+        if (Math.abs(diff) > 1e-9) return diff;
+      } else if (sortMode === "unemp") {
+        const diff = Number(a.country.youth_unemployment_rate) - Number(b.country.youth_unemployment_rate);
+        if (Math.abs(diff) > 1e-9) return diff;
+      } else if (sortMode === "wage") {
+        const aHas = a.rawWage !== null && Number.isFinite(a.rawWage);
+        const bHas = b.rawWage !== null && Number.isFinite(b.rawWage);
+        if (aHas !== bHas) return aHas ? -1 : 1;
+        if (aHas && bHas) {
+          const diff = Number(b.rawWage) - Number(a.rawWage);
+          if (Math.abs(diff) > 1e-9) return diff;
+        }
+      } else if (sortMode === "name") {
+        return a.country.country_kr.localeCompare(b.country.country_kr, "ko");
+      }
+      return a.rank - b.rank;
+    });
+
+    const visibleItems = state.customShowAll ? sortedRanked : sortedRanked.slice(0, 10);
+
+    if (toolbarSummaryEl) {
+      if (sortedRanked.length === 0) {
+        toolbarSummaryEl.textContent = `0개국 · 정렬: ${sortSummaryTxt}`;
+      } else if (!state.customShowAll && sortedRanked.length > 10) {
+        toolbarSummaryEl.textContent = `${sortedRanked.length}개국 중 상위 ${visibleItems.length}개 · 정렬: ${sortSummaryTxt}`;
+      } else {
+        toolbarSummaryEl.textContent = `${sortedRanked.length}개국 모두 · 정렬: ${sortSummaryTxt}`;
+      }
     }
 
     const activeCompareSet = new Set(getEffectiveCompareIsos());
+    const korVisibleInSlice = visibleItems.some((item) => item.country.iso_code === "KOR");
 
-    // 대한민국이 상위 10개 밖이고 접힌 상태일 때 상단 고정 배너 표시 (워홀만 보기 켜짐 시에는 회색 기준 줄로 대체)
+    // 대한민국이 현재 상위 10개 표시 범위 밖이고 접힌 상태일 때 상단 고정 배너 표시 (목록·카드 두 보기 공통)
     if (korPinEl) {
-      if (!state.whOnly && korItem && !state.customShowAll && korItem.rank > 10) {
+      if (!state.whOnly && korItem && !state.customShowAll && !korVisibleInSlice) {
         const korWageScoreTxt =
           korItem.sWage !== null ? ` · ${useAllAgeWage ? "전 연령 연봉" : "청년 임금"} ${korItem.sWage.toFixed(1)}` : "";
         const korInCompare = activeCompareSet.has("KOR");
@@ -1437,7 +1887,7 @@
         korPinEl.innerHTML = `
           <div class="kor-pin-main">
             <span class="row-tag-pill kor">기준국</span>
-            <strong>대한민국: ${ranked.length}개국 중 ${korItem.rank}위</strong>
+            <strong>대한민국: ${totalScopeCount}개국 중 ${korItem.rank}위</strong>
             <span class="kor-pin-score">${korItem.totalScore.toFixed(1)}점</span>
           </div>
           <div class="kor-pin-sub">
@@ -1459,7 +1909,6 @@
       }
     }
 
-    const visibleItems = state.customShowAll ? ranked : ranked.slice(0, 10);
     if (visibleItems.length === 0) {
       listEl.innerHTML = state.whOnly
         ? '<div class="custom-zero-msg wh-empty-msg">입력한 나이로 갈 수 있는 워킹홀리데이 나라가 없어요. 대부분 만 18~30세이고, 일부 나라는 34·35세까지예요.</div>'
@@ -1468,6 +1917,8 @@
       return;
     }
 
+    const useOverallPrefix = sortMode !== "score" || state.regionFilter !== "all";
+
     listEl.innerHTML = visibleItems
       .map((item) => {
         const c = item.country;
@@ -1475,6 +1926,7 @@
         const isSelected = c.iso_code === window.ACTIVE_COUNTRY_ISO;
         const inCompare = activeCompareSet.has(c.iso_code);
         const rankCls = item.rank === 1 ? "top-1" : item.rank === 2 ? "top-2" : item.rank === 3 ? "top-3" : "";
+        const rankBadgeText = useOverallPrefix ? `종합 ${item.rank}위` : `${item.rank}위`;
         const groupCls = c.is_oecd ? "oecd" : "non-oecd";
         const groupTxt = c.is_oecd ? "OECD" : "비OECD";
         const isNot2025 = Number(c.data_year) !== 2025;
@@ -1486,6 +1938,81 @@
             : "";
         const barTooltip = `지표별 점수(0~100): 고용률 ${item.sEmp.toFixed(1)} · 실업률 ${item.sUnemp.toFixed(1)}${wScorePart}`;
 
+        if (isCardView) {
+          const cardTopBandCls =
+            item.rank === 1 ? "card-top-1" : item.rank === 2 ? "card-top-2" : item.rank === 3 ? "card-top-3" : "";
+          let cardWageLabel = "청년 임금";
+          let cardWageVal = "자료 없음";
+          if (useAllAgeWage) {
+            cardWageLabel = "전 연령 연봉";
+            cardWageVal = `$${Math.round(Number(c.avg_wage_ppp_usd)).toLocaleString()}`;
+          } else if (c.youth_wage_ppp_monthly !== null && c.youth_wage_ppp_monthly !== undefined) {
+            cardWageVal = `월 $${Math.round(Number(c.youth_wage_ppp_monthly)).toLocaleString()}`;
+          }
+
+          return `
+            <div
+              class="custom-rank-card ${cardTopBandCls} ${isKor ? "is-kor-card" : ""} ${isSelected ? "is-active-card" : ""}"
+              role="listitem"
+              tabindex="0"
+              data-iso="${escapeHtml(c.iso_code)}"
+              title="${escapeHtml(c.country_kr)} 상세 패널 열기"
+            >
+              <div class="custom-card-head">
+                <span class="rank-num-pill ${rankCls}">${escapeHtml(rankBadgeText)}</span>
+                <strong class="custom-card-score">${item.totalScore.toFixed(1)}<span class="custom-card-score-unit">점</span></strong>
+              </div>
+
+              <div class="custom-card-identity">
+                <div class="custom-card-name-row">
+                  <span class="rank-country-kr">${escapeHtml(c.country_kr)}</span>
+                  <span class="rank-iso-code">(${escapeHtml(c.iso_code)})</span>
+                  ${isKor ? '<span class="row-tag-pill kor">대한민국 강조</span>' : ""}
+                </div>
+                <div class="custom-card-badges">
+                  <span class="mini-group-badge ${groupCls}">${groupTxt}</span>
+                  ${whRowBadgeHtml}
+                  ${isNot2025 ? `<span class="row-tag-pill year-warn">${Number(c.data_year)}년 자료</span>` : ""}
+                </div>
+              </div>
+
+              <div class="custom-card-bar-wrap" title="${escapeHtml(barTooltip)}">
+                <div class="custom-score-track">
+                  ${item.contribEmp > 0 ? `<span class="score-seg emp" style="width:${item.contribEmp.toFixed(3)}%"></span>` : ""}
+                  ${item.contribUnemp > 0 ? `<span class="score-seg unemp" style="width:${item.contribUnemp.toFixed(3)}%"></span>` : ""}
+                  ${item.contribWage > 0 ? `<span class="score-seg wage" style="width:${item.contribWage.toFixed(3)}%"></span>` : ""}
+                </div>
+              </div>
+
+              <div class="custom-card-metrics">
+                <div class="custom-card-metric-item">
+                  <span class="ccm-label">고용률</span>
+                  <strong class="ccm-val">${Number(c.youth_employment_rate).toFixed(1)}%</strong>
+                </div>
+                <div class="custom-card-metric-item">
+                  <span class="ccm-label">실업률</span>
+                  <strong class="ccm-val">${Number(c.youth_unemployment_rate).toFixed(1)}%</strong>
+                </div>
+                <div class="custom-card-metric-item">
+                  <span class="ccm-label">${escapeHtml(cardWageLabel)}</span>
+                  <strong class="ccm-val">${escapeHtml(cardWageVal)}</strong>
+                </div>
+              </div>
+
+              <div class="custom-card-footer">
+                <button
+                  type="button"
+                  class="row-add-compare-btn custom-card-compare-btn ${inCompare ? "in-compare" : ""}"
+                  data-add-compare-iso="${escapeHtml(c.iso_code)}"
+                  title="${escapeHtml(c.country_kr)} 비교에 추가"
+                >
+                  비교에 추가(＋)
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
         return `
           <div
             class="custom-rank-row ${isKor ? "is-kor-row" : ""} ${isSelected ? "is-active-row" : ""}"
@@ -1495,7 +2022,7 @@
             title="${escapeHtml(c.country_kr)} 상세 패널 열기"
           >
             <div class="custom-row-left">
-              <span class="rank-num-pill ${rankCls}">${item.rank}위</span>
+              <span class="rank-num-pill ${rankCls}">${escapeHtml(rankBadgeText)}</span>
               <div class="custom-country-meta">
                 <div class="custom-country-line">
                   <span class="rank-country-kr">${escapeHtml(c.country_kr)}</span>
@@ -1537,11 +2064,11 @@
       .join("");
 
     if (showAllWrap && showAllBtn) {
-      if (ranked.length > 10) {
+      if (sortedRanked.length > 10) {
         showAllWrap.hidden = false;
         showAllBtn.textContent = state.customShowAll
           ? "상위 10개만 보기 ▲"
-          : `전체 보기 (${ranked.length}개국 모두 보기 ▼)`;
+          : `전체 보기 (${sortedRanked.length}개국 모두 보기 ▼)`;
       } else {
         showAllWrap.hidden = true;
       }
@@ -1897,6 +2424,82 @@
     return map;
   }
 
+  function openCompareTabAndScroll() {
+    hideCompareToast();
+    switchBottomView("compare");
+    const sectionEl = document.getElementById("fullRankingSection");
+    if (sectionEl) {
+      sectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function renderCompareBasketBtn() {
+    const btnEl = document.getElementById("compareBasketBtn");
+    if (!btnEl) return;
+    const allCountries = state.overviewCountries || [];
+    const byIso = new Map(allCountries.map((c) => [c.iso_code, c]));
+    const isos =
+      allCountries.length > 0
+        ? getEffectiveCompareIsos().filter((iso) => byIso.has(iso))
+        : ["KOR", "NLD", "DEU"];
+    const colorMap = getCompareColorMap(isos);
+
+    const numEl = document.getElementById("compareBasketCountNum");
+    const dotsEl = document.getElementById("compareBasketDots");
+    if (numEl) {
+      numEl.textContent = String(isos.length);
+    }
+    if (dotsEl) {
+      dotsEl.innerHTML = isos
+        .slice(0, 3)
+        .map((iso) => {
+          const cObj = byIso.get(iso);
+          const color = colorMap.get(iso) || "#1d4ed8";
+          const titleAttr = cObj ? `${cObj.country_kr} (${iso})` : iso;
+          return `<span class="cb-dot" style="background:${color};" title="${escapeHtml(titleAttr)}"></span>`;
+        })
+        .join("");
+    }
+    btnEl.setAttribute("aria-label", `비교 중인 나라 ${isos.length}개, 비교 화면으로 이동`);
+  }
+
+  function hideCompareToast() {
+    const toastEl = document.getElementById("compareToast");
+    if (toastEl) {
+      toastEl.hidden = true;
+      toastEl.innerHTML = "";
+    }
+    if (compareToastTimer) {
+      clearTimeout(compareToastTimer);
+      compareToastTimer = null;
+    }
+  }
+
+  function showRichCompareToast(innerHtml, tone = "ok", durationMs = 3800) {
+    const toastEl = document.getElementById("compareToast");
+    if (!toastEl) return;
+    toastEl.innerHTML = `
+      <div class="compare-toast-inner">
+        ${innerHtml}
+        <button type="button" class="toast-close-btn" data-toast-action="close" aria-label="알림 닫기" title="닫기">×</button>
+      </div>
+    `;
+    toastEl.className = `compare-toast ${tone}`;
+    toastEl.hidden = false;
+    if (compareToastTimer) clearTimeout(compareToastTimer);
+    compareToastTimer = setTimeout(() => {
+      toastEl.hidden = true;
+    }, durationMs);
+  }
+
+  function showSimpleToast(message, tone = "ok", durationMs = 2800) {
+    showRichCompareToast(
+      `<span class="toast-msg-text">${escapeHtml(message)}</span>`,
+      tone,
+      durationMs
+    );
+  }
+
   function hideCompareFeedbackBanner() {
     const bannerEl = document.getElementById("compareFeedbackBanner");
     if (bannerEl) {
@@ -1920,17 +2523,34 @@
         bannerEl.hidden = true;
       }, 4800);
     }
+  }
 
-    const toastEl = document.getElementById("compareToast");
-    if (toastEl) {
-      toastEl.textContent = message;
-      toastEl.className = `compare-toast ${tone}`;
-      toastEl.hidden = false;
-      if (compareToastTimer) clearTimeout(compareToastTimer);
-      compareToastTimer = setTimeout(() => {
-        toastEl.hidden = true;
-      }, 3600);
-    }
+  function replaceCountryInCompare(removeIsoCode, addIsoCode) {
+    const remIso = String(removeIsoCode || "").trim().toUpperCase();
+    const addIso = String(addIsoCode || "").trim().toUpperCase();
+    const addCountryObj = (state.overviewCountries || []).find((c) => c.iso_code === addIso);
+    if (!remIso || !addIso || !addCountryObj) return false;
+
+    const current = [...getEffectiveCompareIsos()];
+    const remaining = current.filter((item) => item !== remIso && item !== addIso);
+    const next = [...remaining, addIso].slice(0, 3);
+
+    state.compareIsos = next;
+    state.compareUserModified = true;
+    hideCompareFeedbackBanner();
+
+    renderCustomRanking();
+    renderCompareView();
+    renderHrdkView({ skipChartResize: state.bottomView !== "hrdk" });
+    syncUrlHash();
+
+    showRichCompareToast(
+      `<span class="toast-msg-text">${escapeHtml(withObjectParticle(addCountryObj.country_kr))} 비교에 담았어요 (${next.length}/3)</span>
+       <button type="button" class="toast-action-btn" data-toast-action="open-compare">비교 보기</button>`,
+      "ok",
+      4000
+    );
+    return true;
   }
 
   function addCountryToCompare(isoCode, opts = {}) {
@@ -1940,27 +2560,44 @@
     const countryObj = (state.overviewCountries || []).find((c) => c.iso_code === iso);
     if (!countryObj) return false;
 
+    const fromCompareTab = Boolean(opts.fromCompareTab);
     const current = [...getEffectiveCompareIsos()];
+    const byIso = new Map((state.overviewCountries || []).map((c) => [c.iso_code, c]));
 
     if (current.includes(iso)) {
-      if (opts.switchTab) {
-        switchBottomView("compare", { keepFeedback: true });
+      if (fromCompareTab) {
+        showCompareFeedback("이미 비교 중이에요", "warn");
+      } else {
+        showRichCompareToast(
+          `<span class="toast-msg-text">이미 비교 중이에요</span>
+           <button type="button" class="toast-action-btn" data-toast-action="open-compare">비교 보기</button>`,
+          "warn",
+          4000
+        );
       }
-      if (opts.scrollToSection) {
-        document.getElementById("fullRankingSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      showCompareFeedback("이미 비교 중이에요", "warn");
       return false;
     }
 
     if (current.length >= 3) {
-      if (opts.switchTab) {
-        switchBottomView("compare", { keepFeedback: true });
+      if (fromCompareTab) {
+        showCompareFeedback("최대 3개국까지 비교할 수 있어요. 하나를 빼고 다시 추가해 주세요", "warn");
+      } else {
+        const swapBtnsHtml = current
+          .map((curIso) => {
+            const cObj = byIso.get(curIso);
+            const cName = cObj ? cObj.country_kr : curIso;
+            return `<button type="button" class="toast-swap-chip" data-toast-swap-remove="${escapeHtml(curIso)}" data-toast-swap-add="${escapeHtml(iso)}">${escapeHtml(cName)} ×</button>`;
+          })
+          .join("");
+        showRichCompareToast(
+          `<div class="toast-full-wrap">
+             <span class="toast-msg-text">비교는 3개국까지예요. 대신 뺄 나라를 골라 주세요</span>
+             <div class="toast-swap-chips" role="group" aria-label="비교에서 뺄 나라 선택">${swapBtnsHtml}</div>
+           </div>`,
+          "warn",
+          8000
+        );
       }
-      if (opts.scrollToSection) {
-        document.getElementById("fullRankingSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      showCompareFeedback("최대 3개국까지 비교할 수 있어요. 하나를 빼고 다시 추가해 주세요", "warn");
       return false;
     }
 
@@ -1970,26 +2607,17 @@
     hideCompareFeedbackBanner();
 
     renderCustomRanking();
-    if (opts.switchTab) {
-      switchBottomView("compare");
-    } else {
-      renderCompareView();
-      syncUrlHash();
-    }
+    renderCompareView();
+    renderHrdkView({ skipChartResize: state.bottomView !== "hrdk" });
+    syncUrlHash();
 
-    if (opts.scrollToSection) {
-      document.getElementById("fullRankingSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    const toastEl = document.getElementById("compareToast");
-    if (toastEl) {
-      toastEl.textContent = `${withObjectParticle(countryObj.country_kr)} 비교 목록에 추가했어요`;
-      toastEl.className = "compare-toast ok";
-      toastEl.hidden = false;
-      if (compareToastTimer) clearTimeout(compareToastTimer);
-      compareToastTimer = setTimeout(() => {
-        toastEl.hidden = true;
-      }, 2400);
+    if (!fromCompareTab) {
+      showRichCompareToast(
+        `<span class="toast-msg-text">${escapeHtml(withObjectParticle(countryObj.country_kr))} 비교에 담았어요 (${current.length}/3)</span>
+         <button type="button" class="toast-action-btn" data-toast-action="open-compare">비교 보기</button>`,
+        "ok",
+        4000
+      );
     }
     return true;
   }
@@ -2003,6 +2631,7 @@
     hideCompareFeedbackBanner();
     renderCustomRanking();
     renderCompareView();
+    renderHrdkView({ skipChartResize: state.bottomView !== "hrdk" });
     syncUrlHash();
   }
 
@@ -2026,6 +2655,7 @@
     hideCompareFeedbackBanner();
     renderCustomRanking();
     renderCompareView();
+    renderHrdkView({ skipChartResize: state.bottomView !== "hrdk" });
     syncUrlHash();
   }
 
@@ -2355,6 +2985,7 @@
 
     populateComparePicker(state.compareSearchKw);
     syncAgeAndWhInputsToDom();
+    renderCompareBasketBtn();
 
     const countBadgeEl = document.getElementById("compareCountBadge");
     if (countBadgeEl) {
@@ -2405,12 +3036,27 @@
       }
     }
 
-    // 2) 표 위 자동 요약 문장
+    // 2) 표 위 자동 요약 문장 (2개국 이상일 때 '⇆ 1·2번 바꾸기' 버튼 제공)
     const summaries = buildCompareAutoSummaries(countries);
     if (summaryEl) {
       if (summaries.length > 0) {
+        const swapBtnHtml =
+          countries.length >= 2
+            ? `<button
+                 type="button"
+                 id="swapTopTwoCompareBtn"
+                 class="compare-swap-12-btn"
+                 data-swap-second-iso="${escapeHtml(countries[1].iso_code)}"
+                 title="1번 기준 나라(${escapeHtml(countries[0].country_kr)})와 2번 나라(${escapeHtml(countries[1].country_kr)}) 순서를 바꿉니다"
+               >
+                 ⇆ 1·2번 바꾸기
+               </button>`
+            : "";
         summaryEl.innerHTML = `
-          <div class="compare-summary-label">기준 나라(${escapeHtml(countries[0].country_kr)}) 대비 자동 요약</div>
+          <div class="compare-summary-head">
+            <div class="compare-summary-label">기준 나라(${escapeHtml(countries[0].country_kr)}) 대비 자동 요약</div>
+            ${swapBtnHtml}
+          </div>
           <ul class="compare-summary-list">
             ${summaries
               .map((s) => {
@@ -2467,7 +3113,7 @@
                       ${isBase ? "disabled" : ""}
                       title="${isBase ? "현재 기준 나라입니다" : `${c.country_kr}을(를) 기준 나라(1번 칸)로 변경`}"
                     >
-                      기준으로
+                      ⇆ 기준으로
                     </button>
                     <button
                       type="button"
@@ -3201,7 +3847,8 @@
     };
 
     const scoped = allCountries.filter((c) => {
-      if (c.iso_code === "KOR") return true; // 한국 기준점은 모든 필터 범위에서 항상 유지
+      if (c.iso_code === "KOR") return true; // 한국 기준점은 모든 필터 범위·지역에서 항상 유지
+      if (!matchesRegionFilter(c, state.regionFilter)) return false;
       if (state.rankScope === "oecd") return Boolean(c.is_oecd);
       if (state.rankScope === "non_oecd") return !c.is_oecd;
       return true;
@@ -3476,12 +4123,32 @@
   }
 
   /* ---------------- 3. 국가 선택 및 우측 상세 패널 갱신 ---------------- */
-  function updateYouthAgeHeaderText(ageRange, dataYear, sourceText) {
+  const DEFAULT_OECD_EMP_NOTE =
+    "OECD 공식 'OECD average country'(회원국 단순평균) 값. 인구로 가중한 OECD 전체 값은 2025년 고용률 54.8%, 실업률 9.1%.";
+
+  function updateYouthAgeHeaderText(ageRange, dataYear, sourceText, oecdEmpNote) {
     const safeAge = String(ageRange ?? "").trim() || "만 15~29세";
     const safeYear = Number.isFinite(Number(dataYear)) && Number(dataYear) > 1900 ? Number(dataYear) : 2024;
     const safeSource = String(sourceText ?? "").trim() || "OECD / ILOSTAT";
-    document.getElementById("detailYouthAgeMeta").textContent =
-      `청년 집계 기준: ${safeAge}  |  기준연도: ${safeYear}년  |  출처: ${safeSource}`;
+    const safeOecdNote =
+      String(
+        oecdEmpNote ||
+          (state.oecdAverage && state.oecdAverage.employment_note) ||
+          DEFAULT_OECD_EMP_NOTE
+      ).trim();
+
+    const metaEl = document.getElementById("detailYouthAgeMeta");
+    if (metaEl) {
+      metaEl.textContent = `청년 집계 기준: ${safeAge} · 기준연도: ${safeYear}년`;
+    }
+    const srcEl = document.getElementById("detailSourceText");
+    if (srcEl) {
+      srcEl.textContent = safeSource;
+    }
+    const oecdNoteEl = document.getElementById("detailOecdNoteText");
+    if (oecdNoteEl) {
+      oecdNoteEl.textContent = safeOecdNote;
+    }
   }
 
   async function selectCountry(isoCode, opts = {}) {
@@ -3489,12 +4156,17 @@
     const cleanIso = String(isoCode).trim().toUpperCase();
     const mySeq = ++countryRequestSeq;
 
-    // Overview 캐시 기반 즉시(0ms) 상단 헤더·청년 집계 기준 선반영 (전환 지연·깜빡임 방지)
+    // Overview 캐시 기반 즉시(0ms) 상단 헤더·청년 집계 기준·출처 상자 선반영 (전환 지연·깜빡임 방지)
     const cachedOverview = state.overviewCountries.find((c) => c.iso_code === cleanIso);
     if (cachedOverview) {
       document.getElementById("detailCountryName").textContent = cachedOverview.country_kr;
       document.getElementById("detailIsoCode").textContent = cachedOverview.iso_code;
-      updateYouthAgeHeaderText(cachedOverview.youth_age_range, cachedOverview.data_year, cachedOverview.source);
+      updateYouthAgeHeaderText(
+        cachedOverview.youth_age_range,
+        cachedOverview.data_year,
+        cachedOverview.source,
+        state.oecdAverage && state.oecdAverage.employment_note
+      );
       const yearBadgePre = document.getElementById("detailYearBadge");
       if (yearBadgePre) {
         if (Number(cachedOverview.data_year) !== 2025) {
@@ -3538,7 +4210,7 @@
     );
 
     renderCountryDetail(detail);
-    renderTopRankStrip(state.overviewCountries, state.currentMetric);
+    renderMiniRankList();
     renderFullRankingTable();
     if (state.bottomView === "custom_rank") {
       renderCustomRanking();
@@ -3558,9 +4230,48 @@
     }
   }
 
-  function setDeltaBadge(el, text, polarity) {
-    el.textContent = text;
-    el.className = `kpi-delta ${polarity}`;
+  function renderKpiCompareGroup(el, opts) {
+    if (!el) return;
+    const {
+      diff,
+      unit,
+      higherIsBetter,
+      refShortLabel,
+      refLineText,
+      multiple = null,
+    } = opts;
+
+    const rounded = Number(Number(diff || 0).toFixed(1));
+    const isZero = Math.abs(rounded) < 0.05;
+
+    let polarity = "neutral";
+    if (!isZero) {
+      polarity = higherIsBetter
+        ? rounded > 0
+          ? "positive"
+          : "negative"
+        : rounded < 0
+          ? "positive"
+          : "negative";
+    }
+
+    const absStr = Math.abs(rounded).toFixed(1);
+    const multSuffix =
+      multiple !== null && multiple !== undefined && Number.isFinite(Number(multiple))
+        ? ` · ${Number(multiple).toFixed(2)}배`
+        : "";
+
+    let line1Html = "";
+    if (isZero) {
+      line1Html = `${escapeHtml(refShortLabel)}과 같아요${escapeHtml(multSuffix)}`;
+    } else if (rounded > 0) {
+      line1Html = `${escapeHtml(refShortLabel)}보다 ${absStr}${escapeHtml(unit)} 높아요 <span class="kpi-arrow" aria-hidden="true">▲</span>${escapeHtml(multSuffix)}`;
+    } else {
+      line1Html = `${escapeHtml(refShortLabel)}보다 ${absStr}${escapeHtml(unit)} 낮아요 <span class="kpi-arrow" aria-hidden="true">▼</span>${escapeHtml(multSuffix)}`;
+    }
+
+    el.className = "kpi-compare-group";
+    el.innerHTML = `<span class="kpi-compare ${polarity}">${line1Html}</span><span class="kpi-compare-ref">${escapeHtml(refLineText)}</span>`;
   }
 
   function renderCountryDetail(d) {
@@ -3583,12 +4294,21 @@
       }
     }
 
-    // 불변 규칙: 국가 상세 패널 상단 12px 보조 텍스트로 청년 집계 기준 표시 (빈칸·undefined 원천 차단)
-    updateYouthAgeHeaderText(d.youth_age_range, d.data_year, d.source);
+    const vo = d.vs_oecd || {};
+    const oecdAvg = vo.oecd_average || state.oecdAverage || {};
+
+    // 불변 규칙: 국가 상세 패널 상단 12px 보조 텍스트로 청년 집계 기준 표시 + 접이식 산정 방식·출처 갱신
+    updateYouthAgeHeaderText(
+      d.youth_age_range,
+      d.data_year,
+      d.source,
+      oecdAvg.employment_note
+    );
 
     const vk = d.vs_korea || {};
+    const kb = d.kor_baseline || state.korBaseline || {};
     const isKor = d.iso_code === "KOR";
-    const korAgeRange = (d.kor_baseline && d.kor_baseline.youth_age_range) || vk.kor_youth_age_range || "만 15~29세";
+    const korAgeRange = kb.youth_age_range || vk.kor_youth_age_range || "만 15~29세";
 
     // 연령 기준 및 기준연도 차이 경고 배너 렌더링
     const alertsBox = document.getElementById("detailComparisonAlerts");
@@ -3614,15 +4334,15 @@
       }
     }
 
-    // 직무군 차트 보조 캡션 (일본 2020 국세조사 표기 반영)
+    // 직무군 차트 정의 한 줄 (일본 2020 국세조사 표기 병기)
     const jgCaptionEl = document.getElementById("jobGroupSectionCaption");
     if (jgCaptionEl) {
       if (d.iso_code === "JPN") {
         jgCaptionEl.textContent =
-          "직무군 연봉·전망은 전 연령 연봉 기반 추정치이며, 일본 청년 비중은 2020년 국세조사(제20-1표) 기준입니다.";
+          "직무군 평균 연봉(나라 전 연령 평균 연봉 × 직종 배수로 만든 추정치)과 청년(15~24세) 취업자 비중 · 일본 비중은 2020년 국세조사 기준";
       } else {
         jgCaptionEl.textContent =
-          "직무군 연봉·전망은 전 연령 연봉 기반 추정치입니다. 막대를 클릭하면 하단 카드가 펼쳐집니다.";
+          "직무군 평균 연봉(나라 전 연령 평균 연봉 × 직종 배수로 만든 추정치)과 청년(15~24세) 취업자 비중";
       }
     }
 
@@ -3633,55 +4353,66 @@
     document.getElementById("kpiPppWageVal").textContent = `$${Math.round(d.avg_wage_ppp_usd).toLocaleString()}`;
 
     if (isKor) {
-      setDeltaBadge(
-        document.getElementById("kpiEmploymentGap"),
-        `한국 기준 (OECD 38개국 단순평균 대비 ${formatSignedPct(d.vs_oecd.employment_diff_pp, "%p")})`,
-        "neutral"
-      );
-      setDeltaBadge(
-        document.getElementById("kpiUnemploymentGap"),
-        `한국 기준 (OECD 38개국 단순평균 대비 ${formatSignedPct(d.vs_oecd.unemployment_diff_pp, "%p")})`,
-        "neutral"
-      );
-      setDeltaBadge(
-        document.getElementById("kpiNominalWageGap"),
-        `한국 기준 (OECD 38개국 단순평균 대비 ${formatSignedPct(d.vs_oecd.nominal_wage_gap_pct, "%")})`,
-        "neutral"
-      );
-      setDeltaBadge(
-        document.getElementById("kpiPppWageGap"),
-        `한국 기준 (OECD 38개국 단순평균 대비 ${formatSignedPct(d.vs_oecd.ppp_wage_gap_pct, "%")})`,
-        "neutral"
-      );
+      const oecdLabel = oecdAvg.label || "OECD 38개국 단순평균";
+      renderKpiCompareGroup(document.getElementById("kpiEmploymentGap"), {
+        diff: vo.employment_diff_pp,
+        unit: "%p",
+        higherIsBetter: true,
+        refShortLabel: "OECD 평균",
+        refLineText: `${oecdLabel} ${Number(oecdAvg.youth_employment_rate).toFixed(1)}%`,
+      });
+      renderKpiCompareGroup(document.getElementById("kpiUnemploymentGap"), {
+        diff: vo.unemployment_diff_pp,
+        unit: "%p",
+        higherIsBetter: false,
+        refShortLabel: "OECD 평균",
+        refLineText: `${oecdLabel} ${Number(oecdAvg.youth_unemployment_rate).toFixed(1)}%`,
+      });
+      renderKpiCompareGroup(document.getElementById("kpiNominalWageGap"), {
+        diff: vo.nominal_wage_gap_pct,
+        unit: "%",
+        higherIsBetter: true,
+        refShortLabel: "OECD 평균",
+        refLineText: `${oecdLabel} $${Math.round(Number(oecdAvg.avg_wage_nominal_usd)).toLocaleString()}`,
+      });
+      renderKpiCompareGroup(document.getElementById("kpiPppWageGap"), {
+        diff: vo.ppp_wage_gap_pct,
+        unit: "%",
+        higherIsBetter: true,
+        refShortLabel: "OECD 평균",
+        refLineText: `${oecdLabel} $${Math.round(Number(oecdAvg.avg_wage_ppp_usd)).toLocaleString()}`,
+      });
     } else {
-      const empDiff = Number(vk.employment_diff_pp);
-      setDeltaBadge(
-        document.getElementById("kpiEmploymentGap"),
-        `한국 대비 ${formatSignedPct(empDiff, "%p")}`,
-        empDiff > 0 ? "positive" : empDiff < 0 ? "negative" : "neutral"
-      );
-
-      // 실업률은 한국보다 낮으면 긍정(positive), 높으면 주의(negative)
-      const unempDiff = Number(vk.unemployment_diff_pp);
-      setDeltaBadge(
-        document.getElementById("kpiUnemploymentGap"),
-        `한국 대비 ${formatSignedPct(unempDiff, "%p")}`,
-        unempDiff < 0 ? "positive" : unempDiff > 0 ? "negative" : "neutral"
-      );
-
-      const nomGap = Number(vk.nominal_wage_gap_pct);
-      setDeltaBadge(
-        document.getElementById("kpiNominalWageGap"),
-        `한국 대비 ${formatSignedPct(nomGap, "%")} (${Number(vk.nominal_wage_multiple).toFixed(2)}배)`,
-        nomGap > 0 ? "positive" : nomGap < 0 ? "negative" : "neutral"
-      );
-
-      const pppGap = Number(vk.ppp_wage_gap_pct);
-      setDeltaBadge(
-        document.getElementById("kpiPppWageGap"),
-        `한국 대비 ${formatSignedPct(pppGap, "%")} (${Number(vk.ppp_wage_multiple).toFixed(2)}배)`,
-        pppGap > 0 ? "positive" : pppGap < 0 ? "negative" : "neutral"
-      );
+      renderKpiCompareGroup(document.getElementById("kpiEmploymentGap"), {
+        diff: vk.employment_diff_pp,
+        unit: "%p",
+        higherIsBetter: true,
+        refShortLabel: "한국",
+        refLineText: `한국 ${Number(kb.youth_employment_rate).toFixed(1)}%`,
+      });
+      renderKpiCompareGroup(document.getElementById("kpiUnemploymentGap"), {
+        diff: vk.unemployment_diff_pp,
+        unit: "%p",
+        higherIsBetter: false,
+        refShortLabel: "한국",
+        refLineText: `한국 ${Number(kb.youth_unemployment_rate).toFixed(1)}%`,
+      });
+      renderKpiCompareGroup(document.getElementById("kpiNominalWageGap"), {
+        diff: vk.nominal_wage_gap_pct,
+        unit: "%",
+        higherIsBetter: true,
+        refShortLabel: "한국",
+        refLineText: `한국 $${Math.round(Number(kb.avg_wage_nominal_usd)).toLocaleString()}`,
+        multiple: vk.nominal_wage_multiple,
+      });
+      renderKpiCompareGroup(document.getElementById("kpiPppWageGap"), {
+        diff: vk.ppp_wage_gap_pct,
+        unit: "%",
+        higherIsBetter: true,
+        refShortLabel: "한국",
+        refLineText: `한국 $${Math.round(Number(kb.avg_wage_ppp_usd)).toLocaleString()}`,
+        multiple: vk.ppp_wage_multiple,
+      });
     }
 
     renderJobGroupsChart(d);
@@ -4235,12 +4966,211 @@
       });
     });
 
-    // 국가 빠른 필터 입력 (정확한 국명·ISO 입력 시 자동 확대 이동 + Enter 시 상위 매칭 이동)
+    // 통합 검색창(#countryFilterInput): 나라 찾기 추천 목록(listbox) + AI 바로 질문
     const filterInput = document.getElementById("countryFilterInput");
+    const omniWrapEl = document.getElementById("omniSearchWrap");
+    const omniListboxEl = document.getElementById("countrySearchListbox");
+    const slashHintEl = document.getElementById("omniSlashHint");
     let filterAutoTimer = null;
+    let omniActiveIdx = -1;
+    let omniCurrentOptions = [];
+
+    const updateSlashHintVisibility = () => {
+      if (!slashHintEl || !filterInput) return;
+      slashHintEl.hidden = Boolean(filterInput.value);
+    };
+
+    const getMatchedOmniCountries = (rawQuery) => {
+      const kw = String(rawQuery || "").trim().toLowerCase();
+      if (!kw) return [];
+      const matches = (state.overviewCountries || []).filter(
+        (c) =>
+          c.country_kr.toLowerCase().includes(kw) ||
+          c.iso_code.toLowerCase().includes(kw) ||
+          c.echarts_name.toLowerCase().includes(kw)
+      );
+      return matches
+        .sort((a, b) => {
+          const aExact =
+            a.country_kr.toLowerCase() === kw ||
+            a.iso_code.toLowerCase() === kw ||
+            a.echarts_name.toLowerCase() === kw;
+          const bExact =
+            b.country_kr.toLowerCase() === kw ||
+            b.iso_code.toLowerCase() === kw ||
+            b.echarts_name.toLowerCase() === kw;
+          if (aExact !== bExact) return aExact ? -1 : 1;
+
+          const aStarts =
+            a.country_kr.toLowerCase().startsWith(kw) ||
+            a.iso_code.toLowerCase().startsWith(kw) ||
+            a.echarts_name.toLowerCase().startsWith(kw);
+          const bStarts =
+            b.country_kr.toLowerCase().startsWith(kw) ||
+            b.iso_code.toLowerCase().startsWith(kw) ||
+            b.echarts_name.toLowerCase().startsWith(kw);
+          if (aStarts !== bStarts) return aStarts ? -1 : 1;
+
+          if (a.iso_code === "KOR") return -1;
+          if (b.iso_code === "KOR") return 1;
+          return a.country_kr.localeCompare(b.country_kr, "ko");
+        })
+        .slice(0, 5);
+    };
+
+    const isLikelyAiQuestion = (rawQuery) => {
+      const q = String(rawQuery || "").trim();
+      if (!q) return false;
+      if (q.endsWith("?") || q.endsWith("？")) return true;
+      if (/(뭐|어디|어느|어떤|얼마|몇|알려|추천|비교|가능|왜)/.test(q)) return true;
+      const words = q.split(/\s+/).filter(Boolean);
+      return words.length >= 2;
+    };
+
+    const closeOmniListbox = () => {
+      omniActiveIdx = -1;
+      omniCurrentOptions = [];
+      if (omniListboxEl) {
+        omniListboxEl.hidden = true;
+      }
+      if (filterInput) {
+        filterInput.setAttribute("aria-expanded", "false");
+        filterInput.removeAttribute("aria-activedescendant");
+      }
+    };
+
+    const syncOmniActiveOption = () => {
+      if (!omniListboxEl || !filterInput) return;
+      const optEls = omniListboxEl.querySelectorAll('[role="option"][data-omni-idx]');
+      let activeId = "";
+      optEls.forEach((el) => {
+        const idx = parseInt(el.getAttribute("data-omni-idx"), 10);
+        const isActive = idx === omniActiveIdx;
+        el.classList.toggle("is-active", isActive);
+        el.setAttribute("aria-selected", isActive ? "true" : "false");
+        if (isActive && el.id) {
+          activeId = el.id;
+        }
+      });
+      if (activeId) {
+        filterInput.setAttribute("aria-activedescendant", activeId);
+      } else {
+        filterInput.removeAttribute("aria-activedescendant");
+      }
+    };
+
+    const renderOmniListbox = (rawQuery) => {
+      updateSlashHintVisibility();
+      if (!omniListboxEl || !filterInput) return;
+      const q = String(rawQuery || "").trim();
+      if (!q) {
+        closeOmniListbox();
+        return;
+      }
+
+      const matches = getMatchedOmniCountries(q);
+      const meta = METRIC_META[state.currentMetric] || METRIC_META.employment;
+      omniCurrentOptions = [];
+      const htmlParts = [];
+
+      if (matches.length === 0) {
+        htmlParts.push('<div class="omni-suggest-empty" role="presentation">일치하는 나라가 없어요</div>');
+      } else {
+        matches.forEach((c, idx) => {
+          const optId = `omniOptCountry-${idx}`;
+          omniCurrentOptions.push({
+            id: optId,
+            type: "country",
+            iso: c.iso_code,
+          });
+          htmlParts.push(`
+            <div
+              id="${optId}"
+              class="omni-suggest-item omni-country-opt"
+              role="option"
+              aria-selected="false"
+              data-omni-idx="${idx}"
+            >
+              <span class="omni-opt-country-main">
+                <strong>${escapeHtml(c.country_kr)}</strong>
+                <span class="omni-opt-iso">(${escapeHtml(c.iso_code)})</span>
+              </span>
+              <strong class="omni-opt-metric">${escapeHtml(meta.format(c.value))}</strong>
+            </div>
+          `);
+        });
+      }
+
+      const aiIdx = omniCurrentOptions.length;
+      omniCurrentOptions.push({
+        id: "omniOptAi",
+        type: "ai",
+        query: q,
+      });
+      htmlParts.push(`
+        <div
+          id="omniOptAi"
+          class="omni-suggest-item omni-ai-opt"
+          role="option"
+          aria-selected="false"
+          data-omni-idx="${aiIdx}"
+        >
+          🤖 AI에게 물어보기: “${escapeHtml(q)}”
+        </div>
+      `);
+
+      omniActiveIdx = -1;
+      omniListboxEl.innerHTML = htmlParts.join("");
+      omniListboxEl.hidden = false;
+      filterInput.setAttribute("aria-expanded", "true");
+      filterInput.removeAttribute("aria-activedescendant");
+    };
+
+    const submitOmniAiQuestion = (questionText) => {
+      const cleanQ = String(questionText || "").trim();
+      if (!cleanQ) return;
+      if (filterAutoTimer) {
+        clearTimeout(filterAutoTimer);
+        filterAutoTimer = null;
+      }
+      filterInput.value = "";
+      updateSlashHintVisibility();
+      closeOmniListbox();
+      populateCountryDropdown(state.overviewCountries, "");
+      renderMiniRankList();
+      if (typeof window.sendDashboardChatPrompt === "function") {
+        window.sendDashboardChatPrompt(cleanQ);
+      } else {
+        setChatbotExpanded(true);
+      }
+    };
+
+    const executeOmniOption = (opt) => {
+      if (!opt) return;
+      if (opt.type === "country" && opt.iso) {
+        if (filterAutoTimer) {
+          clearTimeout(filterAutoTimer);
+          filterAutoTimer = null;
+        }
+        closeOmniListbox();
+        selectCountry(opt.iso, { zoomToCountry: true });
+      } else if (opt.type === "ai" && opt.query) {
+        submitOmniAiQuestion(opt.query);
+      }
+    };
+
+    filterInput.addEventListener("focus", () => {
+      if (filterInput.value.trim()) {
+        renderOmniListbox(filterInput.value);
+      }
+    });
+
     filterInput.addEventListener("input", (e) => {
       const rawVal = e.target.value || "";
       populateCountryDropdown(state.overviewCountries, rawVal);
+      renderMiniRankList();
+      renderOmniListbox(rawVal);
+
       if (filterAutoTimer) {
         clearTimeout(filterAutoTimer);
         filterAutoTimer = null;
@@ -4259,22 +5189,114 @@
         }, 240);
       }
     });
+
     filterInput.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        if (filterInput.value.trim() && omniListboxEl && omniListboxEl.hidden) {
+          renderOmniListbox(filterInput.value);
+        }
+        if (omniCurrentOptions.length > 0) {
+          e.preventDefault();
+          omniActiveIdx = (omniActiveIdx + 1) % omniCurrentOptions.length;
+          syncOmniActiveOption();
+        }
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        if (omniCurrentOptions.length > 0) {
+          e.preventDefault();
+          omniActiveIdx =
+            omniActiveIdx <= 0 ? omniCurrentOptions.length - 1 : omniActiveIdx - 1;
+          syncOmniActiveOption();
+        }
+        return;
+      }
+      if (e.key === "Escape") {
+        if (omniListboxEl && !omniListboxEl.hidden) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeOmniListbox();
+        }
+        return;
+      }
       if (e.key === "Enter") {
+        e.preventDefault();
         if (filterAutoTimer) {
           clearTimeout(filterAutoTimer);
           filterAutoTimer = null;
         }
-        const selectEl = document.getElementById("countryQuickSelect");
-        if (selectEl && selectEl.value) {
-          selectCountry(selectEl.value, { zoomToCountry: true });
+        if (
+          omniListboxEl &&
+          !omniListboxEl.hidden &&
+          omniActiveIdx >= 0 &&
+          omniCurrentOptions[omniActiveIdx]
+        ) {
+          executeOmniOption(omniCurrentOptions[omniActiveIdx]);
+          return;
         }
+
+        const rawQ = (filterInput.value || "").trim();
+        if (!rawQ) return;
+        const lowerQ = rawQ.toLowerCase();
+
+        // ① 나라 이름·ISO·영문 이름과 정확히 같으면 그 나라 선택
+        const exactHit = (state.overviewCountries || []).find(
+          (c) =>
+            c.country_kr.toLowerCase() === lowerQ ||
+            c.iso_code.toLowerCase() === lowerQ ||
+            c.echarts_name.toLowerCase() === lowerQ
+        );
+        if (exactHit) {
+          closeOmniListbox();
+          selectCountry(exactHit.iso_code, { zoomToCountry: true });
+          return;
+        }
+
+        // ② 2단어 이상 문장, '?' 끝남, 또는 질문 낱말 포함 시 AI에게 전송하고 떠 있는 챗봇 열기
+        if (isLikelyAiQuestion(rawQ)) {
+          submitOmniAiQuestion(rawQ);
+          return;
+        }
+
+        // ③ 그 밖에 일치하는 나라가 있으면 첫 번째 나라 선택
+        const matches = getMatchedOmniCountries(rawQ);
+        if (matches.length > 0) {
+          closeOmniListbox();
+          selectCountry(matches[0].iso_code, { zoomToCountry: true });
+          return;
+        }
+
+        // ④ 아무것도 없으면 추천 목록에 '일치하는 나라가 없어요'와 AI 물어보기 항목 표시
+        renderOmniListbox(rawQ);
+      }
+    });
+
+    if (omniListboxEl) {
+      omniListboxEl.addEventListener("mousedown", (e) => {
+        if (e.target.closest('[role="option"][data-omni-idx]')) {
+          e.preventDefault();
+        }
+      });
+      omniListboxEl.addEventListener("click", (e) => {
+        const optEl = e.target.closest('[role="option"][data-omni-idx]');
+        if (!optEl) return;
+        const idx = parseInt(optEl.getAttribute("data-omni-idx"), 10);
+        if (Number.isFinite(idx) && omniCurrentOptions[idx]) {
+          executeOmniOption(omniCurrentOptions[idx]);
+        }
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (omniListboxEl && !omniListboxEl.hidden && omniWrapEl && !omniWrapEl.contains(e.target)) {
+        closeOmniListbox();
       }
     });
 
     // 국가 빠른 검색 드롭다운 변경 -> 해당 국가로 선택 및 지도 확대
     document.getElementById("countryQuickSelect").addEventListener("change", (e) => {
       if (e.target.value) {
+        closeOmniListbox();
         selectCountry(e.target.value, { zoomToCountry: true });
       }
     });
@@ -4282,29 +5304,51 @@
     // KOR 기준 복귀 버튼
     document.getElementById("resetKorBtn").addEventListener("click", () => {
       filterInput.value = "";
+      updateSlashHintVisibility();
+      closeOmniListbox();
       populateCountryDropdown(state.overviewCountries, "");
       selectCountry("KOR", { zoomToCountry: true });
     });
 
-    // 전체 지도 보기(배율·중심점 초기화) 버튼
+    // 전체 지도 보기(배율·중심점 및 지역 필터 '전체' 초기화) 버튼
     const resetWorldZoomBtn = document.getElementById("resetWorldZoomBtn");
     if (resetWorldZoomBtn) {
       resetWorldZoomBtn.addEventListener("click", () => {
-        state.mapZoom = DEFAULT_MAP_ZOOM;
-        state.mapCenter = [...DEFAULT_MAP_CENTER];
-        renderWorldMap();
+        setRegionFilter("all", { updateViewport: true, refreshMap: true });
       });
     }
 
-    // 하단 상위 5개국 칩 클릭 위임
-    document.getElementById("topRankChips").addEventListener("click", (e) => {
-      const chip = e.target.closest(".rank-chip");
-      if (chip && chip.dataset.iso) {
-        selectCountry(chip.dataset.iso);
-      }
+    // 지도 보조줄 및 하단 순위 영역 공통 지역 필터 칩 클릭 동기화
+    document.querySelectorAll(".region-chip[data-region]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const regionKey = chip.getAttribute("data-region");
+        if (!regionKey) return;
+        setRegionFilter(regionKey, { updateViewport: true, refreshMap: true });
+      });
     });
 
-    // 상단 '나에게 맞는 나라 찾기 ↓' 바로가기 버튼
+    // 지도 하단 미니 순위 목록 정렬 토글 및 국가 행 클릭 위임
+    const miniRankSortBtn = document.getElementById("miniRankSortBtn");
+    if (miniRankSortBtn) {
+      miniRankSortBtn.addEventListener("click", () => {
+        state.miniRankSortDir = state.miniRankSortDir === "desc" ? "asc" : "desc";
+        renderMiniRankList();
+      });
+    }
+
+    const miniRankListEl = document.getElementById("miniRankList");
+    if (miniRankListEl) {
+      miniRankListEl.addEventListener("click", (e) => {
+        const rowBtn = e.target.closest(".mini-rank-row[data-iso]");
+        if (rowBtn && rowBtn.dataset.iso) {
+          selectCountry(rowBtn.dataset.iso, {
+            zoomToCountry: state.regionFilter === "all",
+          });
+        }
+      });
+    }
+
+    // 상단 '나에게 맞는 나라 찾기 ↓' 및 '⚖️ 비교 바구니' 바로가기 버튼
     const jumpCustomBtn = document.getElementById("jumpToCustomRankBtn");
     if (jumpCustomBtn) {
       jumpCustomBtn.addEventListener("click", () => {
@@ -4312,6 +5356,36 @@
         const sectionEl = document.getElementById("fullRankingSection");
         if (sectionEl) {
           sectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+
+    const compareBasketBtn = document.getElementById("compareBasketBtn");
+    if (compareBasketBtn) {
+      compareBasketBtn.addEventListener("click", () => {
+        openCompareTabAndScroll();
+      });
+    }
+
+    // 대화형 #compareToast 버튼 위임 (비교 보기 / 3개국 중 교체 선택 / 닫기)
+    const compareToastEl = document.getElementById("compareToast");
+    if (compareToastEl) {
+      compareToastEl.addEventListener("click", (e) => {
+        const swapBtn = e.target.closest("[data-toast-swap-remove]");
+        if (swapBtn) {
+          replaceCountryInCompare(
+            swapBtn.getAttribute("data-toast-swap-remove"),
+            swapBtn.getAttribute("data-toast-swap-add")
+          );
+          return;
+        }
+        const actionBtn = e.target.closest("[data-toast-action]");
+        if (!actionBtn) return;
+        const act = actionBtn.getAttribute("data-toast-action");
+        if (act === "open-compare") {
+          openCompareTabAndScroll();
+        } else if (act === "close") {
+          hideCompareToast();
         }
       });
     }
@@ -4567,8 +5641,7 @@
         if (addBtn) {
           e.stopPropagation();
           addCountryToCompare(addBtn.getAttribute("data-add-compare-iso"), {
-            switchTab: true,
-            scrollToSection: false,
+            fromCompareTab: false,
           });
           return;
         }
@@ -4579,6 +5652,23 @@
         }
       });
     }
+
+    const customSortSelectEl = document.getElementById("customSortSelect");
+    if (customSortSelectEl) {
+      customSortSelectEl.addEventListener("change", (e) => {
+        state.customSort = e.target.value || "score";
+        renderCustomRanking();
+      });
+    }
+
+    document.querySelectorAll(".custom-view-btn[data-custom-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextView = btn.getAttribute("data-custom-view");
+        if (!nextView || nextView === state.customView) return;
+        state.customView = nextView;
+        renderCustomRanking();
+      });
+    });
 
     const toggleShowAllBtn = document.getElementById("toggleCustomShowAllBtn");
     if (toggleShowAllBtn) {
@@ -4601,23 +5691,22 @@
         if (addBtn) {
           e.stopPropagation();
           addCountryToCompare(addBtn.getAttribute("data-add-compare-iso"), {
-            switchTab: true,
-            scrollToSection: false,
+            fromCompareTab: false,
           });
           return;
         }
-        const row = e.target.closest(".custom-rank-row[data-iso]");
-        if (row && row.dataset.iso) {
-          openCountryFromCustomItem(row.dataset.iso);
+        const itemEl = e.target.closest(".custom-rank-row[data-iso], .custom-rank-card[data-iso]");
+        if (itemEl && itemEl.dataset.iso) {
+          openCountryFromCustomItem(itemEl.dataset.iso);
         }
       });
       customListEl.addEventListener("keydown", (e) => {
         if (e.target.closest("[data-add-compare-iso]")) return;
         if (e.key === "Enter" || e.key === " ") {
-          const row = e.target.closest(".custom-rank-row[data-iso]");
-          if (row && row.dataset.iso) {
+          const itemEl = e.target.closest(".custom-rank-row[data-iso], .custom-rank-card[data-iso]");
+          if (itemEl && itemEl.dataset.iso) {
             e.preventDefault();
-            openCountryFromCustomItem(row.dataset.iso);
+            openCountryFromCustomItem(itemEl.dataset.iso);
           }
         }
       });
@@ -4630,8 +5719,7 @@
         if (addBtn) {
           e.stopPropagation();
           addCountryToCompare(addBtn.getAttribute("data-add-compare-iso"), {
-            switchTab: true,
-            scrollToSection: false,
+            fromCompareTab: false,
           });
           return;
         }
@@ -4652,20 +5740,32 @@
         const addBtn = e.target.closest("[data-add-compare-iso]");
         if (addBtn) {
           addCountryToCompare(addBtn.getAttribute("data-add-compare-iso"), {
-            switchTab: true,
-            scrollToSection: false,
+            fromCompareTab: false,
           });
         }
       });
     }
 
-    // 국가 상세 패널 '비교에 추가' 버튼
+    // 국가 상세 패널 'ⓘ 산정 방식·출처' 접기/펼치기 토글 (국가 전환 시에도 상태 유지)
+    const toggleDetailSourceBtn = document.getElementById("toggleDetailSourceBtn");
+    const detailSourceCollapseBox = document.getElementById("detailSourceCollapseBox");
+    if (toggleDetailSourceBtn && detailSourceCollapseBox) {
+      toggleDetailSourceBtn.addEventListener("click", () => {
+        state.detailSourceExpanded = !state.detailSourceExpanded;
+        toggleDetailSourceBtn.setAttribute(
+          "aria-expanded",
+          state.detailSourceExpanded ? "true" : "false"
+        );
+        detailSourceCollapseBox.hidden = !state.detailSourceExpanded;
+      });
+    }
+
+    // 국가 상세 패널 '비교에 추가' 버튼 (탭 전환·스크롤 없이 알림 토스트 표시)
     const detailAddCompareBtn = document.getElementById("detailAddCompareBtn");
     if (detailAddCompareBtn) {
       detailAddCompareBtn.addEventListener("click", () => {
         addCountryToCompare(window.ACTIVE_COUNTRY_ISO, {
-          switchTab: true,
-          scrollToSection: true,
+          fromCompareTab: false,
         });
       });
     }
@@ -4687,6 +5787,7 @@
         state.compareSearchKw = e.target.value || "";
         populateComparePicker(state.compareSearchKw);
     syncAgeAndWhInputsToDom();
+    renderCompareBasketBtn();
         if (compareSearchDropdown) compareSearchDropdown.hidden = false;
       });
       compareSearchInput.addEventListener("keydown", (e) => {
@@ -4694,7 +5795,7 @@
           e.preventDefault();
           const targetIso = compareSelectEl ? compareSelectEl.value : "";
           if (targetIso) {
-            const added = addCountryToCompare(targetIso, { switchTab: false });
+            const added = addCountryToCompare(targetIso, { fromCompareTab: true });
             if (added) {
               state.compareSearchKw = "";
               compareSearchInput.value = "";
@@ -4716,7 +5817,7 @@
         if (compareSelectEl && iso) {
           compareSelectEl.value = iso;
         }
-        const added = addCountryToCompare(iso, { switchTab: false });
+        const added = addCountryToCompare(iso, { fromCompareTab: true });
         if (added && compareSearchInput) {
           state.compareSearchKw = "";
           compareSearchInput.value = "";
@@ -4736,7 +5837,7 @@
       compareAddBtn.addEventListener("click", () => {
         const targetIso = compareSelectEl ? compareSelectEl.value : "";
         if (targetIso) {
-          const added = addCountryToCompare(targetIso, { switchTab: false });
+          const added = addCountryToCompare(targetIso, { fromCompareTab: true });
           if (added && compareSearchInput) {
             state.compareSearchKw = "";
             compareSearchInput.value = "";
@@ -4750,6 +5851,16 @@
     if (compareResetBtn) {
       compareResetBtn.addEventListener("click", () => {
         resetCompareToDefault();
+      });
+    }
+
+    const compareSummaryBoxEl = document.getElementById("compareSummaryBox");
+    if (compareSummaryBoxEl) {
+      compareSummaryBoxEl.addEventListener("click", (e) => {
+        const swapBtn = e.target.closest("[data-swap-second-iso]");
+        if (swapBtn) {
+          setCompareBaseline(swapBtn.getAttribute("data-swap-second-iso"));
+        }
       });
     }
 
@@ -4872,30 +5983,63 @@
       renderDetailJobsArea(state.activeDetail, g.job_group_id);
     });
 
-    // 우측 하단 AI 챗봇 컨테이너 열기/접기 토글 (열기 시 우측 전체 확장 / 접기 시 하단 바 유지)
-    const dock = document.getElementById("aiChatbotDock");
-    const toggleHeader = document.getElementById("chatbotToggleHeader");
-    const toggleChat = () => {
-      const willExpand = dock.classList.contains("collapsed");
-      setChatbotExpanded(willExpand);
-    };
-    toggleHeader.addEventListener("click", toggleChat);
-    toggleHeader.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggleChat();
-      }
-    });
+    // 우측 하단 떠 있는 AI 챗봇 버튼(#chatbotFab), 닫기(×) 버튼(#chatbotToggleBtn) 및 TOP 이동 버튼(#scrollTopFab)
+    const chatbotFabEl = document.getElementById("chatbotFab");
+    const chatbotCloseBtn = document.getElementById("chatbotToggleBtn");
+    const scrollTopFabEl = document.getElementById("scrollTopFab");
 
-    // 데이터 출처 모달 열기/닫기 이벤트
+    if (chatbotFabEl) {
+      chatbotFabEl.addEventListener("click", () => {
+        const willOpen = !isChatbotExpanded();
+        setChatbotExpanded(willOpen, { returnFocus: false });
+      });
+    }
+    if (chatbotCloseBtn) {
+      chatbotCloseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setChatbotExpanded(false, { returnFocus: true });
+      });
+    }
+
+    const syncScrollTopFab = () => {
+      if (!scrollTopFabEl) return;
+      scrollTopFabEl.hidden = window.scrollY < 600;
+    };
+    syncScrollTopFab();
+    window.addEventListener("scroll", syncScrollTopFab, { passive: true });
+    if (scrollTopFabEl) {
+      scrollTopFabEl.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    // 데이터 출처 모달 열기/닫기 및 전역 단축키(Esc / '/') 이벤트
     const dsModal = document.getElementById("dataSourcesModal");
     const openDsBtn = document.getElementById("openDataSourcesBtn");
     const openDsFooterBtn = document.getElementById("openDataSourcesFooterBtn");
     const closeDsBtn = document.getElementById("closeDataSourcesBtn");
     const dsBackdrop = document.getElementById("dataSourcesBackdrop");
 
+    let pseudoFullscreenCardId = null;
+
     const setDataSourcesModalOpen = (open) => {
       if (!dsModal) return;
+      if (open) {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        }
+        if (pseudoFullscreenCardId) {
+          const prevEl = document.getElementById(pseudoFullscreenCardId);
+          if (prevEl) prevEl.classList.remove("is-pseudo-fullscreen");
+          pseudoFullscreenCardId = null;
+          document.body.classList.remove("chart-pseudo-fs-open");
+          scheduleChartsResize();
+        }
+      }
       dsModal.hidden = !open;
       document.body.classList.toggle("modal-open", Boolean(open));
       if (open && closeDsBtn) {
@@ -4915,9 +6059,343 @@
     if (dsBackdrop) {
       dsBackdrop.addEventListener("click", () => setDataSourcesModalOpen(false));
     }
+
+    // 차트 아래 '출처 자세히' 링크 및 차트 도구(⬇ 이미지 저장 · 🔗 링크 복사 · ⛶ 전체화면) 위임
+    const CHART_TOOL_SPECS = {
+      world_map: {
+        cardId: "worldMapCard",
+        getChart: () => mapChart,
+        getFilename: () =>
+          state.currentMetric === "wage_ppp"
+            ? "청년고용_지도_PPP임금.png"
+            : state.currentMetric === "wage_nominal"
+              ? "청년고용_지도_명목임금.png"
+              : "청년고용_지도_청년고용률.png",
+        getSourceLine: () =>
+          document.getElementById("mapChartSourceText")?.textContent?.trim() ||
+          "자료: OECD Data Explorer 2025",
+        restore: () => renderWorldMap(),
+      },
+      job_groups: {
+        cardId: "jobGroupChartCard",
+        getChart: () => jobChart,
+        getFilename: () => `청년고용_10대직무군_${(window.ACTIVE_COUNTRY_ISO || "KOR").toUpperCase()}.png`,
+        getSourceLine: () =>
+          "자료: 청년 비중: ILOSTAT 직업별 취업자(ISCO-08 2자리, 15~24세) 등 · 연봉: 앱 추정치",
+        restore: () => {
+          if (state.activeDetail) renderJobGroupsChart(state.activeDetail);
+        },
+      },
+      scatter: {
+        cardId: "scatterChartCard",
+        getChart: () => ensureScatterChart(),
+        getFilename: () =>
+          `청년고용_고용률임금분포_${state.scatterWageBasis === "nominal" ? "명목" : "PPP"}.png`,
+        getSourceLine: () =>
+          "자료: 고용률: OECD 2025 등 · 연봉: 앱 초기 입력값(OECD 공식 통계와 기준 다름)",
+        restore: () => renderScatterPlot(false),
+      },
+      compare_scores: {
+        cardId: "compareChartSection",
+        getChart: () => ensureCompareChart(),
+        getFilename: () => `청년고용_나라비교점수_${getEffectiveCompareIsos().join("_") || "KOR"}.png`,
+        getSourceLine: () =>
+          "자료: 고용률·실업률: OECD 2025(15~29세) · 청년 임금: ILOSTAT·각국 통계(15~24세, 2021 PPP 달러)",
+        restore: () => renderCompareView({ skipChartResize: true }),
+      },
+      hrdk_bar: {
+        cardId: "hrdkBarChartCard",
+        getChart: () => ensureHrdkBarChart(),
+        getFilename: () => `해외취업_${state.hrdkYear}_나라별.png`,
+        getSourceLine: () =>
+          "자료: 한국산업인력공단_해외취업 통계정보 (공공데이터포털 15083272, 2013~2025년)",
+        restore: () => renderHrdkView({ skipChartResize: true }),
+      },
+      hrdk_trend: {
+        cardId: "hrdkTrendChartCard",
+        getChart: () => ensureHrdkTrendChart(),
+        getFilename: () => "해외취업_2013_2025_추이.png",
+        getSourceLine: () =>
+          "자료: 한국산업인력공단_해외취업 통계정보 (공공데이터포털 15083272, 2013~2025년)",
+        restore: () => renderHrdkView({ skipChartResize: true }),
+      },
+    };
+
+    const downloadChartAsPng = (chartKey) => {
+      const spec = CHART_TOOL_SPECS[chartKey];
+      if (!spec) return;
+      const chart = spec.getChart();
+      if (!chart) return;
+
+      const sourceLine = spec.getSourceLine();
+      let dataUrl = "";
+      try {
+        if (sourceLine) {
+          chart.setOption({
+            graphic: [
+              {
+                id: "__export_source_watermark__",
+                type: "text",
+                right: 12,
+                bottom: 4,
+                z: 100,
+                silent: true,
+                style: {
+                  text: sourceLine,
+                  fill: "#64748b",
+                  font: "600 10.5px Pretendard, sans-serif",
+                  backgroundColor: "rgba(255, 255, 255, 0.9)",
+                  padding: [2, 6],
+                },
+              },
+            ],
+          });
+        }
+        dataUrl = chart.getDataURL({
+          type: "png",
+          pixelRatio: 2,
+          backgroundColor: "#ffffff",
+        });
+      } finally {
+        try {
+          chart.setOption({
+            graphic: [{ id: "__export_source_watermark__", $action: "remove" }],
+          });
+        } catch (_e) {
+          // ignore
+        }
+        if (typeof spec.restore === "function") {
+          spec.restore();
+        }
+      }
+
+      if (!dataUrl) return;
+      const filename = spec.getFilename();
+      window.__LAST_EXPORTED_PNG = {
+        chartKey,
+        filename,
+        pixelRatio: 2,
+        width: Math.round(chart.getWidth() * 2),
+        height: Math.round(chart.getHeight() * 2),
+        dataUrlLength: dataUrl.length,
+      };
+      const linkEl = document.createElement("a");
+      linkEl.href = dataUrl;
+      linkEl.download = filename;
+      document.body.appendChild(linkEl);
+      linkEl.click();
+      linkEl.remove();
+    };
+
+    const copyDashboardShareLink = async () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("view", state.bottomView || "table");
+      url.searchParams.set("country", (window.ACTIVE_COUNTRY_ISO || "KOR").toUpperCase());
+      url.searchParams.set("metric", state.currentMetric || "employment");
+      const shareUrl = url.toString();
+
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          copied = true;
+        } catch (_err) {
+          copied = false;
+        }
+      }
+      if (!copied) {
+        const ta = document.createElement("textarea");
+        ta.value = shareUrl;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        ta.style.pointerEvents = "none";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy");
+        } catch (_e) {
+          // ignore
+        }
+        ta.remove();
+      }
+      window.__LAST_COPIED_SHARE_URL = shareUrl;
+      showSimpleToast("링크를 복사했어요", "ok", 2800);
+    };
+
+    const syncFullscreenButtonsAndResize = () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      const activeCardId = (fsEl && fsEl.id) || pseudoFullscreenCardId || null;
+      document.querySelectorAll('.chart-tool-btn[data-chart-action="fullscreen"]').forEach((btn) => {
+        const key = btn.getAttribute("data-chart-key");
+        const spec = CHART_TOOL_SPECS[key];
+        const active = Boolean(activeCardId && spec && activeCardId === spec.cardId);
+        btn.classList.toggle("active", active);
+        btn.setAttribute("title", active ? "전체화면 종료 (Esc)" : "전체화면");
+      });
+      scheduleChartsResize();
+      setTimeout(scheduleChartsResize, 120);
+    };
+
+    const exitPseudoFullscreen = () => {
+      if (!pseudoFullscreenCardId) return;
+      const prevEl = document.getElementById(pseudoFullscreenCardId);
+      if (prevEl) {
+        prevEl.classList.remove("is-pseudo-fullscreen");
+      }
+      pseudoFullscreenCardId = null;
+      document.body.classList.remove("chart-pseudo-fs-open");
+      syncFullscreenButtonsAndResize();
+    };
+
+    const enterPseudoFullscreen = (cardEl) => {
+      if (!cardEl || !cardEl.id) return;
+      if (pseudoFullscreenCardId && pseudoFullscreenCardId !== cardEl.id) {
+        const prevEl = document.getElementById(pseudoFullscreenCardId);
+        if (prevEl) prevEl.classList.remove("is-pseudo-fullscreen");
+      }
+      pseudoFullscreenCardId = cardEl.id;
+      cardEl.classList.add("is-pseudo-fullscreen");
+      document.body.classList.add("chart-pseudo-fs-open");
+      syncFullscreenButtonsAndResize();
+    };
+
+    const toggleChartCardFullscreen = (chartKey) => {
+      const spec = CHART_TOOL_SPECS[chartKey];
+      if (!spec) return;
+      const cardEl = document.getElementById(spec.cardId);
+      if (!cardEl) return;
+
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl === cardEl) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+        return;
+      }
+      if (pseudoFullscreenCardId === cardEl.id) {
+        exitPseudoFullscreen();
+        return;
+      }
+      if (pseudoFullscreenCardId) {
+        exitPseudoFullscreen();
+      }
+
+      const fallbackIfNotFullscreen = () => {
+        const nowFs = document.fullscreenElement || document.webkitFullscreenElement;
+        if (nowFs !== cardEl && pseudoFullscreenCardId !== cardEl.id) {
+          enterPseudoFullscreen(cardEl);
+        }
+      };
+
+      if (cardEl.requestFullscreen) {
+        try {
+          const req = cardEl.requestFullscreen();
+          if (req && typeof req.then === "function") {
+            req
+              .then(() => {
+                setTimeout(fallbackIfNotFullscreen, 60);
+              })
+              .catch(() => {
+                enterPseudoFullscreen(cardEl);
+              });
+          } else {
+            setTimeout(fallbackIfNotFullscreen, 60);
+          }
+        } catch (_err) {
+          enterPseudoFullscreen(cardEl);
+        }
+      } else if (cardEl.webkitRequestFullscreen) {
+        try {
+          cardEl.webkitRequestFullscreen();
+          setTimeout(fallbackIfNotFullscreen, 60);
+        } catch (_err) {
+          enterPseudoFullscreen(cardEl);
+        }
+      } else {
+        enterPseudoFullscreen(cardEl);
+      }
+    };
+
+    const handleFullscreenStateChange = () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl && pseudoFullscreenCardId) {
+        const prevEl = document.getElementById(pseudoFullscreenCardId);
+        if (prevEl) prevEl.classList.remove("is-pseudo-fullscreen");
+        pseudoFullscreenCardId = null;
+        document.body.classList.remove("chart-pseudo-fs-open");
+      }
+      syncFullscreenButtonsAndResize();
+    };
+    document.addEventListener("fullscreenchange", handleFullscreenStateChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenStateChange);
+
+    document.addEventListener("click", (e) => {
+      const dsLinkBtn = e.target.closest("[data-open-data-sources]");
+      if (dsLinkBtn) {
+        setDataSourcesModalOpen(true);
+        return;
+      }
+      const chartToolBtn = e.target.closest(".chart-tool-btn[data-chart-action]");
+      if (chartToolBtn) {
+        const action = chartToolBtn.getAttribute("data-chart-action");
+        const chartKey = chartToolBtn.getAttribute("data-chart-key");
+        if (action === "download") {
+          downloadChartAsPng(chartKey);
+        } else if (action === "share") {
+          copyDashboardShareLink();
+        } else if (action === "fullscreen") {
+          toggleChartCardFullscreen(chartKey);
+        }
+      }
+    });
+
+    const isEditableElement = (el) => {
+      if (!el || !(el instanceof HTMLElement)) return false;
+      const tag = el.tagName;
+      if (tag === "TEXTAREA" || tag === "SELECT") return true;
+      if (tag === "INPUT") {
+        const t = (el.getAttribute("type") || "text").toLowerCase();
+        return t !== "checkbox" && t !== "radio" && t !== "button" && t !== "submit";
+      }
+      return Boolean(el.isContentEditable);
+    };
+
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && dsModal && !dsModal.hidden) {
-        setDataSourcesModalOpen(false);
+      if (e.key === "Escape") {
+        if (dsModal && !dsModal.hidden) {
+          setDataSourcesModalOpen(false);
+          return;
+        }
+        if (pseudoFullscreenCardId) {
+          e.preventDefault();
+          exitPseudoFullscreen();
+          return;
+        }
+        if (isChatbotExpanded()) {
+          e.preventDefault();
+          setChatbotExpanded(false, { returnFocus: true });
+        }
+        return;
+      }
+
+      if (
+        e.key === "/" &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !(dsModal && !dsModal.hidden) &&
+        !isEditableElement(e.target) &&
+        !isEditableElement(document.activeElement)
+      ) {
+        e.preventDefault();
+        if (filterInput) {
+          filterInput.focus();
+          filterInput.select();
+        }
       }
     });
 

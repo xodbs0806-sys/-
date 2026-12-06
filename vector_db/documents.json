@@ -1592,5 +1592,761 @@
       "data_year": 2024,
       "source": "베트남 통계청 GSO / ILOSTAT (2024, 15~24세 참고 고용률 38.4%·실업률 6.4% · SDG시급 $1.86(2024) · 15~24세 청년임금 연 $11,712·월 $976 PPP(2024))"
     }
+  },
+  {
+    "id": "KOR_working_holiday",
+    "text": "[워킹홀리데이 비자] 대한민국(한국) (Korea, KOR) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "KOR",
+      "doc_type": "working_holiday",
+      "country_kr": "대한민국",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Korea",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "AUS_working_holiday",
+    "text": "[워킹홀리데이 비자] 호주 (Australia, AUS) | 워킹홀리데이 · 시행 | 신청 나이 만 18~35세 | 인원 제한없음 | 상시 신청 | 최대 1년 (조건을 채우면 2년 연장 가능, 최대 3년) | 취업: 한 고용주 하 6개월 | 어학: 4개월 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "AUS",
+      "doc_type": "working_holiday",
+      "country_kr": "호주",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Australia",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "AUT_working_holiday",
+    "text": "[워킹홀리데이 비자] 오스트리아 (Austria, AUT) | 워킹홀리데이 · 시행 | 신청 나이 만 18~30세 | 인원 300명 | 상시 신청 | 최대 1년 | 취업: 협정상 규정 없음 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "AUT",
+      "doc_type": "working_holiday",
+      "country_kr": "오스트리아",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Austria",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "BEL_working_holiday",
+    "text": "[워킹홀리데이 비자] 벨기에 (Belgium, BEL) | 워킹홀리데이 · 시행 | 신청 나이 만 18~30세 | 인원 200명 | 상시 신청 | 최대 1년 | 취업: 6개월 | 어학: 6개월 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "BEL",
+      "doc_type": "working_holiday",
+      "country_kr": "벨기에",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Belgium",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "CAN_working_holiday",
+    "text": "[워킹홀리데이 비자] 캐나다 (Canada, CAN) | 워킹홀리데이 · 시행 | 신청 나이 만 18~35세 | 인원 10,000명 | 이민국 공지 확인 | 1회 최대 2년, 2번까지 신청 가능 (최대 4년) | 취업: 협정상 규정 없음 | 어학: 6개월 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "CAN",
+      "doc_type": "working_holiday",
+      "country_kr": "캐나다",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Canada",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "CHE_working_holiday",
+    "text": "[워킹홀리데이 비자] 스위스 (Switzerland, CHE) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "CHE",
+      "doc_type": "working_holiday",
+      "country_kr": "스위스",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Switzerland",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "CHL_working_holiday",
+    "text": "[워킹홀리데이 비자] 칠레 (Chile, CHL) | 워킹홀리데이 · 시행 | 신청 나이 만 18~34세 | 인원 제한없음 | 상시 신청 | 최대 1년 | 취업: 협정상 규정 없음 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "CHL",
+      "doc_type": "working_holiday",
+      "country_kr": "칠레",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Chile",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "COL_working_holiday",
+    "text": "[워킹홀리데이 비자] 콜롬비아 (Colombia, COL) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "COL",
+      "doc_type": "working_holiday",
+      "country_kr": "콜롬비아",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Colombia",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "CRI_working_holiday",
+    "text": "[워킹홀리데이 비자] 코스타리카 (Costa Rica, CRI) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "CRI",
+      "doc_type": "working_holiday",
+      "country_kr": "코스타리카",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Costa Rica",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "CZE_working_holiday",
+    "text": "[워킹홀리데이 비자] 체코 (Czech Rep., CZE) | 워킹홀리데이 · 시행 | 신청 나이 만 18~30세 | 인원 300명 | 상시 신청 | 최대 1년 | 취업: 협정상 규정 없음 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "CZE",
+      "doc_type": "working_holiday",
+      "country_kr": "체코",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Czech Rep.",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "DEU_working_holiday",
+    "text": "[워킹홀리데이 비자] 독일 (Germany, DEU) | 워킹홀리데이 · 시행 | 신청 나이 만 18~34세 | 인원 제한없음 | 상시 신청 | 최대 1년 | 취업: 한 고용주 하 6개월 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "DEU",
+      "doc_type": "working_holiday",
+      "country_kr": "독일",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Germany",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "DNK_working_holiday",
+    "text": "[워킹홀리데이 비자] 덴마크 (Denmark, DNK) | 워킹홀리데이 · 시행 | 신청 나이 만 18~34세 | 인원 제한없음 | 상시 신청 | 최대 1년 | 취업: 9개월 | 어학: 6개월 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "DNK",
+      "doc_type": "working_holiday",
+      "country_kr": "덴마크",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Denmark",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "ESP_working_holiday",
+    "text": "[워킹홀리데이 비자] 스페인 (Spain, ESP) | 워킹홀리데이 · 시행 | 신청 나이 만 18~30세 | 인원 1,000명 | 상시 신청 | 최대 1년 | 취업: 협정상 규정 없음 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "ESP",
+      "doc_type": "working_holiday",
+      "country_kr": "스페인",
+      "youth_age_range": "만 16~29세",
+      "country_en": "Spain",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "EST_working_holiday",
+    "text": "[워킹홀리데이 비자] 에스토니아 (Estonia, EST) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "EST",
+      "doc_type": "working_holiday",
+      "country_kr": "에스토니아",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Estonia",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "FIN_working_holiday",
+    "text": "[워킹홀리데이 비자] 핀란드 (Finland, FIN) | 워킹홀리데이 · 발효 예정 | 신청 나이 만 18~35세 | 인원 정보 없음 | 발효 예정 | 최대 1년 | 취업: 정보 없음 | 어학: 정보 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "FIN",
+      "doc_type": "working_holiday",
+      "country_kr": "핀란드",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Finland",
+      "wh_status": "발효 예정",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "FRA_working_holiday",
+    "text": "[워킹홀리데이 비자] 프랑스 (France, FRA) | 워킹홀리데이 · 시행 | 신청 나이 만 18~34세 | 인원 2,000명 | 상시 신청 | 최대 1년 | 취업: 협정상 규정 없음 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "FRA",
+      "doc_type": "working_holiday",
+      "country_kr": "프랑스",
+      "youth_age_range": "만 15~29세",
+      "country_en": "France",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "GBR_working_holiday",
+    "text": "[워킹홀리데이 비자] 영국(UK) (United Kingdom, GBR) | 청년교류제도(YMS) · 시행 | 신청 나이 만 18~35세 | 인원 5,000명 | 상시 신청 | 최대 2년 | 취업: 협정상 규정 없음 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "GBR",
+      "doc_type": "working_holiday",
+      "country_kr": "영국",
+      "youth_age_range": "만 16~29세",
+      "country_en": "United Kingdom",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "GRC_working_holiday",
+    "text": "[워킹홀리데이 비자] 그리스 (Greece, GRC) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "GRC",
+      "doc_type": "working_holiday",
+      "country_kr": "그리스",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Greece",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "HUN_working_holiday",
+    "text": "[워킹홀리데이 비자] 헝가리 (Hungary, HUN) | 워킹홀리데이 · 시행 | 신청 나이 만 18~30세 | 인원 100명 | 상시 신청 | 최대 1년 | 취업: 협정상 규정 없음 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "HUN",
+      "doc_type": "working_holiday",
+      "country_kr": "헝가리",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Hungary",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "IRL_working_holiday",
+    "text": "[워킹홀리데이 비자] 아일랜드 (Ireland, IRL) | 워킹홀리데이 · 시행 | 신청 나이 만 18~34세 | 인원 800명 | 연 2회(5·10월경) | 최대 1년 | 취업: 협정상 규정 없음 | 어학: 6개월 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "IRL",
+      "doc_type": "working_holiday",
+      "country_kr": "아일랜드",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Ireland",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "ISL_working_holiday",
+    "text": "[워킹홀리데이 비자] 아이슬란드 (Iceland, ISL) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "ISL",
+      "doc_type": "working_holiday",
+      "country_kr": "아이슬란드",
+      "youth_age_range": "만 16~29세",
+      "country_en": "Iceland",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "ISR_working_holiday",
+    "text": "[워킹홀리데이 비자] 이스라엘 (Israel, ISR) | 워킹홀리데이 · 시행 | 신청 나이 만 18~30세 | 인원 200명 | 상시 신청 | 최대 1년 | 취업: 한 고용주 하 3개월 | 어학: 6개월 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "ISR",
+      "doc_type": "working_holiday",
+      "country_kr": "이스라엘",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Israel",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "ITA_working_holiday",
+    "text": "[워킹홀리데이 비자] 이탈리아 (Italy, ITA) | 워킹홀리데이 · 시행 | 신청 나이 만 18~30세 | 인원 500명 | 상시 신청 | 최대 1년 | 취업: 6개월 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "ITA",
+      "doc_type": "working_holiday",
+      "country_kr": "이탈리아",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Italy",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "JPN_working_holiday",
+    "text": "[워킹홀리데이 비자] 일본 (Japan, JPN) | 워킹홀리데이 · 시행 | 신청 나이 만 18~25세 (원칙적으로 만 25세까지, 부득이한 사정이 인정되면 만 30세까지) | 인원 10,000명 | 연 4회(1·4·7·10월) | 최대 1년, 2번까지 신청 가능 | 취업: 협정상 규정 없음 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "JPN",
+      "doc_type": "working_holiday",
+      "country_kr": "일본",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Japan",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "LTU_working_holiday",
+    "text": "[워킹홀리데이 비자] 리투아니아 (Lithuania, LTU) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "LTU",
+      "doc_type": "working_holiday",
+      "country_kr": "리투아니아",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Lithuania",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "LUX_working_holiday",
+    "text": "[워킹홀리데이 비자] 룩셈부르크 (Luxembourg, LUX) | 워킹홀리데이 · 시행 | 신청 나이 만 18~35세 | 인원 100명 | 상시 신청 | 최대 1년 | 취업: 협정상 규정 없음 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "LUX",
+      "doc_type": "working_holiday",
+      "country_kr": "룩셈부르크",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Luxembourg",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "LVA_working_holiday",
+    "text": "[워킹홀리데이 비자] 라트비아 (Latvia, LVA) | 워킹홀리데이 · 시행 | 신청 나이 만 18~34세 | 인원 100명 | 상시 신청 | 최대 1년 | 취업: 협정상 규정 없음 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "LVA",
+      "doc_type": "working_holiday",
+      "country_kr": "라트비아",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Latvia",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "MEX_working_holiday",
+    "text": "[워킹홀리데이 비자] 멕시코 (Mexico, MEX) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "MEX",
+      "doc_type": "working_holiday",
+      "country_kr": "멕시코",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Mexico",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "NLD_working_holiday",
+    "text": "[워킹홀리데이 비자] 네덜란드 (Netherlands, NLD) | 워킹홀리데이 · 시행 | 신청 나이 만 18~30세 | 인원 200명 | 상시 신청 | 최대 1년 | 취업: 협정상 규정 없음 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "NLD",
+      "doc_type": "working_holiday",
+      "country_kr": "네덜란드",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Netherlands",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "NOR_working_holiday",
+    "text": "[워킹홀리데이 비자] 노르웨이 (Norway, NOR) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "NOR",
+      "doc_type": "working_holiday",
+      "country_kr": "노르웨이",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Norway",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "NZL_working_holiday",
+    "text": "[워킹홀리데이 비자] 뉴질랜드 (New Zealand, NZL) | 워킹홀리데이 · 시행 | 신청 나이 만 18~30세 | 인원 3,000명 | 5월경 | 최대 1년 (조건을 채우면 3개월 연장 가능) | 취업: 협정상 규정 없음 | 어학: 6개월 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "NZL",
+      "doc_type": "working_holiday",
+      "country_kr": "뉴질랜드",
+      "youth_age_range": "만 15~29세",
+      "country_en": "New Zealand",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "POL_working_holiday",
+    "text": "[워킹홀리데이 비자] 폴란드 (Poland, POL) | 워킹홀리데이 · 시행 | 신청 나이 만 18~30세 | 인원 200명 | 상시 신청 | 최대 1년 | 취업: 주 20시간(파트타임) | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "POL",
+      "doc_type": "working_holiday",
+      "country_kr": "폴란드",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Poland",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "PRT_working_holiday",
+    "text": "[워킹홀리데이 비자] 포르투갈 (Portugal, PRT) | 워킹홀리데이 · 시행 | 신청 나이 만 18~34세 | 인원 200명 | 상시 신청 | 최대 1년 | 취업: 협정상 규정 없음 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "PRT",
+      "doc_type": "working_holiday",
+      "country_kr": "포르투갈",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Portugal",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "SVK_working_holiday",
+    "text": "[워킹홀리데이 비자] 슬로바키아 (Slovakia, SVK) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "SVK",
+      "doc_type": "working_holiday",
+      "country_kr": "슬로바키아",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Slovakia",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "SVN_working_holiday",
+    "text": "[워킹홀리데이 비자] 슬로베니아 (Slovenia, SVN) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "SVN",
+      "doc_type": "working_holiday",
+      "country_kr": "슬로베니아",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Slovenia",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "SWE_working_holiday",
+    "text": "[워킹홀리데이 비자] 스웨덴 (Sweden, SWE) | 워킹홀리데이 · 시행 | 신청 나이 만 18~30세 | 인원 제한없음 | 상시 신청 | 최대 1년 | 취업: 협정상 규정 없음 | 어학: 협정상 규정 없음 | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "SWE",
+      "doc_type": "working_holiday",
+      "country_kr": "스웨덴",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Sweden",
+      "wh_status": "시행",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "TUR_working_holiday",
+    "text": "[워킹홀리데이 비자] 튀르키예 (Turkey, TUR) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "TUR",
+      "doc_type": "working_holiday",
+      "country_kr": "튀르키예",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Turkey",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "USA_working_holiday",
+    "text": "[워킹홀리데이 비자] 미국(미합중국) (United States, USA) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "USA",
+      "doc_type": "working_holiday",
+      "country_kr": "미국",
+      "youth_age_range": "만 16~29세",
+      "country_en": "United States",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "ARE_working_holiday",
+    "text": "[워킹홀리데이 비자] 아랍에미리트(UAE·두바이) (United Arab Emirates, ARE) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "ARE",
+      "doc_type": "working_holiday",
+      "country_kr": "아랍에미리트",
+      "youth_age_range": "만 15~29세",
+      "country_en": "United Arab Emirates",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "CHN_working_holiday",
+    "text": "[워킹홀리데이 비자] 중국 (China, CHN) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "CHN",
+      "doc_type": "working_holiday",
+      "country_kr": "중국",
+      "youth_age_range": "만 16~24세",
+      "country_en": "China",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "IDN_working_holiday",
+    "text": "[워킹홀리데이 비자] 인도네시아 (Indonesia, IDN) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "IDN",
+      "doc_type": "working_holiday",
+      "country_kr": "인도네시아",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Indonesia",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "SGP_working_holiday",
+    "text": "[워킹홀리데이 비자] 싱가포르 (Singapore, SGP) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "SGP",
+      "doc_type": "working_holiday",
+      "country_kr": "싱가포르",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Singapore",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "VNM_working_holiday",
+    "text": "[워킹홀리데이 비자] 베트남 (Vietnam, VNM) | 대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | 출처: 재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준 (https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941)",
+    "metadata": {
+      "iso_code": "VNM",
+      "doc_type": "working_holiday",
+      "country_kr": "베트남",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Vietnam",
+      "wh_status": "협정 없음",
+      "source": "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준",
+      "source_url": "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    }
+  },
+  {
+    "id": "KOR_hrdk_overseas_summary",
+    "text": "[한국산업인력공단 해외취업 통계 전체 요약 (2013~2025)] 대한민국 (Korea, KOR)\n- 정의: 한국산업인력공단 해외취업 지원사업으로 취업한 청년 수(공공데이터포털 15083272). 해외에서 일하는 한국인 전체 수가 아님\n- 2025년 전체 취업자: 6,607명 (2013년 이후 역대 2위, 1위는 2019년 6,816명) | 2013~2025년 누적 합계: 59,658명 (기타 누적 10,575명 포함)\n- 2025년 국가별 취업 인원 순위·비중: 1위 일본 2,257명(34.2%), 2위 미국 958명(14.5%), 3위 베트남 436명(6.6%), 4위 호주 403명(6.1%), 5위 싱가포르 327명(4.9%), 6위 캐나다 266명(4.0%), 7위 중국 233명(3.5%), 8위 독일 230명(3.5%), 9위 아랍에미리트 126명(1.9%), 10위 인도네시아 91명(1.4%), 기타 1,280명(19.4%)\n- 연도별 전체 인원(2013~2025): 2013년 1,607명, 2014년 1,679명, 2015년 2,903명, 2016년 4,811명, 2017년 5,118명, 2018년 5,783명, 2019년 6,816명, 2020년 4,400명, 2021년 3,727명, 2022년 5,024명, 2023년 5,463명, 2024년 5,720명, 2025년 6,607명\n- 출처: 한국산업인력공단_해외취업 통계정보 (https://www.data.go.kr/data/15083272/fileData.do)",
+    "metadata": {
+      "iso_code": "KOR",
+      "doc_type": "hrdk_overseas",
+      "country_kr": "대한민국",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Korea",
+      "data_year": 2025,
+      "source": "한국산업인력공단_해외취업 통계정보(2013~2025)",
+      "source_url": "https://www.data.go.kr/data/15083272/fileData.do"
+    }
+  },
+  {
+    "id": "JPN_hrdk_overseas",
+    "text": "[한국산업인력공단 국가별 해외취업 통계] 일본 (Japan, JPN)\n- 정의: 한국산업인력공단 해외취업 지원사업으로 취업한 청년 수(공공데이터포털 15083272). 해외에서 일하는 한국인 전체 수가 아님\n- 2025년 취업 인원: 2,257명 (전체의 34.2%, 주요 10개국 중 1위) | 2013~2025년 누적 인원: 16,134명\n- 연도별 인원(2013~2025): 2013년 296명, 2014년 338명, 2015년 632명, 2016년 1,103명, 2017년 1,427명, 2018년 1,828명, 2019년 2,469명, 2020년 1,220명, 2021년 586명, 2022년 1,154명, 2023년 1,293명, 2024년 1,531명, 2025년 2,257명\n- 출처: 한국산업인력공단_해외취업 통계정보 (https://www.data.go.kr/data/15083272/fileData.do)",
+    "metadata": {
+      "iso_code": "JPN",
+      "doc_type": "hrdk_overseas",
+      "country_kr": "일본",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Japan",
+      "data_year": 2025,
+      "source": "한국산업인력공단_해외취업 통계정보(2013~2025)",
+      "source_url": "https://www.data.go.kr/data/15083272/fileData.do"
+    }
+  },
+  {
+    "id": "USA_hrdk_overseas",
+    "text": "[한국산업인력공단 국가별 해외취업 통계] 미국 (United States, USA)\n- 정의: 한국산업인력공단 해외취업 지원사업으로 취업한 청년 수(공공데이터포털 15083272). 해외에서 일하는 한국인 전체 수가 아님\n- 2025년 취업 인원: 958명 (전체의 14.5%, 주요 10개국 중 2위) | 2013~2025년 누적 인원: 13,309명\n- 연도별 인원(2013~2025): 2013년 97명, 2014년 118명, 2015년 640명, 2016년 1,031명, 2017년 1,079명, 2018년 1,380명, 2019년 1,524명, 2020년 901명, 2021년 1,075명, 2022년 1,506명, 2023년 1,659명, 2024년 1,341명, 2025년 958명\n- 출처: 한국산업인력공단_해외취업 통계정보 (https://www.data.go.kr/data/15083272/fileData.do)",
+    "metadata": {
+      "iso_code": "USA",
+      "doc_type": "hrdk_overseas",
+      "country_kr": "미국",
+      "youth_age_range": "만 16~29세",
+      "country_en": "United States",
+      "data_year": 2025,
+      "source": "한국산업인력공단_해외취업 통계정보(2013~2025)",
+      "source_url": "https://www.data.go.kr/data/15083272/fileData.do"
+    }
+  },
+  {
+    "id": "SGP_hrdk_overseas",
+    "text": "[한국산업인력공단 국가별 해외취업 통계] 싱가포르 (Singapore, SGP)\n- 정의: 한국산업인력공단 해외취업 지원사업으로 취업한 청년 수(공공데이터포털 15083272). 해외에서 일하는 한국인 전체 수가 아님\n- 2025년 취업 인원: 327명 (전체의 4.9%, 주요 10개국 중 5위) | 2013~2025년 누적 인원: 4,328명\n- 연도별 인원(2013~2025): 2013년 116명, 2014년 249명, 2015년 364명, 2016년 642명, 2017년 505명, 2018년 405명, 2019년 473명, 2020년 304명, 2021년 137명, 2022년 240명, 2023년 299명, 2024년 267명, 2025년 327명\n- 출처: 한국산업인력공단_해외취업 통계정보 (https://www.data.go.kr/data/15083272/fileData.do)",
+    "metadata": {
+      "iso_code": "SGP",
+      "doc_type": "hrdk_overseas",
+      "country_kr": "싱가포르",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Singapore",
+      "data_year": 2025,
+      "source": "한국산업인력공단_해외취업 통계정보(2013~2025)",
+      "source_url": "https://www.data.go.kr/data/15083272/fileData.do"
+    }
+  },
+  {
+    "id": "AUS_hrdk_overseas",
+    "text": "[한국산업인력공단 국가별 해외취업 통계] 호주 (Australia, AUS)\n- 정의: 한국산업인력공단 해외취업 지원사업으로 취업한 청년 수(공공데이터포털 15083272). 해외에서 일하는 한국인 전체 수가 아님\n- 2025년 취업 인원: 403명 (전체의 6.1%, 주요 10개국 중 4위) | 2013~2025년 누적 인원: 3,302명\n- 연도별 인원(2013~2025): 2013년 307명, 2014년 175명, 2015년 75명, 2016년 353명, 2017년 385명, 2018년 397명, 2019년 340명, 2020년 121명, 2021년 61명, 2022년 160명, 2023년 191명, 2024년 334명, 2025년 403명\n- 출처: 한국산업인력공단_해외취업 통계정보 (https://www.data.go.kr/data/15083272/fileData.do)",
+    "metadata": {
+      "iso_code": "AUS",
+      "doc_type": "hrdk_overseas",
+      "country_kr": "호주",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Australia",
+      "data_year": 2025,
+      "source": "한국산업인력공단_해외취업 통계정보(2013~2025)",
+      "source_url": "https://www.data.go.kr/data/15083272/fileData.do"
+    }
+  },
+  {
+    "id": "ARE_hrdk_overseas",
+    "text": "[한국산업인력공단 국가별 해외취업 통계] 아랍에미리트 (United Arab Emirates, ARE)\n- 정의: 한국산업인력공단 해외취업 지원사업으로 취업한 청년 수(공공데이터포털 15083272). 해외에서 일하는 한국인 전체 수가 아님\n- 2025년 취업 인원: 126명 (전체의 1.9%, 주요 10개국 중 9위) | 2013~2025년 누적 인원: 1,307명\n- 연도별 인원(2013~2025): 2013년 41명, 2014년 50명, 2015년 158명, 2016년 323명, 2017년 70명, 2018년 90명, 2019년 40명, 2020년 63명, 2021년 58명, 2022년 112명, 2023년 96명, 2024년 80명, 2025년 126명\n- 출처: 한국산업인력공단_해외취업 통계정보 (https://www.data.go.kr/data/15083272/fileData.do)",
+    "metadata": {
+      "iso_code": "ARE",
+      "doc_type": "hrdk_overseas",
+      "country_kr": "아랍에미리트",
+      "youth_age_range": "만 15~29세",
+      "country_en": "United Arab Emirates",
+      "data_year": 2025,
+      "source": "한국산업인력공단_해외취업 통계정보(2013~2025)",
+      "source_url": "https://www.data.go.kr/data/15083272/fileData.do"
+    }
+  },
+  {
+    "id": "CHN_hrdk_overseas",
+    "text": "[한국산업인력공단 국가별 해외취업 통계] 중국 (China, CHN)\n- 정의: 한국산업인력공단 해외취업 지원사업으로 취업한 청년 수(공공데이터포털 15083272). 해외에서 일하는 한국인 전체 수가 아님\n- 2025년 취업 인원: 233명 (전체의 3.5%, 주요 10개국 중 7위) | 2013~2025년 누적 인원: 2,458명\n- 연도별 인원(2013~2025): 2013년 76명, 2014년 138명, 2015년 199명, 2016년 218명, 2017년 268명, 2018년 198명, 2019년 208명, 2020년 161명, 2021년 211명, 2022년 210명, 2023년 171명, 2024년 167명, 2025년 233명\n- 출처: 한국산업인력공단_해외취업 통계정보 (https://www.data.go.kr/data/15083272/fileData.do)",
+    "metadata": {
+      "iso_code": "CHN",
+      "doc_type": "hrdk_overseas",
+      "country_kr": "중국",
+      "youth_age_range": "만 16~24세",
+      "country_en": "China",
+      "data_year": 2025,
+      "source": "한국산업인력공단_해외취업 통계정보(2013~2025)",
+      "source_url": "https://www.data.go.kr/data/15083272/fileData.do"
+    }
+  },
+  {
+    "id": "CAN_hrdk_overseas",
+    "text": "[한국산업인력공단 국가별 해외취업 통계] 캐나다 (Canada, CAN)\n- 정의: 한국산업인력공단 해외취업 지원사업으로 취업한 청년 수(공공데이터포털 15083272). 해외에서 일하는 한국인 전체 수가 아님\n- 2025년 취업 인원: 266명 (전체의 4.0%, 주요 10개국 중 6위) | 2013~2025년 누적 인원: 1,773명\n- 연도별 인원(2013~2025): 2013년 219명, 2014년 79명, 2015년 58명, 2016년 56명, 2017년 65명, 2018년 86명, 2019년 122명, 2020년 108명, 2021년 138명, 2022년 147명, 2023년 197명, 2024년 232명, 2025년 266명\n- 출처: 한국산업인력공단_해외취업 통계정보 (https://www.data.go.kr/data/15083272/fileData.do)",
+    "metadata": {
+      "iso_code": "CAN",
+      "doc_type": "hrdk_overseas",
+      "country_kr": "캐나다",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Canada",
+      "data_year": 2025,
+      "source": "한국산업인력공단_해외취업 통계정보(2013~2025)",
+      "source_url": "https://www.data.go.kr/data/15083272/fileData.do"
+    }
+  },
+  {
+    "id": "VNM_hrdk_overseas",
+    "text": "[한국산업인력공단 국가별 해외취업 통계] 베트남 (Vietnam, VNM)\n- 정의: 한국산업인력공단 해외취업 지원사업으로 취업한 청년 수(공공데이터포털 15083272). 해외에서 일하는 한국인 전체 수가 아님\n- 2025년 취업 인원: 436명 (전체의 6.6%, 주요 10개국 중 3위) | 2013~2025년 누적 인원: 4,028명\n- 연도별 인원(2013~2025): 2013년 17명, 2014년 72명, 2015년 205명, 2016년 288명, 2017년 359명, 2018년 383명, 2019년 483명, 2020년 497명, 2021년 357명, 2022년 318명, 2023년 284명, 2024년 329명, 2025년 436명\n- 출처: 한국산업인력공단_해외취업 통계정보 (https://www.data.go.kr/data/15083272/fileData.do)",
+    "metadata": {
+      "iso_code": "VNM",
+      "doc_type": "hrdk_overseas",
+      "country_kr": "베트남",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Vietnam",
+      "data_year": 2025,
+      "source": "한국산업인력공단_해외취업 통계정보(2013~2025)",
+      "source_url": "https://www.data.go.kr/data/15083272/fileData.do"
+    }
+  },
+  {
+    "id": "IDN_hrdk_overseas",
+    "text": "[한국산업인력공단 국가별 해외취업 통계] 인도네시아 (Indonesia, IDN)\n- 정의: 한국산업인력공단 해외취업 지원사업으로 취업한 청년 수(공공데이터포털 15083272). 해외에서 일하는 한국인 전체 수가 아님\n- 2025년 취업 인원: 91명 (전체의 1.4%, 주요 10개국 중 10위) | 2013~2025년 누적 인원: 1,118명\n- 연도별 인원(2013~2025): 2013년 34명, 2014년 44명, 2015년 69명, 2016년 144명, 2017년 123명, 2018년 103명, 2019년 99명, 2020년 89명, 2021년 86명, 2022년 81명, 2023년 82명, 2024년 73명, 2025년 91명\n- 출처: 한국산업인력공단_해외취업 통계정보 (https://www.data.go.kr/data/15083272/fileData.do)",
+    "metadata": {
+      "iso_code": "IDN",
+      "doc_type": "hrdk_overseas",
+      "country_kr": "인도네시아",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Indonesia",
+      "data_year": 2025,
+      "source": "한국산업인력공단_해외취업 통계정보(2013~2025)",
+      "source_url": "https://www.data.go.kr/data/15083272/fileData.do"
+    }
+  },
+  {
+    "id": "DEU_hrdk_overseas",
+    "text": "[한국산업인력공단 국가별 해외취업 통계] 독일 (Germany, DEU)\n- 정의: 한국산업인력공단 해외취업 지원사업으로 취업한 청년 수(공공데이터포털 15083272). 해외에서 일하는 한국인 전체 수가 아님\n- 2025년 취업 인원: 230명 (전체의 3.5%, 주요 10개국 중 8위) | 2013~2025년 누적 인원: 1,326명\n- 연도별 인원(2013~2025): 2013년 18명, 2014년 27명, 2015년 73명, 2016년 64명, 2017년 78명, 2018년 88명, 2019년 86명, 2020년 89명, 2021년 100명, 2022년 126명, 2023년 144명, 2024년 203명, 2025년 230명\n- 출처: 한국산업인력공단_해외취업 통계정보 (https://www.data.go.kr/data/15083272/fileData.do)",
+    "metadata": {
+      "iso_code": "DEU",
+      "doc_type": "hrdk_overseas",
+      "country_kr": "독일",
+      "youth_age_range": "만 15~29세",
+      "country_en": "Germany",
+      "data_year": 2025,
+      "source": "한국산업인력공단_해외취업 통계정보(2013~2025)",
+      "source_url": "https://www.data.go.kr/data/15083272/fileData.do"
+    }
   }
 ]

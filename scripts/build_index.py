@@ -243,14 +243,216 @@ def build_documents_from_csvs() -> list[dict[str, Any]]:
                 },
             })
 
-    # 배치당 토큰 편중을 막기 위해 라운드로빈 교차 배치
+    # 배치당 토큰 편중을 막기 위해 기존 120개 문서는 라운드로빈 교차 배치 그대로 유지
     interleaved: list[dict[str, Any]] = []
     for trio in zip_longest(macro_docs, jobs_macro_docs, jobs_detail_docs):
         for item in trio:
             if item is not None:
                 interleaved.append(item)
 
-    return interleaved
+    # ------------------------------------------------------------------
+    # 4) 워킹홀리데이·청년교류제도(YMS) 문서 (43개, doc_type: "working_holiday")
+    # ------------------------------------------------------------------
+    wh_payload: dict[str, Any] = {}
+    if config.WORKING_HOLIDAY_JSON.exists():
+        wh_payload = json.loads(config.WORKING_HOLIDAY_JSON.read_text(encoding="utf-8"))
+    wh_meta_info = wh_payload.get("meta") or {}
+    wh_source = str(wh_meta_info.get("wh_source") or "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준")
+    wh_source_url = str(
+        wh_meta_info.get("wh_source_url") or "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+    )
+    wh_countries_map: dict[str, Any] = wh_payload.get("countries") or {}
+
+    def _wh_text_or_missing(val: Any) -> str:
+        if val is None:
+            return "정보 없음"
+        s = str(val).strip()
+        return s if s else "정보 없음"
+
+    wh_docs: list[dict[str, Any]] = []
+    for _, row in macro_df.iterrows():
+        iso = str(row["iso_code"])
+        country_kr = str(row["country_kr"])
+        country_en = str(row["echarts_name"])
+        age_range = str(row["youth_age_range"])
+        label = _country_label(iso, country_kr, country_en)
+
+        wh_item = wh_countries_map.get(iso)
+        if wh_item and wh_item.get("wh_status"):
+            program = _wh_text_or_missing(wh_item.get("wh_program"))
+            status = _wh_text_or_missing(wh_item.get("wh_status"))
+            age_min = wh_item.get("wh_age_min")
+            age_max = wh_item.get("wh_age_max")
+            if age_min is not None and age_max is not None:
+                age_str = f"만 {int(age_min)}~{int(age_max)}세"
+            else:
+                age_str = "정보 없음"
+            age_note = str(wh_item.get("wh_age_note") or "").strip()
+            if age_note:
+                age_str = f"{age_str} ({age_note})"
+
+            quota_txt = _wh_text_or_missing(wh_item.get("wh_quota_text"))
+            apply_period = _wh_text_or_missing(wh_item.get("wh_apply_period"))
+            stay_txt = _wh_text_or_missing(wh_item.get("wh_stay_text"))
+            work_limit = _wh_text_or_missing(wh_item.get("wh_work_limit"))
+            study_limit = _wh_text_or_missing(wh_item.get("wh_study_limit"))
+
+            wh_text = (
+                f"[워킹홀리데이 비자] {label} | {program} · {status} | "
+                f"신청 나이 {age_str} | 인원 {quota_txt} | {apply_period} | "
+                f"{stay_txt} | 취업: {work_limit} | 어학: {study_limit} | "
+                f"출처: {wh_source} ({wh_source_url})"
+            )
+            wh_status_meta = status
+        else:
+            wh_text = (
+                f"[워킹홀리데이 비자] {label} | "
+                f"대한민국과 워킹홀리데이·YMS 협정 없음 (2026년 7월 기준) | "
+                f"출처: {wh_source} ({wh_source_url})"
+            )
+            wh_status_meta = "협정 없음"
+
+        wh_docs.append({
+            "id": f"{iso}_working_holiday",
+            "text": wh_text,
+            "metadata": {
+                "iso_code": iso,
+                "doc_type": "working_holiday",
+                "country_kr": country_kr,
+                "youth_age_range": age_range,
+                "country_en": country_en,
+                "wh_status": wh_status_meta,
+                "source": wh_source,
+                "source_url": wh_source_url,
+            },
+        })
+
+    # ------------------------------------------------------------------
+    # 5) 공단 해외취업 통계 문서 (전체 요약 1개 + 10개국 = 11개, doc_type: "hrdk_overseas")
+    # ------------------------------------------------------------------
+    hrdk_docs: list[dict[str, Any]] = []
+    hrdk_col_to_iso: list[tuple[str, str]] = [
+        ("일본", "JPN"),
+        ("미국", "USA"),
+        ("싱가포르", "SGP"),
+        ("호주", "AUS"),
+        ("아랍에미리트", "ARE"),
+        ("중국", "CHN"),
+        ("캐나다", "CAN"),
+        ("베트남", "VNM"),
+        ("인도네시아", "IDN"),
+        ("독일", "DEU"),
+    ]
+    hrdk_def_note = (
+        "한국산업인력공단 해외취업 지원사업으로 취업한 청년 수(공공데이터포털 15083272). "
+        "해외에서 일하는 한국인 전체 수가 아님"
+    )
+    hrdk_source_url = "https://www.data.go.kr/data/15083272/fileData.do"
+
+    if config.HRDK_OVERSEAS_CSV.exists():
+        hrdk_df = pd.read_csv(config.HRDK_OVERSEAS_CSV, encoding="utf-8")
+        hrdk_df.columns = [str(c).strip() for c in hrdk_df.columns]
+        hrdk_df = hrdk_df.sort_values("연도")
+
+        yearly_totals: list[tuple[int, int]] = []
+        yearly_etc: list[tuple[int, int]] = []
+        yearly_by_iso: dict[str, list[tuple[int, int]]] = {iso: [] for _, iso in hrdk_col_to_iso}
+
+        for _, h_row in hrdk_df.iterrows():
+            yr = int(h_row["연도"])
+            tot = int(h_row["계"])
+            etc = int(h_row["기타"])
+            yearly_totals.append((yr, tot))
+            yearly_etc.append((yr, etc))
+            for col_kr, iso in hrdk_col_to_iso:
+                yearly_by_iso[iso].append((yr, int(h_row[col_kr])))
+
+        cum_total = sum(v for _, v in yearly_totals)
+        cum_etc = sum(v for _, v in yearly_etc)
+        latest_yr, latest_tot = yearly_totals[-1]
+        latest_etc = yearly_etc[-1][1]
+        sorted_tot_desc = sorted(yearly_totals, key=lambda x: x[1], reverse=True)
+        peak_yr, peak_tot = sorted_tot_desc[0]
+        latest_rank = next(i for i, (y, _) in enumerate(sorted_tot_desc, start=1) if y == latest_yr)
+
+        # 2025년 나라별 순위와 비중('기타' 포함)
+        latest_country_ranks = sorted(
+            [(col_kr, iso, yearly_by_iso[iso][-1][1]) for col_kr, iso in hrdk_col_to_iso],
+            key=lambda x: x[2],
+            reverse=True,
+        )
+        rank_2025_parts = [
+            f"{rk}위 {c_kr} {cnt:,}명({cnt / latest_tot * 100:.1f}%)"
+            for rk, (c_kr, _, cnt) in enumerate(latest_country_ranks, start=1)
+        ]
+        rank_2025_parts.append(f"기타 {latest_etc:,}명({latest_etc / latest_tot * 100:.1f}%)")
+
+        yearly_tot_str = ", ".join(f"{y}년 {v:,}명" for y, v in yearly_totals)
+        kor_m = macro_by_iso["KOR"]
+        kor_country_kr = str(kor_m["country_kr"])
+        kor_age_range = str(kor_m["youth_age_range"])
+
+        summary_text = (
+            f"[한국산업인력공단 해외취업 통계 전체 요약 (2013~2025)] 대한민국 (Korea, KOR)\n"
+            f"- 정의: {hrdk_def_note}\n"
+            f"- {latest_yr}년 전체 취업자: {latest_tot:,}명 (2013년 이후 역대 {latest_rank}위, 1위는 {peak_yr}년 {peak_tot:,}명) | "
+            f"2013~2025년 누적 합계: {cum_total:,}명 (기타 누적 {cum_etc:,}명 포함)\n"
+            f"- {latest_yr}년 국가별 취업 인원 순위·비중: {', '.join(rank_2025_parts)}\n"
+            f"- 연도별 전체 인원(2013~2025): {yearly_tot_str}\n"
+            f"- 출처: 한국산업인력공단_해외취업 통계정보 ({hrdk_source_url})"
+        )
+        hrdk_docs.append({
+            "id": "KOR_hrdk_overseas_summary",
+            "text": summary_text,
+            "metadata": {
+                "iso_code": "KOR",
+                "doc_type": "hrdk_overseas",
+                "country_kr": kor_country_kr,
+                "youth_age_range": kor_age_range,
+                "country_en": str(kor_m["echarts_name"]),
+                "data_year": latest_yr,
+                "source": "한국산업인력공단_해외취업 통계정보(2013~2025)",
+                "source_url": hrdk_source_url,
+            },
+        })
+
+        rank_by_iso_2025 = {iso: rk for rk, (_, iso, _) in enumerate(latest_country_ranks, start=1)}
+        for col_kr, iso in hrdk_col_to_iso:
+            m = macro_by_iso[iso]
+            c_kr = str(m["country_kr"])
+            c_en = str(m["echarts_name"])
+            c_age = str(m["youth_age_range"])
+            c_series = yearly_by_iso[iso]
+            c_latest = c_series[-1][1]
+            c_share = (c_latest / latest_tot * 100.0) if latest_tot > 0 else 0.0
+            c_cum = sum(v for _, v in c_series)
+            c_rank = rank_by_iso_2025[iso]
+            c_yearly_str = ", ".join(f"{y}년 {v:,}명" for y, v in c_series)
+
+            c_text = (
+                f"[한국산업인력공단 국가별 해외취업 통계] {c_kr} ({c_en}, {iso})\n"
+                f"- 정의: {hrdk_def_note}\n"
+                f"- {latest_yr}년 취업 인원: {c_latest:,}명 (전체의 {c_share:.1f}%, 주요 10개국 중 {c_rank}위) | "
+                f"2013~2025년 누적 인원: {c_cum:,}명\n"
+                f"- 연도별 인원(2013~2025): {c_yearly_str}\n"
+                f"- 출처: 한국산업인력공단_해외취업 통계정보 ({hrdk_source_url})"
+            )
+            hrdk_docs.append({
+                "id": f"{iso}_hrdk_overseas",
+                "text": c_text,
+                "metadata": {
+                    "iso_code": iso,
+                    "doc_type": "hrdk_overseas",
+                    "country_kr": c_kr,
+                    "youth_age_range": c_age,
+                    "country_en": c_en,
+                    "data_year": latest_yr,
+                    "source": "한국산업인력공단_해외취업 통계정보(2013~2025)",
+                    "source_url": hrdk_source_url,
+                },
+            })
+
+    return interleaved + wh_docs + hrdk_docs
 
 
 def _is_rate_limit_error(exc: Exception) -> bool:
@@ -375,7 +577,9 @@ def main() -> None:
         f"[INFO] 총 {len(documents)}개 자연어 청크 생성 완료: "
         f"country_macro={counts_by_type.get('country_macro', 0)}, "
         f"jobs_macro={counts_by_type.get('jobs_macro', 0)}, "
-        f"jobs_detail={counts_by_type.get('jobs_detail', 0)}",
+        f"jobs_detail={counts_by_type.get('jobs_detail', 0)}, "
+        f"working_holiday={counts_by_type.get('working_holiday', 0)}, "
+        f"hrdk_overseas={counts_by_type.get('hrdk_overseas', 0)}",
         flush=True,
     )
 

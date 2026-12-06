@@ -9,7 +9,7 @@
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
   />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=7" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=13" />
 </head>
 <body>
   <!-- 상단 기관 리포트 마스트헤드 -->
@@ -20,6 +20,18 @@
       <span class="brand-scope-pill">OECD 38개국 + 비OECD 주요 진출국 5개국 · 총 43개국</span>
       <button type="button" id="jumpToCustomRankBtn" class="masthead-find-btn">
         나에게 맞는 나라 찾기 ↓
+      </button>
+      <button
+        type="button"
+        id="compareBasketBtn"
+        class="masthead-compare-btn"
+        aria-label="비교 중인 나라 3개, 비교 화면으로 이동"
+        title="나라 비교 화면으로 이동"
+      >
+        <span class="cb-icon" aria-hidden="true">⚖️</span>
+        <span class="cb-word">비교</span>
+        <span class="cb-count"><span id="compareBasketCountNum">3</span><span class="cb-denom">/3</span></span>
+        <span id="compareBasketDots" class="cb-dots" aria-hidden="true"></span>
       </button>
     </div>
     <div class="masthead-benchmarks">
@@ -63,7 +75,7 @@
   <main class="dashboard-workspace">
     <!-- ==================== 좌측(62%): 세계 지도 영역 ==================== -->
     <section class="left-map-column" aria-label="세계 청년 고용 지도 탐색">
-      <div class="surface-card map-card">
+      <div class="surface-card map-card" id="worldMapCard">
         <!-- 상단 지표 전환 토글 및 빠른 국가 검색 바 -->
         <div class="map-toolbar">
           <div class="metric-toggle-group" role="tablist" aria-label="지도 지표 전환">
@@ -99,13 +111,27 @@
           <div class="map-quick-controls">
             <label for="countryQuickSelect" class="sr-only">국가 빠른 검색 드롭다운</label>
             <div class="quick-select-wrap">
-              <input
-                type="text"
-                id="countryFilterInput"
-                class="country-filter-input"
-                placeholder="국가명·ISO 빠른 필터 (예: 미국, SGP)"
-                autocomplete="off"
-              />
+              <div class="omni-search-wrap" id="omniSearchWrap">
+                <input
+                  type="text"
+                  id="countryFilterInput"
+                  class="country-filter-input"
+                  placeholder="나라 찾기 또는 AI에게 질문 (예: 독일 / 워홀 갈 수 있는 나라는?)"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="countrySearchListbox"
+                  autocomplete="off"
+                />
+                <kbd id="omniSlashHint" class="omni-slash-hint" aria-hidden="true">/</kbd>
+                <div
+                  id="countrySearchListbox"
+                  class="omni-suggest-listbox"
+                  role="listbox"
+                  aria-label="나라 찾기 및 AI 질문 추천"
+                  hidden
+                ></div>
+              </div>
               <select id="countryQuickSelect" class="country-quick-select" aria-label="국가 빠른 검색 드롭다운">
                 <option value="KOR">대한민국 (KOR) — 불러오는 중...</option>
               </select>
@@ -119,26 +145,72 @@
           </div>
         </div>
 
-        <!-- 지도 범례 안내 보조줄 -->
+        <!-- 지도 지역 필터 칩 및 핀 범례 보조줄 -->
         <div class="map-subbar">
-          <span id="activeMetricDesc" class="metric-desc-text">
-            현재 지도 지표: <strong>청년 고용률 (%)</strong> — 국가 폴리곤 또는 소형국 핀(●)을 클릭하면 우측 상세 패널이 갱신됩니다.
-          </span>
+          <div class="region-filter-chips" id="mapRegionChips" role="group" aria-label="지역별 국가 필터">
+            <button type="button" class="region-chip active" data-region="all" aria-pressed="true">전체 43</button>
+            <button type="button" class="region-chip" data-region="asia" aria-pressed="false">아시아 6</button>
+            <button type="button" class="region-chip" data-region="europe" aria-pressed="false">유럽 26</button>
+            <button type="button" class="region-chip" data-region="north_america" aria-pressed="false">북미 2</button>
+            <button type="button" class="region-chip" data-region="latin_america" aria-pressed="false">중남미 4</button>
+            <button type="button" class="region-chip" data-region="oceania" aria-pressed="false">오세아니아 2</button>
+            <button type="button" class="region-chip" data-region="middle_east" aria-pressed="false">중동 3</button>
+          </div>
           <span class="pin-legend">
             <span class="pin-dot"></span> 소형국·주요 관심국 클릭 보조 핀 (11개국)
           </span>
         </div>
 
+        <!-- 차트 1(세계 지도): 정의·주의 문장 및 저장·공유·전체화면 아이콘 -->
+        <div class="chart-def-toolbar map-chart-def-toolbar">
+          <div class="chart-def-texts">
+            <p id="mapChartDefText" class="chart-def-line">
+              청년 인구 중 일하는 사람의 비율(%) · 대부분 만 15~29세 (스페인·영국·미국·아이슬란드 16~29세, 중국 16~24세)
+            </p>
+            <p id="mapChartCautionText" class="chart-caution-line" hidden>
+              주의: 앱 초기 입력값이라 OECD 공식 평균 연봉(Average annual wages)과 기준이 달라요
+            </p>
+          </div>
+          <div class="chart-action-btns" role="group" aria-label="세계 지도 차트 도구">
+            <button type="button" class="chart-tool-btn" data-chart-action="download" data-chart-key="world_map" aria-label="세계 지도 이미지 저장" title="이미지 저장">⬇</button>
+            <button type="button" class="chart-tool-btn" data-chart-action="share" data-chart-key="world_map" aria-label="현재 화면 링크 복사" title="링크 복사">🔗</button>
+            <button type="button" class="chart-tool-btn" data-chart-action="fullscreen" data-chart-key="world_map" aria-label="세계 지도 전체화면" title="전체화면">⛶</button>
+          </div>
+        </div>
+
         <!-- Apache ECharts 5 세계 지도 캔버스 -->
         <div id="worldMapChart" class="world-map-canvas"></div>
 
-        <!-- 하단 현재 지표 상위 5개국 & 한국 비교 요약 스트립 -->
+        <!-- 세계 지도 자료 출처 한 줄 -->
+        <div class="chart-source-footer map-chart-source-footer">
+          <span id="mapChartSourceText" class="chart-source-text">
+            자료: OECD Data Explorer 2025(OECD 38개국) · 비OECD 5개국은 데이터 출처 창의 각국 자료(2024~2025)
+          </span>
+          <button type="button" class="chart-source-link-btn" data-open-data-sources="1">출처 자세히</button>
+        </div>
+
+        <!-- 하단 현재 지표 스크롤형 미니 순위 목록 -->
         <div class="map-ranking-strip">
-          <span class="strip-title" id="topRankLabel">현재 지표 상위 국가</span>
-          <div id="topRankChips" class="rank-chips-row"></div>
-          <button type="button" id="jumpToFullRankBtn" class="jump-full-rank-btn" title="하단 43개국 전체 순위표로 이동">
-            전체 43개국 순위 보기 ↓
-          </button>
+          <div class="mini-rank-header">
+            <div class="mini-rank-header-left">
+              <strong class="mini-rank-title" id="topRankLabel">청년 고용률 순위 · 전체 43개국</strong>
+              <span id="activeMetricDesc" class="mini-rank-guide">나라를 누르면 오른쪽에 자세히 나와요</span>
+            </div>
+            <div class="mini-rank-header-right">
+              <button
+                type="button"
+                id="miniRankSortBtn"
+                class="mini-rank-sort-btn"
+                aria-label="미니 순위 목록 정렬 순서 전환"
+              >
+                높은 순 ▼
+              </button>
+              <button type="button" id="jumpToFullRankBtn" class="jump-full-rank-btn" title="하단 43개국 전체 순위표로 이동">
+                전체 43개국 순위 보기 (한국 34위) ↓
+              </button>
+            </div>
+          </div>
+          <div id="miniRankList" class="mini-rank-list" aria-label="현재 지표 미니 순위 목록"></div>
         </div>
       </div>
     </section>
@@ -166,56 +238,97 @@
             </button>
           </div>
           <!-- 필수 불변 규칙: font-size 12px 차분한 보조 색상 청년 연령 범위 표시 -->
-          <p id="detailYouthAgeMeta" class="youth-age-meta">
-            청년 집계 기준: 만 15~29세 &nbsp;|&nbsp; 기준연도: 2025년 &nbsp;|&nbsp; 출처: 통계청·고용노동부 / OECD·ILOSTAT (2025)
-          </p>
+          <div class="youth-age-meta-row">
+            <p id="detailYouthAgeMeta" class="youth-age-meta">
+              청년 집계 기준: 만 15~29세 · 기준연도: 2025년
+            </p>
+            <button
+              type="button"
+              id="toggleDetailSourceBtn"
+              class="detail-source-toggle-btn"
+              aria-expanded="false"
+              aria-controls="detailSourceCollapseBox"
+            >
+              ⓘ 산정 방식·출처
+            </button>
+          </div>
+          <div id="detailSourceCollapseBox" class="detail-source-collapse-box" hidden>
+            <div class="detail-source-line">· 출처: <span id="detailSourceText">{{ kor_baseline.source }}</span></div>
+            <div class="detail-source-line">· 비교 기준: 대한민국 화면은 'OECD 38개국 단순평균'과, 다른 나라 화면은 '대한민국'과 비교해요.</div>
+            <div class="detail-source-line">· OECD 평균 설명: <span id="detailOecdNoteText">{{ oecd_average.employment_note }}</span></div>
+          </div>
         </div>
-
-        <!-- 한국 대비 비교 시 연령 기준·연도 차이 경고 배너 -->
-        <div id="detailComparisonAlerts" class="comparison-alerts-box" hidden aria-live="polite"></div>
 
         <!-- 2) 핵심 거시 KPI 카드 4종 (2x2) -->
         <div class="kpi-grid">
           <article class="kpi-card">
             <span class="kpi-label">청년 고용률</span>
             <strong id="kpiEmploymentVal" class="kpi-value">45.0%</strong>
-            <span id="kpiEmploymentGap" class="kpi-delta neutral">한국 기준값</span>
+            <span id="kpiEmploymentGap" class="kpi-compare-group">
+              <span class="kpi-compare negative">OECD 평균보다 8.6%p 낮아요 <span class="kpi-arrow" aria-hidden="true">▼</span></span>
+              <span class="kpi-compare-ref">OECD 38개국 단순평균 53.6%</span>
+            </span>
           </article>
           <article class="kpi-card">
             <span class="kpi-label">청년 실업률</span>
             <strong id="kpiUnemploymentVal" class="kpi-value">6.1%</strong>
-            <span id="kpiUnemploymentGap" class="kpi-delta neutral">한국 기준값</span>
+            <span id="kpiUnemploymentGap" class="kpi-compare-group">
+              <span class="kpi-compare positive">OECD 평균보다 4.8%p 낮아요 <span class="kpi-arrow" aria-hidden="true">▼</span></span>
+              <span class="kpi-compare-ref">OECD 38개국 단순평균 10.9%</span>
+            </span>
           </article>
           <article class="kpi-card">
             <span class="kpi-label">전 연령 명목 평균 연봉</span>
             <strong id="kpiNominalWageVal" class="kpi-value">$35,800</strong>
-            <span id="kpiNominalWageGap" class="kpi-delta neutral">한국 대비 0.0% (1.00배)</span>
+            <span id="kpiNominalWageGap" class="kpi-compare-group">
+              <span class="kpi-compare negative">OECD 평균보다 18.9% 낮아요 <span class="kpi-arrow" aria-hidden="true">▼</span></span>
+              <span class="kpi-compare-ref">OECD 38개국 단순평균 $44,161</span>
+            </span>
           </article>
           <article class="kpi-card">
             <span class="kpi-label">전 연령 PPP 실질 연봉</span>
             <strong id="kpiPppWageVal" class="kpi-value">$49,900</strong>
-            <span id="kpiPppWageGap" class="kpi-delta neutral">한국 대비 0.0% (1.00배)</span>
+            <span id="kpiPppWageGap" class="kpi-compare-group">
+              <span class="kpi-compare negative">OECD 평균보다 1.7% 낮아요 <span class="kpi-arrow" aria-hidden="true">▼</span></span>
+              <span class="kpi-compare-ref">OECD 38개국 단순평균 $50,739</span>
+            </span>
           </article>
         </div>
 
+        <!-- 한국 대비 비교 시 연령 기준·연도 차이 경고 배너 (KPI 카드 바로 아래 배치) -->
+        <div id="detailComparisonAlerts" class="comparison-alerts-box" hidden aria-live="polite"></div>
+
         <!-- 3) 2-Depth 직무군 가로 막대 차트 -->
-        <div class="jobs-chart-section">
+        <div class="jobs-chart-section" id="jobGroupChartCard">
           <div class="section-header-row">
             <div>
               <h3 class="section-title">
                 10대 공통 직무군 평균 임금 및 청년 비중
                 <span class="chart-est-badge">추정치</span>
               </h3>
-              <p id="jobGroupSectionCaption" class="section-caption">
-                직무군 연봉·전망은 전 연령 연봉 기반 추정치입니다. 막대를 클릭하면 하단 카드가 펼쳐집니다.
+              <p id="jobGroupSectionCaption" class="chart-def-line">
+                직무군 평균 연봉(나라 전 연령 평균 연봉 × 직종 배수로 만든 추정치)과 청년(15~24세) 취업자 비중
               </p>
             </div>
-            <div class="wage-basis-switch" role="group" aria-label="직무 차트 임금 기준">
-              <button type="button" class="basis-btn active" data-basis="nominal">명목($)</button>
-              <button type="button" class="basis-btn" data-basis="ppp">PPP($)</button>
+            <div class="section-header-tools">
+              <div class="wage-basis-switch" role="group" aria-label="직무 차트 임금 기준">
+                <button type="button" class="basis-btn active" data-basis="nominal">명목($)</button>
+                <button type="button" class="basis-btn" data-basis="ppp">PPP($)</button>
+              </div>
+              <div class="chart-action-btns" role="group" aria-label="10대 직무군 차트 도구">
+                <button type="button" class="chart-tool-btn" data-chart-action="download" data-chart-key="job_groups" aria-label="10대 직무군 차트 이미지 저장" title="이미지 저장">⬇</button>
+                <button type="button" class="chart-tool-btn" data-chart-action="share" data-chart-key="job_groups" aria-label="현재 화면 링크 복사" title="링크 복사">🔗</button>
+                <button type="button" class="chart-tool-btn" data-chart-action="fullscreen" data-chart-key="job_groups" aria-label="10대 직무군 차트 전체화면" title="전체화면">⛶</button>
+              </div>
             </div>
           </div>
           <div id="jobGroupChart" class="job-group-canvas"></div>
+          <div class="chart-source-footer">
+            <span id="jobGroupSourceText" class="chart-source-text">
+              자료: 청년 비중: ILOSTAT 직업별 취업자(ISCO-08 2자리, 15~24세) 등 · 연봉: 앱 추정치
+            </span>
+            <button type="button" class="chart-source-link-btn" data-open-data-sources="1">출처 자세히</button>
+          </div>
         </div>
 
         <!-- 4) 클릭 시 펼쳐지는 2-Depth 세부 직무(Detail Jobs) 리스트 -->
@@ -231,53 +344,6 @@
         <!-- 4-C) 워킹홀리데이·청년교류제도(YMS) 비자 정보 카드 -->
         <section id="detailWorkingHolidayCard" class="detail-wh-card" aria-label="워킹홀리데이 비자 정보"></section>
       </div>
-
-      <!-- 5) 우측 하단 고정/토글형 AI 챗봇 UI 컨테이너 (열기 시 우측 상세 패널 전체 영역으로 확장) -->
-      <section id="aiChatbotDock" class="surface-card chatbot-dock collapsed" aria-label="AI 청년 고용 탐색 챗봇">
-        <div class="chatbot-dock-header" id="chatbotToggleHeader" role="button" tabindex="0" aria-expanded="false">
-          <div class="chatbot-title-wrap">
-            <span class="ai-status-dot"></span>
-            <span class="chatbot-title">AI 청년고용 탐색 챗봇</span>
-            <span id="chatbotContextBadge" class="chatbot-context-pill">현재 연동 국가: 대한민국(KOR)</span>
-          </div>
-          <button type="button" id="chatbotToggleBtn" class="chatbot-toggle-btn" aria-label="챗봇 창 열기/닫기">
-            열기 ▲
-          </button>
-        </div>
-
-        <div id="chatbotBody" class="chatbot-body">
-          <div class="chat-quick-prompts" id="chatQuickPrompts">
-            <button type="button" class="quick-prompt-chip" data-prompt="이 나라 취업 비자 받으려면 연봉 조건이 어떻게 돼?">
-              이 나라 비자·연봉 요건
-            </button>
-            <button type="button" class="quick-prompt-chip" data-prompt="OECD 회원국 중 청년 고용률이 50% 이상이면서 PPP 임금이 한국보다 높은 나라 Top 5 뽑아줘">
-              고용률 50%↑ · 고임금 Top 5
-            </button>
-            <button type="button" class="quick-prompt-chip" data-prompt="미국 증권사 홀세일 신입 연봉이랑 공식 금융 세일즈 통계랑 비교해서 알려줘">
-              공식통계 vs 현업 연봉 비교
-            </button>
-          </div>
-
-          <div id="chatMessages" class="chat-messages">
-            <div class="chat-bubble assistant">
-              <div class="chat-reply-content">
-                안녕하세요! <strong>공식통계 RAG · Pandas 계산 · 실시간 웹 검색</strong>이 결합된 하이브리드 AI 어시스턴트입니다.<br />
-                지도에서 국가를 클릭한 뒤 <em>"이 나라 비자 조건은?"</em>처럼 자유롭게 질문해 보세요. (Enter 전송 / Shift+Enter 줄바꿈)
-              </div>
-            </div>
-          </div>
-
-          <form id="chatForm" class="chat-input-row" autocomplete="off">
-            <textarea
-              id="chatInput"
-              class="chat-input chat-textarea"
-              rows="2"
-              placeholder="질문 입력 (Enter 전송, Shift+Enter 줄바꿈)"
-            ></textarea>
-            <button type="submit" id="chatSubmitBtn" class="chat-send-btn">전송</button>
-          </form>
-        </div>
-      </section>
     </aside>
   </main>
 
@@ -346,41 +412,55 @@
           </p>
         </div>
 
-        <div class="ranking-controls-row">
-          <!-- 점 그래프 탭 전용: 가로축 임금 기준 스위치 + 배율 초기화 -->
-          <div id="scatterExtraControls" class="scatter-extra-controls" hidden>
-            <div class="wage-basis-switch" role="group" aria-label="점 그래프 가로축 임금 기준">
-              <button type="button" class="scatter-basis-btn active" data-scatter-basis="ppp">가로축: 전 연령 PPP($)</button>
-              <button type="button" class="scatter-basis-btn" data-scatter-basis="nominal">가로축: 전 연령 명목($)</button>
+        <div class="ranking-controls-stack">
+          <div class="ranking-controls-row">
+            <!-- 점 그래프 탭 전용: 가로축 임금 기준 스위치 + 배율 초기화 -->
+            <div id="scatterExtraControls" class="scatter-extra-controls" hidden>
+              <div class="wage-basis-switch" role="group" aria-label="점 그래프 가로축 임금 기준">
+                <button type="button" class="scatter-basis-btn active" data-scatter-basis="ppp">가로축: 전 연령 PPP($)</button>
+                <button type="button" class="scatter-basis-btn" data-scatter-basis="nominal">가로축: 전 연령 명목($)</button>
+              </div>
+              <button type="button" id="resetScatterZoomBtn" class="btn-outline-sm" title="점 그래프 확대·축소 초기화">
+                배율 초기화
+              </button>
             </div>
-            <button type="button" id="resetScatterZoomBtn" class="btn-outline-sm" title="점 그래프 확대·축소 초기화">
-              배율 초기화
+
+            <div class="rank-scope-tabs" role="tablist" aria-label="국가 그룹 필터">
+              <button type="button" class="rank-scope-btn active" data-scope="all" role="tab" aria-selected="true">
+                전체 (43)
+              </button>
+              <button type="button" class="rank-scope-btn" data-scope="oecd" role="tab" aria-selected="false">
+                OECD 회원국 (38)
+              </button>
+              <button type="button" class="rank-scope-btn" data-scope="non_oecd" role="tab" aria-selected="false">
+                비OECD 진출국 (5)
+              </button>
+            </div>
+
+            <input
+              type="text"
+              id="rankTableSearchInput"
+              class="rank-table-search"
+              placeholder="국가·권역 검색 (예: 독일, 북유럽)"
+              autocomplete="off"
+            />
+
+            <button type="button" id="scrollToTopMapBtn" class="btn-outline-sm" title="상단 세계 지도 및 상세 패널로 이동">
+              지도·상세 패널 ↑
             </button>
           </div>
 
-          <div class="rank-scope-tabs" role="tablist" aria-label="국가 그룹 필터">
-            <button type="button" class="rank-scope-btn active" data-scope="all" role="tab" aria-selected="true">
-              전체 (43)
-            </button>
-            <button type="button" class="rank-scope-btn" data-scope="oecd" role="tab" aria-selected="false">
-              OECD 회원국 (38)
-            </button>
-            <button type="button" class="rank-scope-btn" data-scope="non_oecd" role="tab" aria-selected="false">
-              비OECD 진출국 (5)
-            </button>
+          <div id="bottomRegionChipsRow" class="bottom-region-chips-row">
+            <div class="region-filter-chips" id="bottomRegionChips" role="group" aria-label="하단 순위 지역별 국가 필터">
+              <button type="button" class="region-chip active" data-region="all" aria-pressed="true">전체 43</button>
+              <button type="button" class="region-chip" data-region="asia" aria-pressed="false">아시아 6</button>
+              <button type="button" class="region-chip" data-region="europe" aria-pressed="false">유럽 26</button>
+              <button type="button" class="region-chip" data-region="north_america" aria-pressed="false">북미 2</button>
+              <button type="button" class="region-chip" data-region="latin_america" aria-pressed="false">중남미 4</button>
+              <button type="button" class="region-chip" data-region="oceania" aria-pressed="false">오세아니아 2</button>
+              <button type="button" class="region-chip" data-region="middle_east" aria-pressed="false">중동 3</button>
+            </div>
           </div>
-
-          <input
-            type="text"
-            id="rankTableSearchInput"
-            class="rank-table-search"
-            placeholder="국가·권역 검색 (예: 독일, 북유럽)"
-            autocomplete="off"
-          />
-
-          <button type="button" id="scrollToTopMapBtn" class="btn-outline-sm" title="상단 세계 지도 및 상세 패널로 이동">
-            지도·상세 패널 ↑
-          </button>
         </div>
       </div>
 
@@ -432,7 +512,28 @@
             마우스 휠로 밀집 구간 확대·축소가 가능하며, 국가 점을 클릭하면 상단 상세 패널이 전환됩니다.
           </span>
         </div>
-        <div id="wageEmploymentScatterChart" class="scatter-plot-canvas"></div>
+        <div class="scatter-chart-card" id="scatterChartCard">
+          <div class="chart-card-head-row">
+            <div>
+              <h3 class="compare-chart-title">청년 고용률 × 전 연령 평균 연봉 분포</h3>
+              <p class="chart-def-line">
+                세로 = 청년 고용률(%), 가로 = 전 연령 평균 연봉($). 오른쪽 위일수록 일자리도 많고 연봉도 높아요
+              </p>
+            </div>
+            <div class="chart-action-btns" role="group" aria-label="점 그래프 차트 도구">
+              <button type="button" class="chart-tool-btn" data-chart-action="download" data-chart-key="scatter" aria-label="점 그래프 이미지 저장" title="이미지 저장">⬇</button>
+              <button type="button" class="chart-tool-btn" data-chart-action="share" data-chart-key="scatter" aria-label="현재 화면 링크 복사" title="링크 복사">🔗</button>
+              <button type="button" class="chart-tool-btn" data-chart-action="fullscreen" data-chart-key="scatter" aria-label="점 그래프 전체화면" title="전체화면">⛶</button>
+            </div>
+          </div>
+          <div id="wageEmploymentScatterChart" class="scatter-plot-canvas"></div>
+          <div class="chart-source-footer">
+            <span class="chart-source-text">
+              자료: 고용률: OECD 2025 등 · 연봉: 앱 초기 입력값(OECD 공식 통계와 기준 다름)
+            </span>
+            <button type="button" class="chart-source-link-btn" data-open-data-sources="1">출처 자세히</button>
+          </div>
+        </div>
         <div class="scatter-footnotes" aria-label="점 그래프 기준선 및 데이터 각주">
           <p>
             <strong>* 고용률 단순평균선(53.6%)</strong>: OECD 공식 'OECD average country'(회원국 단순평균) 값. 인구로 가중한 OECD 전체 값은 2025년 고용률 54.8%, 실업률 9.1%.
@@ -443,169 +544,217 @@
         </div>
       </div>
 
-      <!-- 탭 패널 3: 가중치 맞춤형 '나만의 국가 순위' -->
+      <!-- 탭 패널 3: 가중치 맞춤형 '나만의 국가 순위' (좌측 고정 조절 패널 + 우측 목록/카드 결과) -->
       <div id="bottomCustomRankPane" class="bottom-tab-pane custom-rank-pane" hidden>
-        <!-- 1) 빠른 선택 버튼 4개 -->
-        <div class="custom-preset-bar" role="group" aria-label="선호 유형 빠른 선택">
-          <span class="custom-control-label">빠른 선택</span>
-          <div class="custom-preset-btns">
-            <button type="button" class="custom-preset-btn active" data-preset="balanced">
-              균형형 <span class="preset-hint">(5·5·5)</span>
-            </button>
-            <button type="button" class="custom-preset-btn" data-preset="easy_job">
-              취업 쉬운 곳 <span class="preset-hint">(8·8·2)</span>
-            </button>
-            <button type="button" class="custom-preset-btn" data-preset="high_wage">
-              연봉 높은 곳 <span class="preset-hint">(2·2·8)</span>
-            </button>
-            <button type="button" class="custom-preset-btn wh-start-preset-btn" data-preset="wh_start">
-              워홀로 시작
-            </button>
-            <button type="button" class="custom-preset-btn" data-preset="custom">
-              직접 설정
-            </button>
-          </div>
-        </div>
-
-        <!-- 1-B) 내 조건 (만 나이 + 워킹홀리데이 필터: 순위와 비교 화면에 함께 적용) -->
-        <div class="custom-my-condition-bar" id="customMyConditionBar" aria-label="내 조건 설정">
-          <span class="custom-control-label">내 조건</span>
-          <div class="my-condition-controls">
-            <label class="wh-age-field" for="userAgeInput">
-              <span class="wh-age-label">만 나이</span>
-              <input
-                type="number"
-                id="userAgeInput"
-                class="wh-age-input"
-                min="15"
-                max="45"
-                step="1"
-                placeholder="예: 25"
-                inputmode="numeric"
-              />
-              <span class="wh-age-unit">세</span>
-            </label>
-            <label class="wh-only-check-label" for="whOnlyCheckbox">
-              <input type="checkbox" id="whOnlyCheckbox" class="wh-only-checkbox" />
-              <span>워킹홀리데이로 갈 수 있는 나라만 보기 (영국은 청년교류제도 YMS)</span>
-            </label>
-            <span id="whAgePromptHint" class="wh-age-prompt-hint" hidden>
-              만 나이를 넣으면 더 정확해요
-            </span>
-          </div>
-        </div>
-
-        <!-- 2) 중요도 슬라이더 3개 -->
-        <div class="custom-sliders-card">
-          <h3 class="custom-sliders-title">얼마나 중요한가요? (0 = 상관없음, 10 = 매우 중요)</h3>
-          <div class="custom-sliders-grid">
-            <div class="custom-slider-row">
-              <label for="weightEmpSlider" class="custom-slider-label">
-                <i class="contrib-dot emp"></i> 청년 고용률이 높은 곳
-              </label>
-              <input
-                type="range"
-                id="weightEmpSlider"
-                class="custom-range-input emp"
-                min="0"
-                max="10"
-                step="1"
-                value="5"
-              />
-              <span id="weightEmpDisplay" class="custom-weight-val"><strong>5</strong> <em>(33%)</em></span>
+        <div class="custom-rank-split">
+          <!-- 왼쪽 조절 패널 (폭 약 330px, 스크롤 시 상단 헤더 아래 고정) -->
+          <aside class="custom-controls-sidebar" aria-label="나만의 국가 순위 조건 및 중요도 조절">
+            <!-- 1) 빠른 선택 버튼 5개 (2줄 감싸기) -->
+            <div class="custom-preset-bar" role="group" aria-label="선호 유형 빠른 선택">
+              <span class="custom-control-label">빠른 선택</span>
+              <div class="custom-preset-btns">
+                <button type="button" class="custom-preset-btn active" data-preset="balanced">
+                  균형형 <span class="preset-hint">(5·5·5)</span>
+                </button>
+                <button type="button" class="custom-preset-btn" data-preset="easy_job">
+                  취업 쉬운 곳 <span class="preset-hint">(8·8·2)</span>
+                </button>
+                <button type="button" class="custom-preset-btn" data-preset="high_wage">
+                  연봉 높은 곳 <span class="preset-hint">(2·2·8)</span>
+                </button>
+                <button type="button" class="custom-preset-btn wh-start-preset-btn" data-preset="wh_start">
+                  워홀로 시작
+                </button>
+                <button type="button" class="custom-preset-btn" data-preset="custom">
+                  직접 설정
+                </button>
+              </div>
             </div>
 
-            <div class="custom-slider-row">
-              <label for="weightUnempSlider" class="custom-slider-label">
-                <i class="contrib-dot unemp"></i> 청년 실업률이 낮은 곳
-              </label>
-              <input
-                type="range"
-                id="weightUnempSlider"
-                class="custom-range-input unemp"
-                min="0"
-                max="10"
-                step="1"
-                value="5"
-              />
-              <span id="weightUnempDisplay" class="custom-weight-val"><strong>5</strong> <em>(33%)</em></span>
+            <!-- 1-B) 내 조건 (만 나이 + 워킹홀리데이 필터) -->
+            <div class="custom-my-condition-bar" id="customMyConditionBar" aria-label="내 조건 설정">
+              <span class="custom-control-label">내 조건</span>
+              <div class="my-condition-controls">
+                <label class="wh-age-field" for="userAgeInput">
+                  <span class="wh-age-label">만 나이</span>
+                  <input
+                    type="number"
+                    id="userAgeInput"
+                    class="wh-age-input"
+                    min="15"
+                    max="45"
+                    step="1"
+                    placeholder="예: 25"
+                    inputmode="numeric"
+                  />
+                  <span class="wh-age-unit">세</span>
+                </label>
+                <label class="wh-only-check-label" for="whOnlyCheckbox">
+                  <input type="checkbox" id="whOnlyCheckbox" class="wh-only-checkbox" />
+                  <span>워킹홀리데이로 갈 수 있는 나라만 보기 (영국은 청년교류제도 YMS)</span>
+                </label>
+                <span id="whAgePromptHint" class="wh-age-prompt-hint" hidden>
+                  만 나이를 넣으면 더 정확해요
+                </span>
+              </div>
             </div>
 
-            <div class="custom-slider-row">
-              <label for="weightWageSlider" class="custom-slider-label">
-                <i class="contrib-dot wage"></i> 청년 임금이 높은 곳
-              </label>
-              <input
-                type="range"
-                id="weightWageSlider"
-                class="custom-range-input wage"
-                min="0"
-                max="10"
-                step="1"
-                value="5"
-              />
-              <span id="weightWageDisplay" class="custom-weight-val"><strong>5</strong> <em>(33%)</em></span>
+            <!-- 2) 중요도 슬라이더 3개 (OECD Better Life Index 2줄 배치) -->
+            <div class="custom-sliders-card">
+              <h3 class="custom-sliders-title">얼마나 중요한가요? <span class="sliders-title-sub">(0~10)</span></h3>
+              <div class="custom-sliders-grid">
+                <div class="custom-slider-row">
+                  <div class="custom-slider-head">
+                    <label for="weightEmpSlider" class="custom-slider-label">
+                      <span class="slider-emoji" aria-hidden="true">💼</span>
+                      <span>청년 고용률이 높은 곳</span>
+                    </label>
+                    <span id="weightEmpDisplay" class="custom-weight-val">
+                      <strong class="weight-num-circle">5</strong> <em>(33%)</em>
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    id="weightEmpSlider"
+                    class="custom-range-input emp"
+                    min="0"
+                    max="10"
+                    step="1"
+                    value="5"
+                  />
+                </div>
+
+                <div class="custom-slider-row">
+                  <div class="custom-slider-head">
+                    <label for="weightUnempSlider" class="custom-slider-label">
+                      <span class="slider-emoji" aria-hidden="true">📉</span>
+                      <span>청년 실업률이 낮은 곳</span>
+                    </label>
+                    <span id="weightUnempDisplay" class="custom-weight-val">
+                      <strong class="weight-num-circle">5</strong> <em>(33%)</em>
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    id="weightUnempSlider"
+                    class="custom-range-input unemp"
+                    min="0"
+                    max="10"
+                    step="1"
+                    value="5"
+                  />
+                </div>
+
+                <div class="custom-slider-row">
+                  <div class="custom-slider-head">
+                    <label for="weightWageSlider" class="custom-slider-label">
+                      <span class="slider-emoji" aria-hidden="true">💰</span>
+                      <span>청년 임금이 높은 곳</span>
+                    </label>
+                    <span id="weightWageDisplay" class="custom-weight-val">
+                      <strong class="weight-num-circle">5</strong> <em>(33%)</em>
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    id="weightWageSlider"
+                    class="custom-range-input wage"
+                    min="0"
+                    max="10"
+                    step="1"
+                    value="5"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- 3) 임금 기준 선택 + 기여도 색 범례 -->
+            <div class="custom-wage-mode-bar">
+              <div class="custom-wage-mode-left">
+                <span class="custom-control-label">임금 기준</span>
+                <div class="wage-basis-switch" role="group" aria-label="나만의 순위 임금 기준 선택">
+                  <button type="button" class="custom-wage-mode-btn active" data-custom-wage="youth">
+                    청년 임금(15~24세)
+                  </button>
+                  <button type="button" class="custom-wage-mode-btn" data-custom-wage="all_age_ppp">
+                    전 연령 평균 연봉(PPP)
+                  </button>
+                </div>
+                <span id="customAllAgeNotice" class="custom-all-age-notice" hidden>
+                  청년 임금이 아니라 전 연령 평균 연봉이에요
+                </span>
+              </div>
+              <div class="custom-contrib-legend" aria-label="점수 막대 색상 범례">
+                <span><i class="contrib-dot emp"></i> 고용률 기여도</span>
+                <span><i class="contrib-dot unemp"></i> 실업률 기여도</span>
+                <span><i class="contrib-dot wage"></i> 임금 기여도</span>
+              </div>
+            </div>
+          </aside>
+
+          <!-- 오른쪽 결과 영역 -->
+          <div class="custom-results-main">
+            <!-- 결과 도구줄 (요약 문구 + 정렬 선택 + 목록/카드 전환) -->
+            <div class="custom-results-toolbar">
+              <span id="customToolbarSummary" class="custom-toolbar-summary">
+                39개국 중 상위 10개 · 정렬: 종합 점수
+              </span>
+              <div class="custom-toolbar-actions">
+                <label for="customSortSelect" class="sr-only">결과 정렬 기준</label>
+                <select id="customSortSelect" class="custom-sort-select" aria-label="나만의 국가 순위 정렬 기준">
+                  <option value="score">종합 점수 높은 순</option>
+                  <option value="emp">청년 고용률 높은 순</option>
+                  <option value="unemp">청년 실업률 낮은 순</option>
+                  <option value="wage" id="customSortWageOption">청년 임금 높은 순</option>
+                  <option value="name">이름순(가나다)</option>
+                </select>
+                <div class="custom-view-switch" role="group" aria-label="결과 보기 방식 전환">
+                  <button type="button" class="custom-view-btn active" data-custom-view="list" aria-pressed="true">
+                    ☰ 목록
+                  </button>
+                  <button type="button" class="custom-view-btn" data-custom-view="card" aria-pressed="false">
+                    ▦ 카드
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4) 결과 목록 / 카드 그리드 -->
+            <div class="custom-results-wrap">
+              <!-- 워홀만 보기 또는 지역 필터 제외 시 목록 맨 위에 표시되는 회색 대한민국 기준 줄 -->
+              <div id="customWhKorRefBar" class="custom-wh-kor-ref-bar" hidden></div>
+
+              <!-- 대한민국이 상위 10개 밖일 때 상단에 고정 표시되는 배너 -->
+              <div id="customKorPinnedBanner" class="custom-kor-pinned-banner" hidden role="button" tabindex="0"></div>
+
+              <div id="customRankList" class="custom-rank-list is-list-view" role="list"></div>
+
+              <div id="customShowAllWrap" class="custom-show-all-wrap" hidden>
+                <button type="button" id="toggleCustomShowAllBtn" class="btn-outline-sm custom-show-all-btn">
+                  전체 보기
+                </button>
+              </div>
+            </div>
+
+            <!-- 5) 제외된 나라 (접었다 펼 수 있게) -->
+            <details id="customExcludedDetails" class="custom-excluded-details">
+              <summary id="customExcludedSummary" class="custom-excluded-summary">
+                제외된 나라 (0개국)
+              </summary>
+              <ul id="customExcludedList" class="custom-excluded-list"></ul>
+            </details>
+
+            <!-- 6) 계산 방법 안내 (항상 보이게, 짧게) -->
+            <div class="custom-method-box" aria-label="나만의 국가 순위 계산 방법 안내">
+              <h4 class="custom-method-title">계산 방법 안내</h4>
+              <ul class="custom-method-list">
+                <li>각 지표를 0~100점으로 바꿔요. 가장 낮은 나라가 0점, 가장 높은 나라가 100점이고, 실업률은 낮을수록 100점이에요.</li>
+                <li>종합 점수는 지표 점수를 중요도에 따라 가중평균한 값이에요.</li>
+                <li><strong>출처</strong>: 고용률·실업률은 OECD 2025년(15~29세). 청년 임금은 ILOSTAT와 각국 통계(15~24세, 2021 PPP 달러, 나라별로 2022~2025년 중 가장 최근 값).</li>
+                <li><strong>주의</strong>: 스페인·영국·미국은 16~29세, 중국은 16~24세 기준이에요. 중국·인도네시아·베트남은 2024년 자료예요.</li>
+              </ul>
             </div>
           </div>
-        </div>
-
-        <!-- 3) 임금 기준 선택 -->
-        <div class="custom-wage-mode-bar">
-          <div class="custom-wage-mode-left">
-            <span class="custom-control-label">임금 기준</span>
-            <div class="wage-basis-switch" role="group" aria-label="나만의 순위 임금 기준 선택">
-              <button type="button" class="custom-wage-mode-btn active" data-custom-wage="youth">
-                청년 임금(15~24세)
-              </button>
-              <button type="button" class="custom-wage-mode-btn" data-custom-wage="all_age_ppp">
-                전 연령 평균 연봉(PPP)
-              </button>
-            </div>
-            <span id="customAllAgeNotice" class="custom-all-age-notice" hidden>
-              청년 임금이 아니라 전 연령 평균 연봉이에요
-            </span>
-          </div>
-          <div class="custom-contrib-legend" aria-label="점수 막대 색상 범례">
-            <span><i class="contrib-dot emp"></i> 고용률 기여도</span>
-            <span><i class="contrib-dot unemp"></i> 실업률 기여도</span>
-            <span><i class="contrib-dot wage"></i> 임금 기여도</span>
-          </div>
-        </div>
-
-        <!-- 4) 결과 목록 -->
-        <div class="custom-results-wrap">
-          <!-- 워홀만 보기 활성 시 목록 맨 위에 표시되는 회색 대한민국 기준 줄 -->
-          <div id="customWhKorRefBar" class="custom-wh-kor-ref-bar" hidden></div>
-
-          <!-- 대한민국이 상위 10개 밖일 때 상단에 고정 표시되는 배너 -->
-          <div id="customKorPinnedBanner" class="custom-kor-pinned-banner" hidden role="button" tabindex="0"></div>
-
-          <div id="customRankList" class="custom-rank-list" role="list"></div>
-
-          <div id="customShowAllWrap" class="custom-show-all-wrap" hidden>
-            <button type="button" id="toggleCustomShowAllBtn" class="btn-outline-sm custom-show-all-btn">
-              전체 보기
-            </button>
-          </div>
-        </div>
-
-        <!-- 5) 제외된 나라 (접었다 펼 수 있게) -->
-        <details id="customExcludedDetails" class="custom-excluded-details">
-          <summary id="customExcludedSummary" class="custom-excluded-summary">
-            제외된 나라 (0개국)
-          </summary>
-          <ul id="customExcludedList" class="custom-excluded-list"></ul>
-        </details>
-
-        <!-- 6) 계산 방법 안내 (항상 보이게, 짧게) -->
-        <div class="custom-method-box" aria-label="나만의 국가 순위 계산 방법 안내">
-          <h4 class="custom-method-title">계산 방법 안내</h4>
-          <ul class="custom-method-list">
-            <li>각 지표를 0~100점으로 바꿔요. 가장 낮은 나라가 0점, 가장 높은 나라가 100점이고, 실업률은 낮을수록 100점이에요.</li>
-            <li>종합 점수는 지표 점수를 중요도에 따라 가중평균한 값이에요.</li>
-            <li><strong>출처</strong>: 고용률·실업률은 OECD 2025년(15~29세). 청년 임금은 ILOSTAT와 각국 통계(15~24세, 2021 PPP 달러, 나라별로 2022~2025년 중 가장 최근 값).</li>
-            <li><strong>주의</strong>: 스페인·영국·미국은 16~29세, 중국은 16~24세 기준이에요. 중국·인도네시아·베트남은 2024년 자료예요.</li>
-          </ul>
         </div>
       </div>
 
@@ -676,15 +825,26 @@
 
         <!-- 5) 표 아래 3대 지표 점수 가로 막대 그래프 (ECharts) -->
         <div id="compareChartSection" class="compare-chart-section">
-          <div class="compare-chart-header">
+          <div class="chart-card-head-row">
             <div>
               <h3 class="compare-chart-title">지표별 점수 비교 (0~100점 가로 막대)</h3>
-              <p class="compare-chart-caption">
-                '나만의 국가 순위'와 동일한 43개국 정규화 함수로 계산한 점수입니다 (실업률은 낮을수록 100점에 가까움, 청년 임금 미보유 국가는 '자료 없음' 처리).
+              <p class="chart-def-line">
+                '나만의 국가 순위'와 같은 0~100점: 43개국 중 가장 낮은 나라 0점, 가장 높은 나라 100점(실업률은 낮을수록 100점)
               </p>
+            </div>
+            <div class="chart-action-btns" role="group" aria-label="나라 비교 점수 차트 도구">
+              <button type="button" class="chart-tool-btn" data-chart-action="download" data-chart-key="compare_scores" aria-label="나라 비교 점수 차트 이미지 저장" title="이미지 저장">⬇</button>
+              <button type="button" class="chart-tool-btn" data-chart-action="share" data-chart-key="compare_scores" aria-label="현재 화면 링크 복사" title="링크 복사">🔗</button>
+              <button type="button" class="chart-tool-btn" data-chart-action="fullscreen" data-chart-key="compare_scores" aria-label="나라 비교 점수 차트 전체화면" title="전체화면">⛶</button>
             </div>
           </div>
           <div id="compareScoresChart" class="compare-scores-canvas"></div>
+          <div class="chart-source-footer">
+            <span class="chart-source-text">
+              자료: 고용률·실업률: OECD 2025(15~29세) · 청년 임금: ILOSTAT·각국 통계(15~24세, 2021 PPP 달러)
+            </span>
+            <button type="button" class="chart-source-link-btn" data-open-data-sources="1">출처 자세히</button>
+          </div>
         </div>
       </div>
 
@@ -713,24 +873,50 @@
 
         <!-- 3) 가로 막대 그래프 & 4) 2013~2025 추이 선 그래프 -->
         <div class="hrdk-charts-grid">
-          <div class="hrdk-chart-card">
-            <div class="hrdk-chart-head">
-              <h3 id="hrdkBarChartTitle" class="compare-chart-title">2025년 국가별 해외취업 인원 및 비중</h3>
-              <p class="compare-chart-caption">
-                10개국 인원순 정렬 · 맨 아래 회색 막대는 '기타' 합계입니다 (국가 막대 클릭 시 상세 패널 열기).
-              </p>
+          <div class="hrdk-chart-card" id="hrdkBarChartCard">
+            <div class="chart-card-head-row">
+              <div>
+                <h3 id="hrdkBarChartTitle" class="compare-chart-title">2025년 국가별 해외취업 인원 및 비중</h3>
+                <p class="chart-def-line">
+                  한국산업인력공단 해외취업 지원사업으로 해외에 취업한 청년 수 (해외에서 일하는 한국인 전체가 아님)
+                </p>
+              </div>
+              <div class="chart-action-btns" role="group" aria-label="국가별 해외취업 차트 도구">
+                <button type="button" class="chart-tool-btn" data-chart-action="download" data-chart-key="hrdk_bar" aria-label="국가별 해외취업 차트 이미지 저장" title="이미지 저장">⬇</button>
+                <button type="button" class="chart-tool-btn" data-chart-action="share" data-chart-key="hrdk_bar" aria-label="현재 화면 링크 복사" title="링크 복사">🔗</button>
+                <button type="button" class="chart-tool-btn" data-chart-action="fullscreen" data-chart-key="hrdk_bar" aria-label="국가별 해외취업 차트 전체화면" title="전체화면">⛶</button>
+              </div>
             </div>
             <div id="hrdkBarChart" class="hrdk-bar-canvas"></div>
+            <div class="chart-source-footer">
+              <span class="chart-source-text">
+                자료: 한국산업인력공단_해외취업 통계정보 (공공데이터포털 15083272, 2013~2025년)
+              </span>
+              <button type="button" class="chart-source-link-btn" data-open-data-sources="1">출처 자세히</button>
+            </div>
           </div>
 
-          <div class="hrdk-chart-card">
-            <div class="hrdk-chart-head">
-              <h3 class="compare-chart-title">연도별 해외취업 추이 (2013~2025년)</h3>
-              <p class="compare-chart-caption">
-                기본 표시: 계·일본·미국·호주 — 위 범례를 눌러 다른 나라 선을 켜고 끌 수 있어요.
-              </p>
+          <div class="hrdk-chart-card" id="hrdkTrendChartCard">
+            <div class="chart-card-head-row">
+              <div>
+                <h3 class="compare-chart-title">연도별 해외취업 추이 (2013~2025년)</h3>
+                <p class="chart-def-line">
+                  한국산업인력공단 해외취업 지원사업으로 해외에 취업한 청년 수 (해외에서 일하는 한국인 전체가 아님)
+                </p>
+              </div>
+              <div class="chart-action-btns" role="group" aria-label="해외취업 추이 차트 도구">
+                <button type="button" class="chart-tool-btn" data-chart-action="download" data-chart-key="hrdk_trend" aria-label="해외취업 추이 차트 이미지 저장" title="이미지 저장">⬇</button>
+                <button type="button" class="chart-tool-btn" data-chart-action="share" data-chart-key="hrdk_trend" aria-label="현재 화면 링크 복사" title="링크 복사">🔗</button>
+                <button type="button" class="chart-tool-btn" data-chart-action="fullscreen" data-chart-key="hrdk_trend" aria-label="해외취업 추이 차트 전체화면" title="전체화면">⛶</button>
+              </div>
             </div>
             <div id="hrdkTrendChart" class="hrdk-trend-canvas"></div>
+            <div class="chart-source-footer">
+              <span class="chart-source-text">
+                자료: 한국산업인력공단_해외취업 통계정보 (공공데이터포털 15083272, 2013~2025년)
+              </span>
+              <button type="button" class="chart-source-link-btn" data-open-data-sources="1">출처 자세히</button>
+            </div>
           </div>
         </div>
 
@@ -937,6 +1123,22 @@
                   <td>전 연령</td>
                   <td>인도네시아 국가 출처 줄의 전국 월평균 임금(3.33백만 IDR)</td>
                 </tr>
+                <tr>
+                  <td>한국산업인력공단_해외취업 통계정보</td>
+                  <td>한국산업인력공단</td>
+                  <td><a href="https://www.data.go.kr/data/15083272/fileData.do" target="_blank" rel="noopener noreferrer">공공데이터포털 ↗</a></td>
+                  <td>2013~2025</td>
+                  <td>해외취업 지원사업 청년</td>
+                  <td>한국 청년 해외취업 현황 탭, 상세 패널 해외취업 카드</td>
+                </tr>
+                <tr>
+                  <td>국가(지역)별 워킹홀리데이 비자 정보</td>
+                  <td>재외동포청 워킹홀리데이 인포센터</td>
+                  <td><a href="https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941" target="_blank" rel="noopener noreferrer">워킹홀리데이 인포센터 ↗</a></td>
+                  <td>2026년 7월 기준</td>
+                  <td>나라별(대부분 만 18~30세)</td>
+                  <td>워홀 필터·워홀 카드·챗봇 워홀 답변</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -987,10 +1189,88 @@
     </div>
   </div>
 
+  <!-- 우측 하단 떠 있는 TOP 이동 버튼 및 AI 챗봇 버튼·대화창 -->
+  <button
+    type="button"
+    id="scrollTopFab"
+    class="scroll-top-fab"
+    aria-label="맨 위로 이동"
+    title="맨 위로 이동"
+    hidden
+  >
+    ↑
+  </button>
+
+  <button
+    type="button"
+    id="chatbotFab"
+    class="chatbot-fab"
+    aria-expanded="false"
+    aria-controls="aiChatbotDock"
+    aria-label="AI에게 질문 대화창 열기"
+  >
+    <span class="ai-status-dot fab-status-dot" aria-hidden="true"></span>
+    <span id="chatbotFabIcon" class="chatbot-fab-icon" aria-hidden="true">💬</span>
+    <span class="chatbot-fab-text">AI에게 질문</span>
+    <span id="chatbotUnreadDot" class="chatbot-unread-dot" hidden aria-label="새 답변 도착"></span>
+  </button>
+
+  <section
+    id="aiChatbotDock"
+    class="surface-card chatbot-dock floating-chatbot collapsed"
+    role="dialog"
+    aria-label="AI 청년고용 탐색 챗봇"
+    aria-hidden="true"
+  >
+    <div class="chatbot-dock-header" id="chatbotToggleHeader">
+      <div class="chatbot-title-wrap">
+        <span class="ai-status-dot" aria-hidden="true"></span>
+        <span class="chatbot-title">AI 청년고용 탐색 챗봇</span>
+        <span id="chatbotContextBadge" class="chatbot-context-pill">현재 연동 국가: 대한민국(KOR)</span>
+      </div>
+      <button type="button" id="chatbotToggleBtn" class="chatbot-toggle-btn" aria-label="챗봇 창 닫기" title="닫기 (Esc)">
+        ×
+      </button>
+    </div>
+
+    <div id="chatbotBody" class="chatbot-body">
+      <div class="chat-quick-prompts" id="chatQuickPrompts">
+        <button type="button" class="quick-prompt-chip" data-prompt="이 나라 취업 비자 받으려면 연봉 조건이 어떻게 돼?">
+          이 나라 비자·연봉 요건
+        </button>
+        <button type="button" class="quick-prompt-chip" data-prompt="OECD 회원국 중 청년 고용률이 50% 이상이면서 PPP 임금이 한국보다 높은 나라 Top 5 뽑아줘">
+          고용률 50%↑ · 고임금 Top 5
+        </button>
+        <button type="button" class="quick-prompt-chip" data-prompt="미국 증권사 홀세일 신입 연봉이랑 공식 금융 세일즈 통계랑 비교해서 알려줘">
+          공식통계 vs 현업 연봉 비교
+        </button>
+      </div>
+
+      <div id="chatMessages" class="chat-messages">
+        <div class="chat-bubble assistant">
+          <div class="chat-reply-content">
+            안녕하세요! <strong>공식통계 RAG · Pandas 계산 · 실시간 웹 검색</strong>이 결합된 하이브리드 AI 어시스턴트입니다.<br />
+            지도에서 국가를 클릭한 뒤 <em>"이 나라 비자 조건은?"</em>처럼 자유롭게 질문해 보세요. (Enter 전송 / Shift+Enter 줄바꿈)
+          </div>
+        </div>
+      </div>
+
+      <form id="chatForm" class="chat-input-row" autocomplete="off">
+        <textarea
+          id="chatInput"
+          class="chat-input chat-textarea"
+          rows="2"
+          placeholder="질문 입력 (Enter 전송, Shift+Enter 줄바꿈)"
+        ></textarea>
+        <button type="submit" id="chatSubmitBtn" class="chat-send-btn">전송</button>
+      </form>
+    </div>
+  </section>
+
   <!-- 로컬 Apache ECharts 5 번들 및 전 세계 한글 지명 사전 우선 로드 -->
   <script src="{{ url_for('static', filename='js/echarts.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/world_ko_names.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=7"></script>
-  <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=13"></script>
+  <script src="{{ url_for('static', filename='js/chat.js') }}?v=13"></script>
 </body>
 </html>

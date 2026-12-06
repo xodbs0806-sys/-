@@ -209,14 +209,8 @@
       window.setChatbotExpanded(true);
     } else {
       const dock = document.getElementById("aiChatbotDock");
-      const rightCol = document.getElementById("rightDetailColumn");
-      const toggleHeader = document.getElementById("chatbotToggleHeader");
-      const toggleBtn = document.getElementById("chatbotToggleBtn");
       if (dock && dock.classList.contains("collapsed")) {
         dock.classList.remove("collapsed");
-        if (rightCol) rightCol.classList.add("chat-expanded");
-        if (toggleHeader) toggleHeader.setAttribute("aria-expanded", "true");
-        if (toggleBtn) toggleBtn.textContent = "접기 ▼";
       }
     }
 
@@ -267,6 +261,13 @@
       `;
       messagesEl.insertAdjacentHTML("beforeend", assistantHtml);
 
+      // 대화창이 닫힌 상태에서 답이 도착했으면 떠 있는 버튼에 읽지 않음 빨간 점 표시
+      const expandedNow =
+        typeof window.isChatbotExpanded === "function" ? window.isChatbotExpanded() : true;
+      if (!expandedNow && typeof window.setChatbotUnread === "function") {
+        window.setChatbotUnread(true);
+      }
+
       // 최근 4턴(8메시지) 대화 기록 갱신
       chatHistory.push({ role: "user", content: cleanMsg });
       chatHistory.push({ role: "model", content: replyText });
@@ -279,11 +280,20 @@
         "beforeend",
         `<div class="chat-bubble assistant"><div class="chat-reply-content">네트워크 통신 오류가 발생했습니다: ${escapeHtml(err.message)}</div></div>`
       );
+      const expandedOnErr =
+        typeof window.isChatbotExpanded === "function" ? window.isChatbotExpanded() : true;
+      if (!expandedOnErr && typeof window.setChatbotUnread === "function") {
+        window.setChatbotUnread(true);
+      }
     } finally {
       isSending = false;
       submitBtn.disabled = false;
       messagesEl.scrollTop = messagesEl.scrollHeight;
-      inputEl.focus();
+      const stillOpen =
+        typeof window.isChatbotExpanded === "function" ? window.isChatbotExpanded() : true;
+      if (stillOpen) {
+        inputEl.focus();
+      }
     }
   }
 
