@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>한국과 세계의 청년 고용 탐색 AI 대시보드 (43개국)</title>
+  <title>통계로 보는 해외 일자리</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link
     rel="stylesheet"
@@ -19,62 +19,10 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-refresh.css') }}?v=1" />
 </head>
 <body>
-  <!-- 상단 기관 리포트 마스트헤드 -->
+  <!-- 상단 마스트헤드 -->
   <header class="top-masthead" id="topMasthead">
     <div class="masthead-brand">
-      <span class="brand-kicker">GLOBAL YOUTH LABOR INTELLIGENCE</span>
-      <h1 class="brand-title">한국과 세계의 청년 고용 탐색 AI 대시보드</h1>
-      <span class="brand-scope-pill">OECD 38개국 + 비OECD 주요 진출국 5개국 · 총 43개국</span>
-      <button type="button" id="jumpToCustomRankBtn" class="masthead-find-btn">
-        나에게 맞는 나라 찾기 ↓
-      </button>
-      <button
-        type="button"
-        id="compareBasketBtn"
-        class="masthead-compare-btn"
-        aria-label="비교 중인 나라 3개, 비교 화면으로 이동"
-        title="나라 비교 화면으로 이동"
-      >
-        <span class="cb-icon" aria-hidden="true">⚖️</span>
-        <span class="cb-word">비교</span>
-        <span class="cb-count"><span id="compareBasketCountNum">3</span><span class="cb-denom">/3</span></span>
-        <span id="compareBasketDots" class="cb-dots" aria-hidden="true"></span>
-      </button>
-    </div>
-    <div class="masthead-benchmarks">
-      <div class="bench-item">
-        <span class="bench-label">대한민국(KOR) 기준 ({{ kor_baseline.youth_age_range }})</span>
-        <strong class="bench-val">
-          고용률 {{ kor_baseline.youth_employment_rate }}% · 전 연령 PPP ${{ "{:,}".format(kor_baseline.avg_wage_ppp_usd) }}
-        </strong>
-      </div>
-      <div class="bench-divider"></div>
-      <div
-        class="bench-item has-tooltip"
-        tabindex="0"
-        title="고용률·실업률: OECD 공식 'OECD average country'(회원국 단순평균) 값. 인구로 가중한 OECD 전체 값은 2025년 고용률 54.8%, 실업률 9.1%. | 임금 평균($50,739 / 명목 $44,161): 앱에 들어간 38개국 값의 단순평균."
-      >
-        <span class="bench-label">
-          OECD 38개국 단순평균
-          <span class="info-tip-badge" aria-hidden="true">ⓘ</span>
-        </span>
-        <strong class="bench-val">
-          고용률 {{ oecd_average.youth_employment_rate }}% · 전 연령 PPP ${{ "{:,}".format(oecd_average.avg_wage_ppp_usd) }}
-        </strong>
-        <span class="bench-subnote">
-          회원국 단순평균(인구 가중 시 54.8%·실업률 9.1%) · 임금은 앱 38개국 단순평균
-        </span>
-      </div>
-      <div class="bench-divider"></div>
-      <button
-        type="button"
-        id="openDataSourcesBtn"
-        class="masthead-source-btn"
-        aria-haspopup="dialog"
-        aria-controls="dataSourcesModal"
-      >
-        데이터 출처
-      </button>
+      <h1 class="brand-title">통계로 보는 해외 일자리</h1>
     </div>
   </header>
 

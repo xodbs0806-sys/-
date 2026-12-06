@@ -475,3 +475,14 @@
   border-left-color: #d97706;
   margin-top: 8px;
 }
+
+/* ---------------- 상단 헤더 단일 제목 정돈 ---------------- */
+.top-masthead {
+  min-height: 56px;
+  padding: 12px 24px;
+}
+
+.top-masthead .brand-title {
+  font-size: 20px;
+  line-height: 1.25;
+}
