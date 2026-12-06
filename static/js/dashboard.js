@@ -4805,6 +4805,16 @@
         ? "같은 대분류 직무군은 좌측 공식 실측치가 공통 적용되며, 직무군 간 임금 격차는 우측 환산 추정치로 함께 확인하세요."
         : "좌측 민간 조사(Paylab) 수치가 전 직무군에 공통 적용되며, 직무군 간 임금 격차는 우측 환산 추정치로 함께 확인하세요.";
 
+      const isEurostatBm = Boolean(bm && String(bm.source_org || "").includes("Eurostat"));
+      const estReasonText = !bm
+        ? ""
+        : isEurostatBm
+          ? `유럽 통계청(Eurostat) 원자료는 큰 직종 묶음(${bm.measure_scope})까지만 제공하고, '${groupObj.job_group_kr}' 분야만 따로 떼어낸 청년 연봉 통계는 없기 때문이에요.`
+          : detail.iso_code === "ISR"
+            ? `민간 설문(Paylab)은 전직종 평균만 제공하고, '${groupObj.job_group_kr}' 분야별 청년 연봉 통계는 따로 없기 때문이에요.`
+            : `공식 통계에는 청년 전직종 평균만 있고, '${groupObj.job_group_kr}' 분야만 따로 떼어낸 청년 연봉 통계는 공표되지 않았기 때문이에요.`;
+      const ratioPctStr = bm ? Number(bm.youth_to_all_age_ratio_pct).toFixed(1) : "0.0";
+
       const benchmarkCardHtml = bm
         ? `
           <article class="detail-job-card youth-benchmark-card">
@@ -4828,14 +4838,41 @@
               </div>
               <div class="benchmark-subbox estimated">
                 <div class="benchmark-subbox-head">
-                  <span class="bm-badge estimated">직무군 환산 (추정)</span>
-                  <span class="bm-scope-text">전 연령 직무군(추정) × 청년 비율 ${Number(bm.youth_to_all_age_ratio_pct).toFixed(1)}%</span>
+                  <button
+                    type="button"
+                    id="bmEstHelpBtn"
+                    class="bm-badge estimated bm-est-help-btn"
+                    aria-expanded="false"
+                    aria-controls="bmEstHelpBox"
+                    title="직무군 환산이 추정인 이유 보기"
+                  >
+                    직무군 환산 (추정) ⓘ
+                  </button>
+                  <span class="bm-scope-text">전 연령 직무군(추정) × 청년 비율 ${ratioPctStr}%</span>
                 </div>
                 <div class="bm-price-line">
                   <span>PPP 추정 <strong>$${Math.round(bm.estimated_wage_ppp_usd).toLocaleString()}</strong></span>
                   <span class="bm-sub-nom">명목 추정 $${Math.round(bm.estimated_wage_usd).toLocaleString()}</span>
                 </div>
               </div>
+            </div>
+            <div id="bmEstHelpBox" class="inline-term-help-box amber" role="region" aria-label="직무군 환산 추정 이유 안내" hidden>
+              <div class="inline-term-help-head">
+                <strong>왜 '직무군 환산 (추정)'인가요?</strong>
+                <button type="button" id="closeBmEstHelpBtn" class="inline-term-close-btn" aria-label="추정 이유 설명 닫기">닫기 ✕</button>
+              </div>
+              <p class="inline-term-help-lead">
+                ${escapeHtml(estReasonText)}
+              </p>
+              <div class="inline-term-help-subhead">어떻게 계산했나요? (${escapeHtml(detail.country_kr)} · ${escapeHtml(groupObj.job_group_kr)})</div>
+              <ul class="inline-term-help-list">
+                <li><strong>전 연령 직무군 연봉(추정):</strong> PPP $${Math.round(groupObj.avg_wage_ppp_usd).toLocaleString()} (현재환율 $${Math.round(groupObj.avg_wage_usd).toLocaleString()})</li>
+                <li><strong>청년 비율 (${ratioPctStr}%):</strong> ${escapeHtml(detail.country_kr)} 청년·주니어 평균 임금 ÷ 전 연령 평균 임금</li>
+                <li><strong>곱해서 환산:</strong> PPP $${Math.round(groupObj.avg_wage_ppp_usd).toLocaleString()} × ${ratioPctStr}% ≈ <strong>$${Math.round(bm.estimated_wage_ppp_usd).toLocaleString()}</strong></li>
+              </ul>
+              <p class="inline-term-help-foot">
+                왼쪽 '${escapeHtml(badgeLabel)}' 상자에서 실제 조사된 기준선 값을, 오른쪽 상자에서 직무별 격차를 반영한 환산 값을 함께 비교해 보세요.
+              </p>
             </div>
             <p class="detail-job-note">
               ${escapeHtml(bm.official_ref_text)}. ${followUpGuidance} 세부 소분류(4자리) 직업별 초봉은 아래 버튼으로 실시간 검색할 수 있습니다.
@@ -4873,6 +4910,25 @@
           renderJobGroupsChart(state.activeDetail);
           renderDetailJobsArea(state.activeDetail, null);
         });
+      }
+
+      const bmEstHelpBtn = document.getElementById("bmEstHelpBtn");
+      const bmEstHelpBox = document.getElementById("bmEstHelpBox");
+      const closeBmEstHelpBtn = document.getElementById("closeBmEstHelpBtn");
+      if (bmEstHelpBtn && bmEstHelpBox) {
+        bmEstHelpBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const willOpen = bmEstHelpBox.hidden;
+          bmEstHelpBox.hidden = !willOpen;
+          bmEstHelpBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+        if (closeBmEstHelpBtn) {
+          closeBmEstHelpBtn.addEventListener("click", () => {
+            bmEstHelpBox.hidden = true;
+            bmEstHelpBtn.setAttribute("aria-expanded", "false");
+            bmEstHelpBtn.focus();
+          });
+        }
       }
 
       const aiBtn = document.getElementById("askAiEntryWageBtn");
@@ -5786,6 +5842,12 @@
         ) {
           setJobMultHelpOpen(false);
         }
+        const bmBox = document.getElementById("bmEstHelpBox");
+        const bmBtn = document.getElementById("bmEstHelpBtn");
+        if (bmBox && bmBtn && !bmBox.hidden && !bmBox.contains(e.target) && !bmBtn.contains(e.target)) {
+          bmBox.hidden = true;
+          bmBtn.setAttribute("aria-expanded", "false");
+        }
       });
     }
 
@@ -6412,6 +6474,17 @@
         if (jobMultHelpBox && !jobMultHelpBox.hidden) {
           e.preventDefault();
           setJobMultHelpOpen(false, { returnFocus: true });
+          return;
+        }
+        const bmBoxOnEsc = document.getElementById("bmEstHelpBox");
+        const bmBtnOnEsc = document.getElementById("bmEstHelpBtn");
+        if (bmBoxOnEsc && !bmBoxOnEsc.hidden) {
+          e.preventDefault();
+          bmBoxOnEsc.hidden = true;
+          if (bmBtnOnEsc) {
+            bmBtnOnEsc.setAttribute("aria-expanded", "false");
+            bmBtnOnEsc.focus();
+          }
         }
         return;
       }

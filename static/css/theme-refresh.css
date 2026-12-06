@@ -452,3 +452,26 @@
   color: var(--text-muted);
   word-break: keep-all;
 }
+
+/* ---------------- '직무군 환산 (추정) ⓘ' 클릭 버튼 및 설명 상자 ---------------- */
+.bm-badge.bm-est-help-btn {
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+
+.bm-badge.bm-est-help-btn:hover,
+.bm-badge.bm-est-help-btn[aria-expanded="true"] {
+  background: #b45309;
+}
+
+.bm-badge.bm-est-help-btn:focus-visible {
+  outline: 2px solid #92400e;
+  outline-offset: 2px;
+}
+
+.inline-term-help-box.amber {
+  border-left-color: #d97706;
+  margin-top: 8px;
+}
