@@ -247,7 +247,7 @@
           <!-- 필수 불변 규칙: font-size 12px 차분한 보조 색상 청년 연령 범위 표시 -->
           <div class="youth-age-meta-row">
             <p id="detailYouthAgeMeta" class="youth-age-meta">
-              <span class="data-tag">청년 집계 기준: 만 15~29세</span> <span class="data-tag">기준연도: 2025년</span> <span class="data-tag">출처: {{ kor_baseline.source }}</span>
+              <span class="data-tag">청년 집계 기준: 만 15~29세</span> <span class="data-tag">기준연도: 2025년</span> <span class="data-tag data-tag-source" title="출처: {{ kor_baseline.source }}">출처: {{ kor_baseline.source.split('(')[0].strip() }}</span>
             </p>
             <button
               type="button"
@@ -1265,7 +1265,7 @@
   <!-- 로컬 Apache ECharts 5 번들 및 전 세계 한글 지명 사전 우선 로드 -->
   <script src="{{ url_for('static', filename='js/echarts.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/world_ko_names.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=14"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=15"></script>
   <script src="{{ url_for('static', filename='js/chat.js') }}?v=14"></script>
 </body>
 </html>

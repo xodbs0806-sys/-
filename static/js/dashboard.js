@@ -4140,18 +4140,25 @@
     const metaEl = document.getElementById("detailYouthAgeMeta");
     if (metaEl) {
       metaEl.replaceChildren();
+      const parenIdx = safeSource.indexOf("(");
+      const shortSource = parenIdx >= 0 ? safeSource.slice(0, parenIdx).trim() : safeSource;
+      const sourceDisplayText = `출처: ${shortSource || safeSource}`;
+      const sourceFullText = `출처: ${safeSource}`;
       const tagItems = [
-        `청년 집계 기준: ${safeAge}`,
-        `기준연도: ${safeYear}년`,
-        `출처: ${safeSource}`,
+        { text: `청년 집계 기준: ${safeAge}`, isSource: false },
+        { text: `기준연도: ${safeYear}년`, isSource: false },
+        { text: sourceDisplayText, isSource: true, title: sourceFullText },
       ];
-      tagItems.forEach((txt, idx) => {
+      tagItems.forEach((item, idx) => {
         if (idx > 0) {
           metaEl.appendChild(document.createTextNode(" "));
         }
         const tagSpan = document.createElement("span");
-        tagSpan.className = "data-tag";
-        tagSpan.textContent = txt;
+        tagSpan.className = item.isSource ? "data-tag data-tag-source" : "data-tag";
+        tagSpan.textContent = item.text;
+        if (item.title) {
+          tagSpan.setAttribute("title", item.title);
+        }
         metaEl.appendChild(tagSpan);
       });
     }

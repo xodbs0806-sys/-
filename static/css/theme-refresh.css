@@ -221,6 +221,20 @@
   flex-shrink: 0;
 }
 
+.data-tag-source {
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+
+.data-tag-source::before {
+  margin-right: 5px;
+  vertical-align: 1px;
+}
+
 .chart-source-footer {
   border-top: 1px solid var(--border-light);
   padding-top: 6px;
