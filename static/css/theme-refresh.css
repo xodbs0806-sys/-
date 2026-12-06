@@ -482,7 +482,138 @@
   padding: 12px 24px;
 }
 
+.top-masthead.is-merged {
+  border-bottom-color: transparent;
+}
+
+.brand-globe-logo {
+  display: block;
+  flex-shrink: 0;
+}
+
 .top-masthead .brand-title {
   font-size: 20px;
   line-height: 1.25;
+}
+
+/* ---------------- B5 바뀌는 나라 이름 히어로 ---------------- */
+.hero-rotator {
+  position: relative;
+  flex-shrink: 0;
+  height: 250px;
+  box-sizing: border-box;
+  padding: 0 60px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  overflow: hidden;
+  border-bottom: 2px solid #1e3a8a;
+  background-color: var(--bg-navy);
+}
+
+.hero-question {
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  font-family: "Noto Serif KR", serif;
+  font-weight: 900;
+  font-size: 72px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.hero-word-box {
+  display: inline-block;
+  height: 1.2em;
+  overflow: hidden;
+  text-align: right;
+  color: #93c5fd;
+  flex-shrink: 0;
+}
+
+.hero-word-stack,
+.hero-stat-stack {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.3, 1);
+}
+
+.hero-word-stack {
+  align-items: flex-end;
+}
+
+.hero-word-stack.is-instant,
+.hero-stat-stack.is-instant {
+  transition: none;
+}
+
+.hero-word {
+  display: block;
+  height: 1.2em;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.hero-question-tail {
+  white-space: nowrap;
+}
+
+.hero-stat-box {
+  height: 26px;
+  overflow: hidden;
+  font-family: "IBM Plex Mono", "Pretendard", ui-monospace, monospace;
+  font-size: 16px;
+  line-height: 26px;
+  color: #cbd5e1;
+}
+
+.hero-stat-box[hidden] {
+  display: none;
+}
+
+.hero-stat-stack > span {
+  display: block;
+  height: 26px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.hero-stat-delta.up {
+  color: #4ade80;
+}
+
+.hero-stat-delta.down {
+  color: #fca5a5;
+}
+
+.hero-stat-delta.flat {
+  color: #cbd5e1;
+}
+
+.hero-scroll-btn {
+  position: absolute;
+  right: 60px;
+  bottom: 24px;
+  font-family: "IBM Plex Mono", "Pretendard", ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #93c5fd;
+  background: transparent;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.hero-scroll-btn:hover {
+  border-color: #93c5fd;
+  background: rgba(147, 197, 253, 0.08);
+}
+
+.hero-scroll-btn:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
 }

@@ -13,18 +13,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+KR:wght@600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+KR:wght@600;700;900&display=swap"
   />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=13" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-refresh.css') }}?v=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-refresh.css') }}?v=2" />
 </head>
 <body>
   <!-- 상단 마스트헤드 -->
   <header class="top-masthead" id="topMasthead">
     <div class="masthead-brand">
+      <svg class="brand-globe-logo" width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13.5" stroke="#fff" stroke-width="1.8"/><ellipse cx="16" cy="16" rx="5.6" ry="13.5" stroke="#fff" stroke-width="1.8"/><path d="M2.5 16h27" stroke="#fff" stroke-width="1.6"/></svg>
       <h1 class="brand-title">통계로 보는 해외 일자리</h1>
     </div>
   </header>
+
+  <!-- 히어로 섹션 (B5 바뀌는 나라 이름) -->
+  <section class="hero-rotator" id="heroRotator">
+    <p class="hero-question" id="heroQuestion" aria-label="해외에서 일한다면?">
+      <span class="hero-word-box" aria-hidden="true"><span class="hero-word-stack" id="heroWordStack"><span class="hero-word">일본</span></span></span><span class="hero-question-tail" aria-hidden="true">에서 일한다면?</span>
+    </p>
+    <div class="hero-stat-box" aria-hidden="true"><div class="hero-stat-stack" id="heroStatStack"></div></div>
+    <button type="button" class="hero-scroll-btn" id="heroScrollBtn">지도에서 직접 비교해 보기 ↓</button>
+  </section>
 
   <!-- 메인 데스크톱 2열 워크스페이스 (좌 62% : 우 38%) -->
   <main class="dashboard-workspace">
@@ -1230,5 +1240,6 @@
   <script src="{{ url_for('static', filename='js/world_ko_names.js') }}"></script>
   <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=19"></script>
   <script src="{{ url_for('static', filename='js/chat.js') }}?v=14"></script>
+  <script src="{{ url_for('static', filename='js/hero-rotator.js') }}?v=1"></script>
 </body>
 </html>
