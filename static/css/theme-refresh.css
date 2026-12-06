@@ -1,0 +1,304 @@
+/* ==========================================================================
+   청년 고용 탐색 AI 대시보드 - 에디토리얼 데이터 리포트 테마 (theme-refresh.css)
+   * index.html에서 이 파일 링크 한 줄을 지우면 기존 style.css 디자인으로 즉시 복귀됩니다.
+   ========================================================================== */
+
+/* ---------------- [1] 미색 바탕 + 흰 카드 + 얇은 선 & [2] 글꼴 변수 ---------------- */
+:root {
+  --bg-canvas: #F4F4F1;
+  --bg-subtle: #FAFAF8;
+  --border-light: #E7E7E2;
+  --border-strong: #D9D8D2;
+
+  --font-serif: "Noto Serif KR", serif;
+  --font-mono: "IBM Plex Mono", "Pretendard", ui-monospace, monospace;
+}
+
+.surface-card,
+.dashboard-footer-bar {
+  box-shadow: none;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+}
+
+/* 떠 있는 요소(.surface-card가 함께 붙은 챗봇 창 포함)는 그림자 유지 */
+.chatbot-dock.floating-chatbot {
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.24);
+}
+
+/* 하단 섹션 내부 흰 카드들도 얇은 선·모서리 톤 통일 */
+.scatter-chart-card,
+.compare-chart-section,
+.hrdk-chart-card,
+.hrdk-vs-rank-section {
+  border-color: var(--border-light);
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+/* 미색 바탕과 어색한 차가운 회청색(#f1f5f9, #f8fafc) 5곳 이내 보조 배경 보정 */
+.full-ranking-table thead th,
+.hrdk-vs-rank-table thead th,
+.ds-table th {
+  background: var(--bg-subtle);
+}
+
+.compare-metric-th,
+.compare-country-th,
+.compare-row-th {
+  background: var(--bg-subtle);
+}
+
+.compare-summary-box,
+.custom-my-condition-bar {
+  background: var(--bg-subtle);
+}
+
+.chat-quick-prompts {
+  background: var(--bg-subtle);
+}
+
+.full-ranking-table tbody tr:nth-child(even),
+.hrdk-vs-row:nth-child(even),
+.custom-rank-row:nth-child(even) {
+  background: var(--bg-subtle);
+}
+
+/* ---------------- [2] 글꼴: 제목은 명조(700), 숫자·작은 라벨은 고정폭 ---------------- */
+.brand-title,
+.detail-country-name,
+.section-title,
+.compare-chart-title,
+.data-sources-title,
+.detail-wh-title,
+.custom-sliders-title,
+.ds-section h3 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+
+/* 제목 내부 보조 배지·힌트는 본문 고딕 유지 */
+.section-title .chart-est-badge,
+.custom-sliders-title .sliders-title-sub {
+  font-family: var(--font-sans);
+}
+
+.kpi-value,
+.kpi-grid .kpi-delta,
+.data-tag,
+.chart-source-text,
+#detailIsoCode,
+.mini-rank-rank,
+.rank-num-pill {
+  font-family: var(--font-mono);
+}
+
+/* ---------------- [10] KPI 4칸 '큰 숫자 띠' (2×2 단일 흰 판 + 1px 구분선) ---------------- */
+.kpi-grid {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.kpi-grid::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--border-light);
+  pointer-events: none;
+}
+
+.kpi-grid::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--border-light);
+  pointer-events: none;
+}
+
+.kpi-card {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 13px 15px;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kpi-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.kpi-value {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+/* ---------------- [11] '한국 대비' 증감 칩 (KPI 내부 전용) ---------------- */
+.kpi-grid .kpi-delta {
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  padding: 3px 8px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpi-grid .kpi-delta[title] {
+  cursor: help;
+}
+
+.kpi-grid .kpi-delta[data-dir="up"]::before {
+  content: "▲ ";
+}
+
+.kpi-grid .kpi-delta[data-dir="down"]::before {
+  content: "▼ ";
+}
+
+/* ---------------- [12] 데이터 태그 (.data-tag & 차트 출처 태그) ---------------- */
+.youth-age-meta-row {
+  align-items: flex-start;
+}
+
+#detailYouthAgeMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+
+.data-tag,
+.chart-source-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: #ffffff;
+  padding: 3px 8px;
+  color: var(--text-secondary);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.data-tag::before,
+.chart-source-text::before {
+  content: "▶";
+  color: var(--brand-primary);
+  font-size: 8.5px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.chart-source-footer {
+  border-top: 1px solid var(--border-light);
+  padding-top: 6px;
+}
+
+.chart-source-footer .chart-source-text {
+  flex: 0 1 auto;
+}
+
+/* ---------------- [17] 챗봇 '생각 중' 3×3 점 애니메이션 말풍선 ---------------- */
+.chat-bubble.assistant.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #ffffff;
+  background-image: radial-gradient(
+    circle at 0% 50%,
+    rgba(124, 58, 237, 0.08) 0%,
+    rgba(124, 58, 237, 0.03) 48%,
+    rgba(255, 255, 255, 0) 78%
+  );
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.thinking-dots-grid {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 4px);
+  grid-template-rows: repeat(3, 4px);
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.thinking-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  opacity: 0.22;
+  animation: chatThinkingDiagPulse 1.2s ease-in-out infinite;
+}
+
+.thinking-dot[data-diag="0"] {
+  animation-delay: 0s;
+}
+
+.thinking-dot[data-diag="1"] {
+  animation-delay: 0.15s;
+}
+
+.thinking-dot[data-diag="2"] {
+  animation-delay: 0.3s;
+}
+
+.thinking-dot[data-diag="3"] {
+  animation-delay: 0.45s;
+}
+
+.thinking-dot[data-diag="4"] {
+  animation-delay: 0.6s;
+}
+
+@keyframes chatThinkingDiagPulse {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.88);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking-dot {
+    animation: none;
+    opacity: 0.65;
+  }
+}

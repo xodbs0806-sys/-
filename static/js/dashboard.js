@@ -4139,7 +4139,21 @@
 
     const metaEl = document.getElementById("detailYouthAgeMeta");
     if (metaEl) {
-      metaEl.textContent = `청년 집계 기준: ${safeAge} · 기준연도: ${safeYear}년`;
+      metaEl.replaceChildren();
+      const tagItems = [
+        `청년 집계 기준: ${safeAge}`,
+        `기준연도: ${safeYear}년`,
+        `출처: ${safeSource}`,
+      ];
+      tagItems.forEach((txt, idx) => {
+        if (idx > 0) {
+          metaEl.appendChild(document.createTextNode(" "));
+        }
+        const tagSpan = document.createElement("span");
+        tagSpan.className = "data-tag";
+        tagSpan.textContent = txt;
+        metaEl.appendChild(tagSpan);
+      });
     }
     const srcEl = document.getElementById("detailSourceText");
     if (srcEl) {
@@ -4230,48 +4244,26 @@
     }
   }
 
-  function renderKpiCompareGroup(el, opts) {
+  function getDeltaDir(diffVal) {
+    const rounded = Number(Number(diffVal || 0).toFixed(1));
+    if (Math.abs(rounded) < 0.05) return "flat";
+    return rounded > 0 ? "up" : "down";
+  }
+
+  function setDeltaBadge(el, text, polarity, dir = "flat", titleText = "") {
     if (!el) return;
-    const {
-      diff,
-      unit,
-      higherIsBetter,
-      refShortLabel,
-      refLineText,
-      multiple = null,
-    } = opts;
-
-    const rounded = Number(Number(diff || 0).toFixed(1));
-    const isZero = Math.abs(rounded) < 0.05;
-
-    let polarity = "neutral";
-    if (!isZero) {
-      polarity = higherIsBetter
-        ? rounded > 0
-          ? "positive"
-          : "negative"
-        : rounded < 0
-          ? "positive"
-          : "negative";
-    }
-
-    const absStr = Math.abs(rounded).toFixed(1);
-    const multSuffix =
-      multiple !== null && multiple !== undefined && Number.isFinite(Number(multiple))
-        ? ` · ${Number(multiple).toFixed(2)}배`
-        : "";
-
-    let line1Html = "";
-    if (isZero) {
-      line1Html = `${escapeHtml(refShortLabel)}과 같아요${escapeHtml(multSuffix)}`;
-    } else if (rounded > 0) {
-      line1Html = `${escapeHtml(refShortLabel)}보다 ${absStr}${escapeHtml(unit)} 높아요 <span class="kpi-arrow" aria-hidden="true">▲</span>${escapeHtml(multSuffix)}`;
+    el.textContent = text;
+    el.className = `kpi-delta ${polarity}`;
+    if (dir) {
+      el.dataset.dir = dir;
     } else {
-      line1Html = `${escapeHtml(refShortLabel)}보다 ${absStr}${escapeHtml(unit)} 낮아요 <span class="kpi-arrow" aria-hidden="true">▼</span>${escapeHtml(multSuffix)}`;
+      delete el.dataset.dir;
     }
-
-    el.className = "kpi-compare-group";
-    el.innerHTML = `<span class="kpi-compare ${polarity}">${line1Html}</span><span class="kpi-compare-ref">${escapeHtml(refLineText)}</span>`;
+    if (titleText) {
+      el.setAttribute("title", titleText);
+    } else {
+      el.removeAttribute("title");
+    }
   }
 
   function renderCountryDetail(d) {
@@ -4353,66 +4345,72 @@
     document.getElementById("kpiPppWageVal").textContent = `$${Math.round(d.avg_wage_ppp_usd).toLocaleString()}`;
 
     if (isKor) {
-      const oecdLabel = oecdAvg.label || "OECD 38개국 단순평균";
-      renderKpiCompareGroup(document.getElementById("kpiEmploymentGap"), {
-        diff: vo.employment_diff_pp,
-        unit: "%p",
-        higherIsBetter: true,
-        refShortLabel: "OECD 평균",
-        refLineText: `${oecdLabel} ${Number(oecdAvg.youth_employment_rate).toFixed(1)}%`,
-      });
-      renderKpiCompareGroup(document.getElementById("kpiUnemploymentGap"), {
-        diff: vo.unemployment_diff_pp,
-        unit: "%p",
-        higherIsBetter: false,
-        refShortLabel: "OECD 평균",
-        refLineText: `${oecdLabel} ${Number(oecdAvg.youth_unemployment_rate).toFixed(1)}%`,
-      });
-      renderKpiCompareGroup(document.getElementById("kpiNominalWageGap"), {
-        diff: vo.nominal_wage_gap_pct,
-        unit: "%",
-        higherIsBetter: true,
-        refShortLabel: "OECD 평균",
-        refLineText: `${oecdLabel} $${Math.round(Number(oecdAvg.avg_wage_nominal_usd)).toLocaleString()}`,
-      });
-      renderKpiCompareGroup(document.getElementById("kpiPppWageGap"), {
-        diff: vo.ppp_wage_gap_pct,
-        unit: "%",
-        higherIsBetter: true,
-        refShortLabel: "OECD 평균",
-        refLineText: `${oecdLabel} $${Math.round(Number(oecdAvg.avg_wage_ppp_usd)).toLocaleString()}`,
-      });
+      const empOecdDiff = Number(vo.employment_diff_pp);
+      const unempOecdDiff = Number(vo.unemployment_diff_pp);
+      const nomOecdGap = Number(vo.nominal_wage_gap_pct);
+      const pppOecdGap = Number(vo.ppp_wage_gap_pct);
+
+      setDeltaBadge(
+        document.getElementById("kpiEmploymentGap"),
+        `OECD 평균 대비 ${formatSignedPct(empOecdDiff, "%p")}`,
+        "neutral",
+        getDeltaDir(empOecdDiff),
+        `한국 기준 (OECD 38개국 단순평균 대비 ${formatSignedPct(empOecdDiff, "%p")})`
+      );
+      setDeltaBadge(
+        document.getElementById("kpiUnemploymentGap"),
+        `OECD 평균 대비 ${formatSignedPct(unempOecdDiff, "%p")}`,
+        "neutral",
+        getDeltaDir(unempOecdDiff),
+        `한국 기준 (OECD 38개국 단순평균 대비 ${formatSignedPct(unempOecdDiff, "%p")})`
+      );
+      setDeltaBadge(
+        document.getElementById("kpiNominalWageGap"),
+        `OECD 평균 대비 ${formatSignedPct(nomOecdGap, "%")}`,
+        "neutral",
+        getDeltaDir(nomOecdGap),
+        `한국 기준 (OECD 38개국 단순평균 대비 ${formatSignedPct(nomOecdGap, "%")})`
+      );
+      setDeltaBadge(
+        document.getElementById("kpiPppWageGap"),
+        `OECD 평균 대비 ${formatSignedPct(pppOecdGap, "%")}`,
+        "neutral",
+        getDeltaDir(pppOecdGap),
+        `한국 기준 (OECD 38개국 단순평균 대비 ${formatSignedPct(pppOecdGap, "%")})`
+      );
     } else {
-      renderKpiCompareGroup(document.getElementById("kpiEmploymentGap"), {
-        diff: vk.employment_diff_pp,
-        unit: "%p",
-        higherIsBetter: true,
-        refShortLabel: "한국",
-        refLineText: `한국 ${Number(kb.youth_employment_rate).toFixed(1)}%`,
-      });
-      renderKpiCompareGroup(document.getElementById("kpiUnemploymentGap"), {
-        diff: vk.unemployment_diff_pp,
-        unit: "%p",
-        higherIsBetter: false,
-        refShortLabel: "한국",
-        refLineText: `한국 ${Number(kb.youth_unemployment_rate).toFixed(1)}%`,
-      });
-      renderKpiCompareGroup(document.getElementById("kpiNominalWageGap"), {
-        diff: vk.nominal_wage_gap_pct,
-        unit: "%",
-        higherIsBetter: true,
-        refShortLabel: "한국",
-        refLineText: `한국 $${Math.round(Number(kb.avg_wage_nominal_usd)).toLocaleString()}`,
-        multiple: vk.nominal_wage_multiple,
-      });
-      renderKpiCompareGroup(document.getElementById("kpiPppWageGap"), {
-        diff: vk.ppp_wage_gap_pct,
-        unit: "%",
-        higherIsBetter: true,
-        refShortLabel: "한국",
-        refLineText: `한국 $${Math.round(Number(kb.avg_wage_ppp_usd)).toLocaleString()}`,
-        multiple: vk.ppp_wage_multiple,
-      });
+      const empDiff = Number(vk.employment_diff_pp);
+      setDeltaBadge(
+        document.getElementById("kpiEmploymentGap"),
+        `한국 대비 ${formatSignedPct(empDiff, "%p")}`,
+        empDiff > 0 ? "positive" : empDiff < 0 ? "negative" : "neutral",
+        getDeltaDir(empDiff)
+      );
+
+      // 실업률은 한국보다 낮으면 초록(positive), 화살표는 수치 부호(dir)에 따라 표시
+      const unempDiff = Number(vk.unemployment_diff_pp);
+      setDeltaBadge(
+        document.getElementById("kpiUnemploymentGap"),
+        `한국 대비 ${formatSignedPct(unempDiff, "%p")}`,
+        unempDiff < 0 ? "positive" : unempDiff > 0 ? "negative" : "neutral",
+        getDeltaDir(unempDiff)
+      );
+
+      const nomGap = Number(vk.nominal_wage_gap_pct);
+      setDeltaBadge(
+        document.getElementById("kpiNominalWageGap"),
+        `한국 대비 ${formatSignedPct(nomGap, "%")} (${Number(vk.nominal_wage_multiple).toFixed(2)}배)`,
+        nomGap > 0 ? "positive" : nomGap < 0 ? "negative" : "neutral",
+        getDeltaDir(nomGap)
+      );
+
+      const pppGap = Number(vk.ppp_wage_gap_pct);
+      setDeltaBadge(
+        document.getElementById("kpiPppWageGap"),
+        `한국 대비 ${formatSignedPct(pppGap, "%")} (${Number(vk.ppp_wage_multiple).toFixed(2)}배)`,
+        pppGap > 0 ? "positive" : pppGap < 0 ? "negative" : "neutral",
+        getDeltaDir(pppGap)
+      );
     }
 
     renderJobGroupsChart(d);

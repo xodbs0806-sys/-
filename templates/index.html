@@ -9,7 +9,14 @@
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
   />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+KR:wght@600;700&display=swap"
+  />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=13" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-refresh.css') }}?v=1" />
 </head>
 <body>
   <!-- 상단 기관 리포트 마스트헤드 -->
@@ -183,7 +190,7 @@
 
         <!-- 세계 지도 자료 출처 한 줄 -->
         <div class="chart-source-footer map-chart-source-footer">
-          <span id="mapChartSourceText" class="chart-source-text">
+          <span id="mapChartSourceText" class="chart-source-text data-tag">
             자료: OECD Data Explorer 2025(OECD 38개국) · 비OECD 5개국은 데이터 출처 창의 각국 자료(2024~2025)
           </span>
           <button type="button" class="chart-source-link-btn" data-open-data-sources="1">출처 자세히</button>
@@ -240,7 +247,7 @@
           <!-- 필수 불변 규칙: font-size 12px 차분한 보조 색상 청년 연령 범위 표시 -->
           <div class="youth-age-meta-row">
             <p id="detailYouthAgeMeta" class="youth-age-meta">
-              청년 집계 기준: 만 15~29세 · 기준연도: 2025년
+              <span class="data-tag">청년 집계 기준: 만 15~29세</span> <span class="data-tag">기준연도: 2025년</span> <span class="data-tag">출처: {{ kor_baseline.source }}</span>
             </p>
             <button
               type="button"
@@ -264,34 +271,22 @@
           <article class="kpi-card">
             <span class="kpi-label">청년 고용률</span>
             <strong id="kpiEmploymentVal" class="kpi-value">45.0%</strong>
-            <span id="kpiEmploymentGap" class="kpi-compare-group">
-              <span class="kpi-compare negative">OECD 평균보다 8.6%p 낮아요 <span class="kpi-arrow" aria-hidden="true">▼</span></span>
-              <span class="kpi-compare-ref">OECD 38개국 단순평균 53.6%</span>
-            </span>
+            <span id="kpiEmploymentGap" class="kpi-delta neutral" data-dir="down" title="한국 기준 (OECD 38개국 단순평균 대비 -8.6%p)">OECD 평균 대비 -8.6%p</span>
           </article>
           <article class="kpi-card">
             <span class="kpi-label">청년 실업률</span>
             <strong id="kpiUnemploymentVal" class="kpi-value">6.1%</strong>
-            <span id="kpiUnemploymentGap" class="kpi-compare-group">
-              <span class="kpi-compare positive">OECD 평균보다 4.8%p 낮아요 <span class="kpi-arrow" aria-hidden="true">▼</span></span>
-              <span class="kpi-compare-ref">OECD 38개국 단순평균 10.9%</span>
-            </span>
+            <span id="kpiUnemploymentGap" class="kpi-delta neutral" data-dir="down" title="한국 기준 (OECD 38개국 단순평균 대비 -4.8%p)">OECD 평균 대비 -4.8%p</span>
           </article>
           <article class="kpi-card">
             <span class="kpi-label">전 연령 명목 평균 연봉</span>
             <strong id="kpiNominalWageVal" class="kpi-value">$35,800</strong>
-            <span id="kpiNominalWageGap" class="kpi-compare-group">
-              <span class="kpi-compare negative">OECD 평균보다 18.9% 낮아요 <span class="kpi-arrow" aria-hidden="true">▼</span></span>
-              <span class="kpi-compare-ref">OECD 38개국 단순평균 $44,161</span>
-            </span>
+            <span id="kpiNominalWageGap" class="kpi-delta neutral" data-dir="down" title="한국 기준 (OECD 38개국 단순평균 대비 -18.9%)">OECD 평균 대비 -18.9%</span>
           </article>
           <article class="kpi-card">
             <span class="kpi-label">전 연령 PPP 실질 연봉</span>
             <strong id="kpiPppWageVal" class="kpi-value">$49,900</strong>
-            <span id="kpiPppWageGap" class="kpi-compare-group">
-              <span class="kpi-compare negative">OECD 평균보다 1.7% 낮아요 <span class="kpi-arrow" aria-hidden="true">▼</span></span>
-              <span class="kpi-compare-ref">OECD 38개국 단순평균 $50,739</span>
-            </span>
+            <span id="kpiPppWageGap" class="kpi-delta neutral" data-dir="down" title="한국 기준 (OECD 38개국 단순평균 대비 -1.7%)">OECD 평균 대비 -1.7%</span>
           </article>
         </div>
 
@@ -324,7 +319,7 @@
           </div>
           <div id="jobGroupChart" class="job-group-canvas"></div>
           <div class="chart-source-footer">
-            <span id="jobGroupSourceText" class="chart-source-text">
+            <span id="jobGroupSourceText" class="chart-source-text data-tag">
               자료: 청년 비중: ILOSTAT 직업별 취업자(ISCO-08 2자리, 15~24세) 등 · 연봉: 앱 추정치
             </span>
             <button type="button" class="chart-source-link-btn" data-open-data-sources="1">출처 자세히</button>
@@ -528,7 +523,7 @@
           </div>
           <div id="wageEmploymentScatterChart" class="scatter-plot-canvas"></div>
           <div class="chart-source-footer">
-            <span class="chart-source-text">
+            <span class="chart-source-text data-tag">
               자료: 고용률: OECD 2025 등 · 연봉: 앱 초기 입력값(OECD 공식 통계와 기준 다름)
             </span>
             <button type="button" class="chart-source-link-btn" data-open-data-sources="1">출처 자세히</button>
@@ -840,7 +835,7 @@
           </div>
           <div id="compareScoresChart" class="compare-scores-canvas"></div>
           <div class="chart-source-footer">
-            <span class="chart-source-text">
+            <span class="chart-source-text data-tag">
               자료: 고용률·실업률: OECD 2025(15~29세) · 청년 임금: ILOSTAT·각국 통계(15~24세, 2021 PPP 달러)
             </span>
             <button type="button" class="chart-source-link-btn" data-open-data-sources="1">출처 자세히</button>
@@ -889,7 +884,7 @@
             </div>
             <div id="hrdkBarChart" class="hrdk-bar-canvas"></div>
             <div class="chart-source-footer">
-              <span class="chart-source-text">
+              <span class="chart-source-text data-tag">
                 자료: 한국산업인력공단_해외취업 통계정보 (공공데이터포털 15083272, 2013~2025년)
               </span>
               <button type="button" class="chart-source-link-btn" data-open-data-sources="1">출처 자세히</button>
@@ -912,7 +907,7 @@
             </div>
             <div id="hrdkTrendChart" class="hrdk-trend-canvas"></div>
             <div class="chart-source-footer">
-              <span class="chart-source-text">
+              <span class="chart-source-text data-tag">
                 자료: 한국산업인력공단_해외취업 통계정보 (공공데이터포털 15083272, 2013~2025년)
               </span>
               <button type="button" class="chart-source-link-btn" data-open-data-sources="1">출처 자세히</button>
@@ -1270,7 +1265,7 @@
   <!-- 로컬 Apache ECharts 5 번들 및 전 세계 한글 지명 사전 우선 로드 -->
   <script src="{{ url_for('static', filename='js/echarts.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/world_ko_names.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=13"></script>
-  <script src="{{ url_for('static', filename='js/chat.js') }}?v=13"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=14"></script>
+  <script src="{{ url_for('static', filename='js/chat.js') }}?v=14"></script>
 </body>
 </html>

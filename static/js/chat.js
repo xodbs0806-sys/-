@@ -201,6 +201,54 @@
     `;
   }
 
+  const DEFAULT_THINKING_TEXT = "생각 중 · 공식 통계와 해외 채용 정보를 찾고 있어요";
+
+  function createThinkingBubble(statusText = DEFAULT_THINKING_TEXT) {
+    const loadingEl = document.createElement("div");
+    loadingEl.className = "chat-bubble assistant loading";
+    loadingEl.setAttribute("role", "status");
+    loadingEl.setAttribute("aria-live", "polite");
+
+    const gridEl = document.createElement("span");
+    gridEl.className = "thinking-dots-grid";
+    gridEl.setAttribute("aria-hidden", "true");
+    for (let row = 0; row < 3; row += 1) {
+      for (let col = 0; col < 3; col += 1) {
+        const dotEl = document.createElement("span");
+        dotEl.className = "thinking-dot";
+        dotEl.dataset.diag = String(row + col);
+        gridEl.appendChild(dotEl);
+      }
+    }
+
+    const textEl = document.createElement("span");
+    textEl.className = "thinking-status-text";
+    textEl.textContent = statusText;
+
+    loadingEl.appendChild(gridEl);
+    loadingEl.appendChild(textEl);
+    return loadingEl;
+  }
+
+  function setThinkingBubbleText(loadingEl, nextText) {
+    if (!loadingEl) return;
+    const textEl = loadingEl.querySelector(".thinking-status-text");
+    if (textEl) {
+      textEl.textContent = nextText;
+    } else {
+      loadingEl.textContent = nextText;
+    }
+  }
+
+  window.setChatbotLoadingText = (nextText) => {
+    const messagesEl = document.getElementById("chatMessages");
+    if (!messagesEl) return;
+    const activeLoadingEl = messagesEl.querySelector(".chat-bubble.assistant.loading");
+    if (activeLoadingEl) {
+      setThinkingBubbleText(activeLoadingEl, nextText);
+    }
+  };
+
   async function sendChatMessage(messageText) {
     const cleanMsg = (messageText || "").trim();
     if (!cleanMsg || isSending) return;
@@ -227,9 +275,7 @@
       `<div class="chat-bubble user">${escapeHtml(cleanMsg)}</div>`
     );
 
-    const loadingEl = document.createElement("div");
-    loadingEl.className = "chat-bubble assistant loading";
-    loadingEl.textContent = "공식 통계 분석 및 해외 채용 정보 검색 중...";
+    const loadingEl = createThinkingBubble(DEFAULT_THINKING_TEXT);
     messagesEl.appendChild(loadingEl);
     messagesEl.scrollTop = messagesEl.scrollHeight;
 
