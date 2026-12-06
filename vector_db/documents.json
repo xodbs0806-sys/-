@@ -1,7 +1,7 @@
 [
   {
     "id": "KOR_country_macro",
-    "text": "[국가 거시 청년고용 요약] 대한민국(한국) (Korea, KOR) | OECD 회원국 (동아시아)\n- 청년 기준 연령(youth_age_range): 만 15~29세\n- 청년 고용률: 45.0% | 청년 실업률: 6.1% (조사 연령: 만 15~29세)\n- 평균 연봉: 명목 $35,800 USD (한국 대비 1.00배) / PPP $49,900 USD (한국 대비 1.00배)\n- 출처 연도·기관: 2025년, 통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 23.3%·실업률 5.7% · 15~29세 평균월급 3,285천원(2025) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025))",
+    "text": "[국가 거시 청년고용 요약] 대한민국(한국) (Korea, KOR) | OECD 회원국 (동아시아)\n- 청년 기준 연령(youth_age_range): 만 15~29세\n- 청년 고용률: 45.0% | 청년 실업률: 6.1% (조사 연령: 만 15~29세)\n- 평균 연봉: 명목 $35,800 USD (한국 대비 1.00배) / PPP $49,900 USD (한국 대비 1.00배)\n- 출처 연도·기관: 2025년, 통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 25.3%·실업률 6.4%(OECD) · 15~29세 평균월급 3,285천원(2025, KOSIS 고용형태별노동실태조사 상용 5인 이상 19세 이하·20~24세·25~29세 근로자수 가중평균) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025, KOSIS 고용형태별노동실태조사, 19세 이하·20~24세 가중평균 ÷ 세계은행 PPP))",
     "metadata": {
       "iso_code": "KOR",
       "doc_type": "country_macro",
@@ -9,7 +9,7 @@
       "youth_age_range": "만 15~29세",
       "country_en": "Korea",
       "data_year": 2025,
-      "source": "통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 23.3%·실업률 5.7% · 15~29세 평균월급 3,285천원(2025) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025))"
+      "source": "통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 25.3%·실업률 6.4%(OECD) · 15~29세 평균월급 3,285천원(2025, KOSIS 고용형태별노동실태조사 상용 5인 이상 19세 이하·20~24세·25~29세 근로자수 가중평균) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025, KOSIS 고용형태별노동실태조사, 19세 이하·20~24세 가중평균 ÷ 세계은행 PPP))"
     }
   },
   {
@@ -22,12 +22,12 @@
       "youth_age_range": "만 15~29세",
       "country_en": "Korea",
       "data_year": 2025,
-      "source": "통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 23.3%·실업률 5.7% · 15~29세 평균월급 3,285천원(2025) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025))"
+      "source": "통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 25.3%·실업률 6.4%(OECD) · 15~29세 평균월급 3,285천원(2025, KOSIS 고용형태별노동실태조사 상용 5인 이상 19세 이하·20~24세·25~29세 근로자수 가중평균) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025, KOSIS 고용형태별노동실태조사, 19세 이하·20~24세 가중평균 ÷ 세계은행 PPP))"
     }
   },
   {
     "id": "KOR_jobs_detail_core",
-    "text": "[국가별 세부 직무 공식 연봉·초봉·수요] 대한민국(한국) (Korea, KOR) - IT·소프트웨어 / 경영·금융·회계 / 엔지니어링·제조 세부 직무\n- 청년 기준 연령(youth_age_range): 만 15~29세 | 국가 청년 고용률: 45.0% (2025년, 통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 23.3%·실업률 5.7% · 15~29세 평균월급 3,285천원(2025) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025)))\n- [IT·소프트웨어] 백엔드·풀스택 소프트웨어 개발자 (Backend / Full-Stack Software Developer | KSCO-2223): 공식 평균 연봉 $49,500, 신입 초봉 $34,500, 수요 매우 높음 | 한국표준직업분류(KSCO) 2223 기준. 판교·강남 테크기업 및 금융 IT 부문 신입·주니어 수요 강세\n- [IT·소프트웨어] AI·데이터 엔지니어 (AI / Data Engineer | KSCO-2224): 공식 평균 연봉 $54,200, 신입 초봉 $37,800, 수요 매우 높음 | KSCO 2224 기준. 대기업 AX 전환 및 LLM 서비스 개발 확대에 따른 핵심 인재군\n- [IT·소프트웨어] 클라우드·정보보안 엔지니어 (Cloud & Security Engineer | KSCO-2228): 공식 평균 연봉 $47,800, 신입 초봉 $33,800, 수요 높음 | KSCO 2228 기준. 금융·공공 클라우드 네이티브 전환으로 중장기 수요 탄탄\n- [경영·금융·회계] 재무·회계·세무 전문가 (Financial & Accounting Specialist | KSCO-2721): 공식 평균 연봉 $46,800, 신입 초봉 $33,200, 수요 높음 | KSCO 2721 기준. 대기업 재무팀·회계법인(Big4)·금융공기업 청년 선호도 최상위\n- [경영·금융·회계] 증권·투자·자산운용 애널리스트 (Investment & Securities Analyst | KSCO-2723): 공식 평균 연봉 $56,500, 신입 초봉 $38,000, 수요 높음 | KSCO 2723 기준. 여의도 증권사·자산운용사·VC 중심 성과급 격차 큰 고임금 직군\n- [경영·금융·회계] 경영전략·사업기획 담당자 (Corporate Strategy & Business Planner | KSCO-2715): 공식 평균 연봉 $45,200, 신입 초봉 $32,500, 수요 보통 | KSCO 2715 기준. 대기업 공채·수시채용 경쟁률 높으나 데이터 분석 결합 시 우대\n- [엔지니어링·제조] 반도체 공정·설계 엔지니어 (Semiconductor Process & Design Engineer | KSCO-2351): 공식 평균 연봉 $58,500, 신입 초봉 $41,200, 수요 매우 높음 | KSCO 2351 기준. HBM·첨단 패키징 투자 확대로 국내 제조업 최고 수준 초봉 형성\n- [엔지니어링·제조] 이차전지·친환경 모빌리티 엔지니어 (Battery & EV Mobility Engineer | KSCO-2352): 공식 평균 연봉 $51,400, 신입 초봉 $36,800, 수요 높음 | KSCO 2352 기준. 국내 완성차·배터리 3사 및 해외 공장 파견 기회 풍부",
+    "text": "[국가별 세부 직무 공식 연봉·초봉·수요] 대한민국(한국) (Korea, KOR) - IT·소프트웨어 / 경영·금융·회계 / 엔지니어링·제조 세부 직무\n- 청년 기준 연령(youth_age_range): 만 15~29세 | 국가 청년 고용률: 45.0% (2025년, 통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 25.3%·실업률 6.4%(OECD) · 15~29세 평균월급 3,285천원(2025, KOSIS 고용형태별노동실태조사 상용 5인 이상 19세 이하·20~24세·25~29세 근로자수 가중평균) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025, KOSIS 고용형태별노동실태조사, 19세 이하·20~24세 가중평균 ÷ 세계은행 PPP)))\n- [IT·소프트웨어] 백엔드·풀스택 소프트웨어 개발자 (Backend / Full-Stack Software Developer | KSCO-2223): 공식 평균 연봉 $49,500, 신입 초봉 $34,500, 수요 매우 높음 | 한국표준직업분류(KSCO) 2223 기준. 판교·강남 테크기업 및 금융 IT 부문 신입·주니어 수요 강세\n- [IT·소프트웨어] AI·데이터 엔지니어 (AI / Data Engineer | KSCO-2224): 공식 평균 연봉 $54,200, 신입 초봉 $37,800, 수요 매우 높음 | KSCO 2224 기준. 대기업 AX 전환 및 LLM 서비스 개발 확대에 따른 핵심 인재군\n- [IT·소프트웨어] 클라우드·정보보안 엔지니어 (Cloud & Security Engineer | KSCO-2228): 공식 평균 연봉 $47,800, 신입 초봉 $33,800, 수요 높음 | KSCO 2228 기준. 금융·공공 클라우드 네이티브 전환으로 중장기 수요 탄탄\n- [경영·금융·회계] 재무·회계·세무 전문가 (Financial & Accounting Specialist | KSCO-2721): 공식 평균 연봉 $46,800, 신입 초봉 $33,200, 수요 높음 | KSCO 2721 기준. 대기업 재무팀·회계법인(Big4)·금융공기업 청년 선호도 최상위\n- [경영·금융·회계] 증권·투자·자산운용 애널리스트 (Investment & Securities Analyst | KSCO-2723): 공식 평균 연봉 $56,500, 신입 초봉 $38,000, 수요 높음 | KSCO 2723 기준. 여의도 증권사·자산운용사·VC 중심 성과급 격차 큰 고임금 직군\n- [경영·금융·회계] 경영전략·사업기획 담당자 (Corporate Strategy & Business Planner | KSCO-2715): 공식 평균 연봉 $45,200, 신입 초봉 $32,500, 수요 보통 | KSCO 2715 기준. 대기업 공채·수시채용 경쟁률 높으나 데이터 분석 결합 시 우대\n- [엔지니어링·제조] 반도체 공정·설계 엔지니어 (Semiconductor Process & Design Engineer | KSCO-2351): 공식 평균 연봉 $58,500, 신입 초봉 $41,200, 수요 매우 높음 | KSCO 2351 기준. HBM·첨단 패키징 투자 확대로 국내 제조업 최고 수준 초봉 형성\n- [엔지니어링·제조] 이차전지·친환경 모빌리티 엔지니어 (Battery & EV Mobility Engineer | KSCO-2352): 공식 평균 연봉 $51,400, 신입 초봉 $36,800, 수요 높음 | KSCO 2352 기준. 국내 완성차·배터리 3사 및 해외 공장 파견 기회 풍부",
     "metadata": {
       "iso_code": "KOR",
       "doc_type": "jobs_detail",
@@ -36,12 +36,12 @@
       "country_en": "Korea",
       "bundle": "core",
       "data_year": 2025,
-      "source": "통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 23.3%·실업률 5.7% · 15~29세 평균월급 3,285천원(2025) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025))"
+      "source": "통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 25.3%·실업률 6.4%(OECD) · 15~29세 평균월급 3,285천원(2025, KOSIS 고용형태별노동실태조사 상용 5인 이상 19세 이하·20~24세·25~29세 근로자수 가중평균) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025, KOSIS 고용형태별노동실태조사, 19세 이하·20~24세 가중평균 ÷ 세계은행 PPP))"
     }
   },
   {
     "id": "AUS_country_macro",
-    "text": "[국가 거시 청년고용 요약] 호주 (Australia, AUS) | OECD 회원국 (오세아니아)\n- 청년 기준 연령(youth_age_range): 만 15~29세\n- 청년 고용률: 70.9% | 청년 실업률: 7.4% (조사 연령: 만 15~29세)\n- 평균 연봉: 명목 $64,800 USD (한국 대비 1.81배) / PPP $64,200 USD (한국 대비 1.29배)\n- 출처 연도·기관: 2025년, 호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 월임금 $2,080 PPP(2025))",
+    "text": "[국가 거시 청년고용 요약] 호주 (Australia, AUS) | OECD 회원국 (오세아니아)\n- 청년 기준 연령(youth_age_range): 만 15~29세\n- 청년 고용률: 70.9% | 청년 실업률: 7.4% (조사 연령: 만 15~29세)\n- 평균 연봉: 명목 $64,800 USD (한국 대비 1.81배) / PPP $64,200 USD (한국 대비 1.29배)\n- 출처 연도·기관: 2025년, 호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 중위임금(월 환산) $2,080 PPP(2025, ABS Employee Earnings))",
     "metadata": {
       "iso_code": "AUS",
       "doc_type": "country_macro",
@@ -49,7 +49,7 @@
       "youth_age_range": "만 15~29세",
       "country_en": "Australia",
       "data_year": 2025,
-      "source": "호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 월임금 $2,080 PPP(2025))"
+      "source": "호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 중위임금(월 환산) $2,080 PPP(2025, ABS Employee Earnings))"
     }
   },
   {
@@ -62,12 +62,12 @@
       "youth_age_range": "만 15~29세",
       "country_en": "Australia",
       "data_year": 2025,
-      "source": "호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 월임금 $2,080 PPP(2025))"
+      "source": "호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 중위임금(월 환산) $2,080 PPP(2025, ABS Employee Earnings))"
     }
   },
   {
     "id": "KOR_jobs_detail_extended",
-    "text": "[국가별 세부 직무 공식 연봉·초봉·수요] 대한민국(한국) (Korea, KOR) - 보건·의료 / 마케팅·영업 / 디자인·미디어 / 교육·연구 / 물류·무역 / 법률·행정 / 관광·서비스 세부 직무\n- 청년 기준 연령(youth_age_range): 만 15~29세 | 국가 청년 고용률: 45.0% (2025년, 통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 23.3%·실업률 5.7% · 15~29세 평균월급 3,285천원(2025) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025)))\n- [보건·의료] 간호사(상급종합병원·임상) (Registered Nurse | KSCO-2430): 공식 평균 연봉 $41,200, 신입 초봉 $31,500, 수요 매우 높음 | KSCO 2430 기준. 고령화 및 의료 인력 확충 정책으로 취업률 최상위권 유지\n- [보건·의료] 바이오·제약 연구개발(R&D) 연구원 (Biopharma R&D Researcher | KSCO-2112): 공식 평균 연봉 $46,500, 신입 초봉 $33,800, 수요 높음 | KSCO 2112 기준. 송도·오송 바이오 클러스터 CDMO·신약개발 인력 수요 확대\n- [마케팅·영업] 퍼포먼스·디지털 마케터 (Digital & Performance Marketer | KSCO-2733): 공식 평균 연봉 $38,400, 신입 초봉 $27,800, 수요 높음 | KSCO 2733 기준. K-뷰티·이커머스 글로벌 D2C 확장으로 해외 마케팅 인재 선호\n- [마케팅·영업] 해외영업·글로벌 B2B 세일즈 (Global B2B Sales Representative | KSCO-2742): 공식 평균 연봉 $42,600, 신입 초봉 $30,500, 수요 높음 | KSCO 2742 기준. 수출 중심 산업 구조 특성상 영어·제2외국어 능통 청년 채용 활발\n- [디자인·미디어] UX·UI 프로덕트 디자이너 (UX/UI Product Designer | KSCO-2855): 공식 평균 연봉 $41,800, 신입 초봉 $29,600, 수요 높음 | KSCO 2855 기준. 플랫폼·핀테크·게임사 제품 고도화 수요 지속\n- [디자인·미디어] 영상·콘텐츠 PD 및 모션 디자이너 (Video Content Producer & Motion Designer | KSCO-2833): 공식 평균 연봉 $34,200, 신입 초봉 $25,200, 수요 보통 | KSCO 2833 기준. K-콘텐츠·OTT·숏폼 마케팅 성장으로 프리랜서 및 에이전시 수요 공존\n- [교육·연구] 중등·에듀테크 교육 전문가 (Secondary & EdTech Educator | KSCO-2520): 공식 평균 연봉 $36,500, 신입 초봉 $27,400, 수요 보통 | KSCO 2520 기준. 학령인구 감소로 전통 교원 경쟁 심화, AI 에듀테크 콘텐츠 기획으로 다변화\n- [교육·연구] 공공·민간 정책·데이터 연구원 (Policy & Data Researcher | KSCO-2122): 공식 평균 연봉 $43,500, 신입 초봉 $31,800, 수요 보통 | KSCO 2122 기준. 석·박사 학위 선호, 국책연구원·기업경제연구소 안정성 우수\n- [물류·무역] 수출입 무역·관세·SCM 담당자 (International Trade & SCM Specialist | KSCO-3126): 공식 평균 연봉 $39,200, 신입 초봉 $28,600, 수요 높음 | KSCO 3126 기준. 글로벌 공급망 다변화·해외법인 물류 관리 실무 수요 견조\n- [물류·무역] 스마트 물류·풀필먼트 운영 관리자 (Smart Logistics Operations Manager | KSCO-3125): 공식 평균 연봉 $37,400, 신입 초봉 $27,800, 수요 높음 | KSCO 3125 기준. 이커머스 자동화 물류센터 확산으로 데이터 기반 운영 직무 확대\n- [법률·행정] 기업 법무·컴플라이언스 담당자 (Corporate Legal & Compliance Officer | KSCO-2614): 공식 평균 연봉 $52,000, 신입 초봉 $36,200, 수요 보통 | KSCO 2614 기준. 개인정보·ESG·공정거래 규제 대응 수요 증가\n- [법률·행정] 공공기관·일반 행정 사무직 (Public & General Administrative Officer | KSCO-3111): 공식 평균 연봉 $38,600, 신입 초봉 $28,200, 수요 보통 | KSCO 3111 기준. 청년층 안정직 선호 높음, NCS 기반 블라인드 채용 경쟁 치열\n- [관광·서비스] 호텔리어·글로벌 호스피탈리티 매니저 (Hotel & Hospitality Manager | KSCO-4321): 공식 평균 연봉 $30,800, 신입 초봉 $23,800, 수요 보통 | KSCO 4321 기준. 방한 외래관광객 회복으로 특급호텔·카지노·리조트 채용 재개\n- [관광·서비스] MICE·국제회의 기획자 (MICE & Convention Planner | KSCO-2735): 공식 평균 연봉 $32,400, 신입 초봉 $24,500, 수요 보통 | KSCO 2735 기준. 서울·부산 국제 전시회 확대, 외국어 능통자 우대",
+    "text": "[국가별 세부 직무 공식 연봉·초봉·수요] 대한민국(한국) (Korea, KOR) - 보건·의료 / 마케팅·영업 / 디자인·미디어 / 교육·연구 / 물류·무역 / 법률·행정 / 관광·서비스 세부 직무\n- 청년 기준 연령(youth_age_range): 만 15~29세 | 국가 청년 고용률: 45.0% (2025년, 통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 25.3%·실업률 6.4%(OECD) · 15~29세 평균월급 3,285천원(2025, KOSIS 고용형태별노동실태조사 상용 5인 이상 19세 이하·20~24세·25~29세 근로자수 가중평균) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025, KOSIS 고용형태별노동실태조사, 19세 이하·20~24세 가중평균 ÷ 세계은행 PPP)))\n- [보건·의료] 간호사(상급종합병원·임상) (Registered Nurse | KSCO-2430): 공식 평균 연봉 $41,200, 신입 초봉 $31,500, 수요 매우 높음 | KSCO 2430 기준. 고령화 및 의료 인력 확충 정책으로 취업률 최상위권 유지\n- [보건·의료] 바이오·제약 연구개발(R&D) 연구원 (Biopharma R&D Researcher | KSCO-2112): 공식 평균 연봉 $46,500, 신입 초봉 $33,800, 수요 높음 | KSCO 2112 기준. 송도·오송 바이오 클러스터 CDMO·신약개발 인력 수요 확대\n- [마케팅·영업] 퍼포먼스·디지털 마케터 (Digital & Performance Marketer | KSCO-2733): 공식 평균 연봉 $38,400, 신입 초봉 $27,800, 수요 높음 | KSCO 2733 기준. K-뷰티·이커머스 글로벌 D2C 확장으로 해외 마케팅 인재 선호\n- [마케팅·영업] 해외영업·글로벌 B2B 세일즈 (Global B2B Sales Representative | KSCO-2742): 공식 평균 연봉 $42,600, 신입 초봉 $30,500, 수요 높음 | KSCO 2742 기준. 수출 중심 산업 구조 특성상 영어·제2외국어 능통 청년 채용 활발\n- [디자인·미디어] UX·UI 프로덕트 디자이너 (UX/UI Product Designer | KSCO-2855): 공식 평균 연봉 $41,800, 신입 초봉 $29,600, 수요 높음 | KSCO 2855 기준. 플랫폼·핀테크·게임사 제품 고도화 수요 지속\n- [디자인·미디어] 영상·콘텐츠 PD 및 모션 디자이너 (Video Content Producer & Motion Designer | KSCO-2833): 공식 평균 연봉 $34,200, 신입 초봉 $25,200, 수요 보통 | KSCO 2833 기준. K-콘텐츠·OTT·숏폼 마케팅 성장으로 프리랜서 및 에이전시 수요 공존\n- [교육·연구] 중등·에듀테크 교육 전문가 (Secondary & EdTech Educator | KSCO-2520): 공식 평균 연봉 $36,500, 신입 초봉 $27,400, 수요 보통 | KSCO 2520 기준. 학령인구 감소로 전통 교원 경쟁 심화, AI 에듀테크 콘텐츠 기획으로 다변화\n- [교육·연구] 공공·민간 정책·데이터 연구원 (Policy & Data Researcher | KSCO-2122): 공식 평균 연봉 $43,500, 신입 초봉 $31,800, 수요 보통 | KSCO 2122 기준. 석·박사 학위 선호, 국책연구원·기업경제연구소 안정성 우수\n- [물류·무역] 수출입 무역·관세·SCM 담당자 (International Trade & SCM Specialist | KSCO-3126): 공식 평균 연봉 $39,200, 신입 초봉 $28,600, 수요 높음 | KSCO 3126 기준. 글로벌 공급망 다변화·해외법인 물류 관리 실무 수요 견조\n- [물류·무역] 스마트 물류·풀필먼트 운영 관리자 (Smart Logistics Operations Manager | KSCO-3125): 공식 평균 연봉 $37,400, 신입 초봉 $27,800, 수요 높음 | KSCO 3125 기준. 이커머스 자동화 물류센터 확산으로 데이터 기반 운영 직무 확대\n- [법률·행정] 기업 법무·컴플라이언스 담당자 (Corporate Legal & Compliance Officer | KSCO-2614): 공식 평균 연봉 $52,000, 신입 초봉 $36,200, 수요 보통 | KSCO 2614 기준. 개인정보·ESG·공정거래 규제 대응 수요 증가\n- [법률·행정] 공공기관·일반 행정 사무직 (Public & General Administrative Officer | KSCO-3111): 공식 평균 연봉 $38,600, 신입 초봉 $28,200, 수요 보통 | KSCO 3111 기준. 청년층 안정직 선호 높음, NCS 기반 블라인드 채용 경쟁 치열\n- [관광·서비스] 호텔리어·글로벌 호스피탈리티 매니저 (Hotel & Hospitality Manager | KSCO-4321): 공식 평균 연봉 $30,800, 신입 초봉 $23,800, 수요 보통 | KSCO 4321 기준. 방한 외래관광객 회복으로 특급호텔·카지노·리조트 채용 재개\n- [관광·서비스] MICE·국제회의 기획자 (MICE & Convention Planner | KSCO-2735): 공식 평균 연봉 $32,400, 신입 초봉 $24,500, 수요 보통 | KSCO 2735 기준. 서울·부산 국제 전시회 확대, 외국어 능통자 우대",
     "metadata": {
       "iso_code": "KOR",
       "doc_type": "jobs_detail",
@@ -76,7 +76,7 @@
       "country_en": "Korea",
       "bundle": "extended",
       "data_year": 2025,
-      "source": "통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 23.3%·실업률 5.7% · 15~29세 평균월급 3,285천원(2025) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025))"
+      "source": "통계청·고용노동부 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 25.3%·실업률 6.4%(OECD) · 15~29세 평균월급 3,285천원(2025, KOSIS 고용형태별노동실태조사 상용 5인 이상 19세 이하·20~24세·25~29세 근로자수 가중평균) · SDG시급 $19.30(2022) · 15~24세 월임금 $2,941 PPP(2025, KOSIS 고용형태별노동실태조사, 19세 이하·20~24세 가중평균 ÷ 세계은행 PPP))"
     }
   },
   {
@@ -107,7 +107,7 @@
   },
   {
     "id": "AUS_jobs_detail_core",
-    "text": "[국가별 세부 직무 공식 연봉·초봉·수요] 호주 (Australia, AUS) - IT·소프트웨어 / 경영·금융·회계 / 엔지니어링·제조 세부 직무\n- 청년 기준 연령(youth_age_range): 만 15~29세 | 국가 청년 고용률: 70.9% (2025년, 호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 월임금 $2,080 PPP(2025)))\n- [IT·소프트웨어] 소프트웨어·클라우드 엔지니어 (Software & Cloud Engineer | ANZSCO-2512): 공식 평균 연봉 $92,000, 신입 초봉 $63,500, 수요 매우 높음 | 호주(ANZSCO) 기준 클라우드·백엔드·풀스택 개발 핵심 수요 직군. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [IT·소프트웨어] 데이터·AI 머신러닝 엔지니어 (Data & AI Machine Learning Engineer | ANZSCO-2521): 공식 평균 연봉 $95,900, 신입 초봉 $66,100, 수요 매우 높음 | 호주(ANZSCO) 기준 기업 AI 전환 및 데이터 플랫폼 구축 수요 급증. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [경영·금융·회계] 재무분석·투자 애널리스트 (Financial & Investment Analyst | ANZSCO-2413): 공식 평균 연봉 $85,500, 신입 초봉 $59,600, 수요 높음 | 호주(ANZSCO) 기준 기업 재무기획(FP&A)·투자분석·자산운용 핵심 직무. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [경영·금융·회계] 국제 회계·감사 스페셜리스트 (International Accountant & Auditor | ANZSCO-2411): 공식 평균 연봉 $80,400, 신입 초봉 $57,000, 수요 높음 | 호주(ANZSCO) 기준 IFRS·세무·내부통제 및 다국적 법인 결산 담당. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [엔지니어링·제조] 기계·친환경 에너지 엔지니어 (Mechanical & Clean Energy Engineer | ANZSCO-2144): 공식 평균 연봉 $76,500, 신입 초봉 $54,400, 수요 높음 | 호주(ANZSCO) 기준 신재생에너지·모빌리티·스마트 제조 설비 설계. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [엔지니어링·제조] 전기·전자·자동화 엔지니어 (Electrical & Automation Engineer | ANZSCO-2151): 공식 평균 연봉 $79,100, 신입 초봉 $55,700, 수요 높음 | 호주(ANZSCO) 기준 반도체·전력망·산업 자동화 제어 시스템 담당. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷",
+    "text": "[국가별 세부 직무 공식 연봉·초봉·수요] 호주 (Australia, AUS) - IT·소프트웨어 / 경영·금융·회계 / 엔지니어링·제조 세부 직무\n- 청년 기준 연령(youth_age_range): 만 15~29세 | 국가 청년 고용률: 70.9% (2025년, 호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 중위임금(월 환산) $2,080 PPP(2025, ABS Employee Earnings)))\n- [IT·소프트웨어] 소프트웨어·클라우드 엔지니어 (Software & Cloud Engineer | ANZSCO-2512): 공식 평균 연봉 $92,000, 신입 초봉 $63,500, 수요 매우 높음 | 호주(ANZSCO) 기준 클라우드·백엔드·풀스택 개발 핵심 수요 직군. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [IT·소프트웨어] 데이터·AI 머신러닝 엔지니어 (Data & AI Machine Learning Engineer | ANZSCO-2521): 공식 평균 연봉 $95,900, 신입 초봉 $66,100, 수요 매우 높음 | 호주(ANZSCO) 기준 기업 AI 전환 및 데이터 플랫폼 구축 수요 급증. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [경영·금융·회계] 재무분석·투자 애널리스트 (Financial & Investment Analyst | ANZSCO-2413): 공식 평균 연봉 $85,500, 신입 초봉 $59,600, 수요 높음 | 호주(ANZSCO) 기준 기업 재무기획(FP&A)·투자분석·자산운용 핵심 직무. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [경영·금융·회계] 국제 회계·감사 스페셜리스트 (International Accountant & Auditor | ANZSCO-2411): 공식 평균 연봉 $80,400, 신입 초봉 $57,000, 수요 높음 | 호주(ANZSCO) 기준 IFRS·세무·내부통제 및 다국적 법인 결산 담당. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [엔지니어링·제조] 기계·친환경 에너지 엔지니어 (Mechanical & Clean Energy Engineer | ANZSCO-2144): 공식 평균 연봉 $76,500, 신입 초봉 $54,400, 수요 높음 | 호주(ANZSCO) 기준 신재생에너지·모빌리티·스마트 제조 설비 설계. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [엔지니어링·제조] 전기·전자·자동화 엔지니어 (Electrical & Automation Engineer | ANZSCO-2151): 공식 평균 연봉 $79,100, 신입 초봉 $55,700, 수요 높음 | 호주(ANZSCO) 기준 반도체·전력망·산업 자동화 제어 시스템 담당. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷",
     "metadata": {
       "iso_code": "AUS",
       "doc_type": "jobs_detail",
@@ -116,7 +116,7 @@
       "country_en": "Australia",
       "bundle": "core",
       "data_year": 2025,
-      "source": "호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 월임금 $2,080 PPP(2025))"
+      "source": "호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 중위임금(월 환산) $2,080 PPP(2025, ABS Employee Earnings))"
     }
   },
   {
@@ -147,7 +147,7 @@
   },
   {
     "id": "AUS_jobs_detail_extended",
-    "text": "[국가별 세부 직무 공식 연봉·초봉·수요] 호주 (Australia, AUS) - 보건·의료 / 마케팅·영업 / 디자인·미디어 / 교육·연구 / 물류·무역 / 법률·행정 / 관광·서비스 세부 직무\n- 청년 기준 연령(youth_age_range): 만 15~29세 | 국가 청년 고용률: 70.9% (2025년, 호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 월임금 $2,080 PPP(2025)))\n- [보건·의료] 공인 간호사·임상 케어 전문가 (Registered Nurse & Clinical Specialist | ANZSCO-2221): 공식 평균 연봉 $70,000, 신입 초봉 $51,800, 수요 매우 높음 | 호주(ANZSCO) 기준 고령화 및 의료인력 부족으로 해외 면허 전환 채용 활발. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [보건·의료] 바이오·제약 연구개발 스페셜리스트 (Biopharma R&D Specialist | ANZSCO-2131): 공식 평균 연봉 $81,600, 신입 초봉 $57,000, 수요 높음 | 호주(ANZSCO) 기준 임상시험·신약개발·바이오 공정 품질관리(QA/QC). 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [마케팅·영업] 디지털·그로스 마케팅 매니저 (Digital & Growth Marketing Manager | ANZSCO-2431): 공식 평균 연봉 $66,100, 신입 초봉 $48,000, 수요 높음 | 호주(ANZSCO) 기준 데이터 기반 퍼포먼스 마케팅 및 글로벌 브랜드 확장. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [마케팅·영업] 글로벌 B2B 어카운트 매니저 (Global B2B Account Manager | ANZSCO-2433): 공식 평균 연봉 $72,600, 신입 초봉 $50,500, 수요 높음 | 호주(ANZSCO) 기준 SaaS·제조 솔루션 법인영업 및 파트너십 개발. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [디자인·미디어] UX·UI 프로덕트 디자이너 (UX/UI Product Designer | ANZSCO-2166): 공식 평균 연봉 $68,700, 신입 초봉 $49,200, 수요 높음 | 호주(ANZSCO) 기준 디지털 서비스 사용자 경험 설계 및 디자인 시스템 구축. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [디자인·미디어] 브랜드·디지털 콘텐츠 디자이너 (Brand & Digital Content Designer | ANZSCO-2163): 공식 평균 연봉 $59,600, 신입 초봉 $44,100, 수요 보통 | 호주(ANZSCO) 기준 글로벌 캠페인 비주얼·영상·인터랙티브 미디어 제작. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [교육·연구] 대학·연구소 R&D 연구원 (University & Institute Researcher | ANZSCO-2310): 공식 평균 연봉 $70,000, 신입 초봉 $50,500, 수요 보통 | 호주(ANZSCO) 기준 이공계·사회과학 국제 공동연구 및 박사후 연구직. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [교육·연구] 에듀테크·기업 교육(L&D) 전문가 (EdTech & Corporate L&D Specialist | ANZSCO-2359): 공식 평균 연봉 $62,200, 신입 초봉 $45,400, 수요 보통 | 호주(ANZSCO) 기준 디지털 학습 플랫폼 설계 및 글로벌 조직 역량 개발. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [물류·무역] 글로벌 공급망(SCM) 애널리스트 (Global Supply Chain Analyst | ANZSCO-3331): 공식 평균 연봉 $66,100, 신입 초봉 $48,000, 수요 높음 | 호주(ANZSCO) 기준 다국적 조달·재고 최적화 및 수출입 통관 관리. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [물류·무역] 국제 물류·물류센터 운영 매니저 (International Logistics Operations Manager | ANZSCO-1324): 공식 평균 연봉 $70,000, 신입 초봉 $49,200, 수요 높음 | 호주(ANZSCO) 기준 이커머스 풀필먼트 및 해상·항공 화물 운영 관리. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [법률·행정] 기업 규제·컴플라이언스 담당자 (Corporate Compliance & Risk Officer | ANZSCO-2619): 공식 평균 연봉 $79,100, 신입 초봉 $55,700, 수요 높음 | 호주(ANZSCO) 기준 개인정보보호·금융규제·ESG 공시 대응 전문 인력. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [법률·행정] 글로벌 인사(HRBP) 스페셜리스트 (Global HRBP Specialist | ANZSCO-2423): 공식 평균 연봉 $67,400, 신입 초봉 $48,000, 수요 보통 | 호주(ANZSCO) 기준 다국적 인재 채용·보상·노무 관리 및 조직문화 담당. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [관광·서비스] 호텔·호스피탈리티 운영 매니저 (Hotel & Hospitality Operations Manager | ANZSCO-1411): 공식 평균 연봉 $53,100, 신입 초봉 $38,900, 수요 보통 | 호주(ANZSCO) 기준 글로벌 체인 호텔·리조트 고객경험 및 수익 관리. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [관광·서비스] 국제 컨벤션·MICE 이벤트 플래너 (International MICE & Event Planner | ANZSCO-3332): 공식 평균 연봉 $55,700, 신입 초봉 $40,200, 수요 보통 | 호주(ANZSCO) 기준 글로벌 콘퍼런스·박람회 기획 및 다국어 운영. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷",
+    "text": "[국가별 세부 직무 공식 연봉·초봉·수요] 호주 (Australia, AUS) - 보건·의료 / 마케팅·영업 / 디자인·미디어 / 교육·연구 / 물류·무역 / 법률·행정 / 관광·서비스 세부 직무\n- 청년 기준 연령(youth_age_range): 만 15~29세 | 국가 청년 고용률: 70.9% (2025년, 호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 중위임금(월 환산) $2,080 PPP(2025, ABS Employee Earnings)))\n- [보건·의료] 공인 간호사·임상 케어 전문가 (Registered Nurse & Clinical Specialist | ANZSCO-2221): 공식 평균 연봉 $70,000, 신입 초봉 $51,800, 수요 매우 높음 | 호주(ANZSCO) 기준 고령화 및 의료인력 부족으로 해외 면허 전환 채용 활발. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [보건·의료] 바이오·제약 연구개발 스페셜리스트 (Biopharma R&D Specialist | ANZSCO-2131): 공식 평균 연봉 $81,600, 신입 초봉 $57,000, 수요 높음 | 호주(ANZSCO) 기준 임상시험·신약개발·바이오 공정 품질관리(QA/QC). 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [마케팅·영업] 디지털·그로스 마케팅 매니저 (Digital & Growth Marketing Manager | ANZSCO-2431): 공식 평균 연봉 $66,100, 신입 초봉 $48,000, 수요 높음 | 호주(ANZSCO) 기준 데이터 기반 퍼포먼스 마케팅 및 글로벌 브랜드 확장. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [마케팅·영업] 글로벌 B2B 어카운트 매니저 (Global B2B Account Manager | ANZSCO-2433): 공식 평균 연봉 $72,600, 신입 초봉 $50,500, 수요 높음 | 호주(ANZSCO) 기준 SaaS·제조 솔루션 법인영업 및 파트너십 개발. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [디자인·미디어] UX·UI 프로덕트 디자이너 (UX/UI Product Designer | ANZSCO-2166): 공식 평균 연봉 $68,700, 신입 초봉 $49,200, 수요 높음 | 호주(ANZSCO) 기준 디지털 서비스 사용자 경험 설계 및 디자인 시스템 구축. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [디자인·미디어] 브랜드·디지털 콘텐츠 디자이너 (Brand & Digital Content Designer | ANZSCO-2163): 공식 평균 연봉 $59,600, 신입 초봉 $44,100, 수요 보통 | 호주(ANZSCO) 기준 글로벌 캠페인 비주얼·영상·인터랙티브 미디어 제작. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [교육·연구] 대학·연구소 R&D 연구원 (University & Institute Researcher | ANZSCO-2310): 공식 평균 연봉 $70,000, 신입 초봉 $50,500, 수요 보통 | 호주(ANZSCO) 기준 이공계·사회과학 국제 공동연구 및 박사후 연구직. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [교육·연구] 에듀테크·기업 교육(L&D) 전문가 (EdTech & Corporate L&D Specialist | ANZSCO-2359): 공식 평균 연봉 $62,200, 신입 초봉 $45,400, 수요 보통 | 호주(ANZSCO) 기준 디지털 학습 플랫폼 설계 및 글로벌 조직 역량 개발. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [물류·무역] 글로벌 공급망(SCM) 애널리스트 (Global Supply Chain Analyst | ANZSCO-3331): 공식 평균 연봉 $66,100, 신입 초봉 $48,000, 수요 높음 | 호주(ANZSCO) 기준 다국적 조달·재고 최적화 및 수출입 통관 관리. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [물류·무역] 국제 물류·물류센터 운영 매니저 (International Logistics Operations Manager | ANZSCO-1324): 공식 평균 연봉 $70,000, 신입 초봉 $49,200, 수요 높음 | 호주(ANZSCO) 기준 이커머스 풀필먼트 및 해상·항공 화물 운영 관리. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [법률·행정] 기업 규제·컴플라이언스 담당자 (Corporate Compliance & Risk Officer | ANZSCO-2619): 공식 평균 연봉 $79,100, 신입 초봉 $55,700, 수요 높음 | 호주(ANZSCO) 기준 개인정보보호·금융규제·ESG 공시 대응 전문 인력. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [법률·행정] 글로벌 인사(HRBP) 스페셜리스트 (Global HRBP Specialist | ANZSCO-2423): 공식 평균 연봉 $67,400, 신입 초봉 $48,000, 수요 보통 | 호주(ANZSCO) 기준 다국적 인재 채용·보상·노무 관리 및 조직문화 담당. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [관광·서비스] 호텔·호스피탈리티 운영 매니저 (Hotel & Hospitality Operations Manager | ANZSCO-1411): 공식 평균 연봉 $53,100, 신입 초봉 $38,900, 수요 보통 | 호주(ANZSCO) 기준 글로벌 체인 호텔·리조트 고객경험 및 수익 관리. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷\n- [관광·서비스] 국제 컨벤션·MICE 이벤트 플래너 (International MICE & Event Planner | ANZSCO-3332): 공식 평균 연봉 $55,700, 신입 초봉 $40,200, 수요 보통 | 호주(ANZSCO) 기준 글로벌 콘퍼런스·박람회 기획 및 다국어 운영. 부족직업군(Core Skills Occupation List) 연계 TSS/영주권 경로 뚜렷",
     "metadata": {
       "iso_code": "AUS",
       "doc_type": "jobs_detail",
@@ -156,7 +156,7 @@
       "country_en": "Australia",
       "bundle": "extended",
       "data_year": 2025,
-      "source": "호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 월임금 $2,080 PPP(2025))"
+      "source": "호주 통계청 ABS / OECD·ILOSTAT (2025, 15~24세 참고 고용률 63.6%·실업률 9.5% · SDG시급 $30.86(2025) · 15~24세 중위임금(월 환산) $2,080 PPP(2025, ABS Employee Earnings))"
     }
   },
   {
@@ -667,7 +667,7 @@
   },
   {
     "id": "JPN_jobs_detail_core",
-    "text": "[국가별 세부 직무 공식 연봉·초봉·수요] 일본 (Japan, JPN) - IT·소프트웨어 / 경영·금융·회계 / 엔지니어링·제조 세부 직무\n- 청년 기준 연령(youth_age_range): 만 15~29세 | 국가 청년 고용률: 63.7% (2025년, 일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025)))\n- [IT·소프트웨어] 시스템·웹 애플리케이션 엔지니어(SE) (Systems & Web Application Engineer | JSOC-104): 공식 평균 연봉 $44,800, 신입 초봉 $30,500, 수요 매우 높음 | 일본표준직업분류(JSOC) 104 기준. 극심한 IT 인력난으로 한국 신졸·경력자 채용 가장 활발, 기술·인문지식·국제업무 비자 발급 원활\n- [IT·소프트웨어] 클라우드·AI 데이터 엔지니어 (Cloud & AI Data Engineer | JSOC-103): 공식 평균 연봉 $51,200, 신입 초봉 $34,200, 수요 매우 높음 | JSOC 103 기준. 일본 기업 DX 가속으로 도쿄 외자계·메가벤처 중심 연봉 상승세 뚜렷\n- [경영·금융·회계] 기업 재무·경리 스페셜리스트 (Corporate Finance & Accounting Specialist | JSOC-263): 공식 평균 연봉 $42,500, 신입 초봉 $28,800, 수요 높음 | JSOC 263 기준. 도쿄 금융권 및 글로벌 일본 대기업 신졸 종합직 채용 안정적\n- [경영·금융·회계] 경영컨설팅·전략 애널리스트 (Management Consulting Analyst | JSOC-261): 공식 평균 연봉 $54,800, 신입 초봉 $36,500, 수요 높음 | JSOC 261 기준. DX 컨설팅 수요 급증, JLPT N1 + 영어 가능 시 외자계 컨설팅 펌 진입 유리\n- [엔지니어링·제조] 반도체·정밀기계 설계 엔지니어 (Semiconductor & Precision Machinery Engineer | JSOC-082): 공식 평균 연봉 $46,200, 신입 초봉 $31,800, 수요 매우 높음 | JSOC 082 기준. 구마모토·홋카이도 반도체 투자 및 로보틱스·소부장 기업 채용 강세\n- [엔지니어링·제조] 전기·자동차 전장 엔지니어 (Electrical & Automotive Systems Engineer | JSOC-083): 공식 평균 연봉 $45,400, 신입 초봉 $31,200, 수요 높음 | JSOC 083 기준. 완성차·전장부품사 소프트웨어 정의 차량(SDV) 전환 인력 수요 확대",
+    "text": "[국가별 세부 직무 공식 연봉·초봉·수요] 일본 (Japan, JPN) - IT·소프트웨어 / 경영·금융·회계 / 엔지니어링·제조 세부 직무\n- 청년 기준 연령(youth_age_range): 만 15~29세 | 국가 청년 고용률: 63.7% (2025년, 일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025, 후생노동성 임금구조기본통계조사 일반+단시간 근로자 합산) · 직무 비중: 2020년 국세조사))\n- [IT·소프트웨어] 시스템·웹 애플리케이션 엔지니어(SE) (Systems & Web Application Engineer | JSOC-104): 공식 평균 연봉 $44,800, 신입 초봉 $30,500, 수요 매우 높음 | 일본표준직업분류(JSOC) 104 기준. 극심한 IT 인력난으로 한국 신졸·경력자 채용 가장 활발, 기술·인문지식·국제업무 비자 발급 원활\n- [IT·소프트웨어] 클라우드·AI 데이터 엔지니어 (Cloud & AI Data Engineer | JSOC-103): 공식 평균 연봉 $51,200, 신입 초봉 $34,200, 수요 매우 높음 | JSOC 103 기준. 일본 기업 DX 가속으로 도쿄 외자계·메가벤처 중심 연봉 상승세 뚜렷\n- [경영·금융·회계] 기업 재무·경리 스페셜리스트 (Corporate Finance & Accounting Specialist | JSOC-263): 공식 평균 연봉 $42,500, 신입 초봉 $28,800, 수요 높음 | JSOC 263 기준. 도쿄 금융권 및 글로벌 일본 대기업 신졸 종합직 채용 안정적\n- [경영·금융·회계] 경영컨설팅·전략 애널리스트 (Management Consulting Analyst | JSOC-261): 공식 평균 연봉 $54,800, 신입 초봉 $36,500, 수요 높음 | JSOC 261 기준. DX 컨설팅 수요 급증, JLPT N1 + 영어 가능 시 외자계 컨설팅 펌 진입 유리\n- [엔지니어링·제조] 반도체·정밀기계 설계 엔지니어 (Semiconductor & Precision Machinery Engineer | JSOC-082): 공식 평균 연봉 $46,200, 신입 초봉 $31,800, 수요 매우 높음 | JSOC 082 기준. 구마모토·홋카이도 반도체 투자 및 로보틱스·소부장 기업 채용 강세\n- [엔지니어링·제조] 전기·자동차 전장 엔지니어 (Electrical & Automotive Systems Engineer | JSOC-083): 공식 평균 연봉 $45,400, 신입 초봉 $31,200, 수요 높음 | JSOC 083 기준. 완성차·전장부품사 소프트웨어 정의 차량(SDV) 전환 인력 수요 확대",
     "metadata": {
       "iso_code": "JPN",
       "doc_type": "jobs_detail",
@@ -676,7 +676,7 @@
       "country_en": "Japan",
       "bundle": "core",
       "data_year": 2025,
-      "source": "일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025))"
+      "source": "일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025, 후생노동성 임금구조기본통계조사 일반+단시간 근로자 합산) · 직무 비중: 2020년 국세조사)"
     }
   },
   {
@@ -707,7 +707,7 @@
   },
   {
     "id": "JPN_jobs_detail_extended",
-    "text": "[국가별 세부 직무 공식 연봉·초봉·수요] 일본 (Japan, JPN) - 보건·의료 / 마케팅·영업 / 디자인·미디어 / 교육·연구 / 물류·무역 / 법률·행정 / 관광·서비스 세부 직무\n- 청년 기준 연령(youth_age_range): 만 15~29세 | 국가 청년 고용률: 63.7% (2025년, 일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025)))\n- [보건·의료] 임상간호사·개호복지 전문가 (Clinical Nurse & Care Specialist | JSOC-133): 공식 평균 연봉 $36,200, 신입 초봉 $27,500, 수요 매우 높음 | JSOC 133 기준. 초고령사회 진입으로 의료·헬스케어 전 분야 만성 구인난 지속\n- [보건·의료] 제약·임상시험(CRA) 스페셜리스트 (Clinical Research Associate (CRA) | JSOC-052): 공식 평균 연봉 $44,600, 신입 초봉 $31,000, 수요 높음 | JSOC 052 기준. 글로벌 제약사 일본 법인 중심 신약 임상 인력 수요 꾸준\n- [마케팅·영업] 글로벌 B2B 법인영업(해외영업) (Global B2B Corporate Sales | JSOC-321): 공식 평균 연봉 $40,800, 신입 초봉 $28,200, 수요 높음 | JSOC 321 기준. 한·일·영 다국어 강점을 살린 무역상사·IT 솔루션 영업 채용 활발\n- [마케팅·영업] 디지털·SNS 크로스보더 마케터 (Cross-Border Digital Marketer | JSOC-262): 공식 평균 연봉 $39,200, 신입 초봉 $27,600, 수요 높음 | JSOC 262 기준. K-뷰티·콘텐츠·이커머스 일본 진출 기업 중심 한국인 마케터 수요 높음\n- [디자인·미디어] UI·UX 및 게임·웹 디자이너 (UI/UX & Game Designer | JSOC-224): 공식 평균 연봉 $40,500, 신입 초봉 $27,800, 수요 높음 | JSOC 224 기준. 일본 게임·엔터·SaaS 기업 중심 한국 디자이너 선호도 높음\n- [디자인·미디어] 캐릭터·영상 3D 크리에이터 (3D & Visual Content Creator | JSOC-222): 공식 평균 연봉 $35,800, 신입 초봉 $25,400, 수요 보통 | JSOC 222 기준. 애니메이션·게임·버추얼 IP 산업 성장으로 포트폴리오 기반 채용 활발\n- [교육·연구] 대학·기업 R&D 연구원 (University & Corporate R&D Researcher | JSOC-161): 공식 평균 연봉 $46,800, 신입 초봉 $32,500, 수요 보통 | JSOC 161 기준. 이공계 석·박사 우대, 고도인재 포인트 비자 취득에 유리\n- [교육·연구] 외국어·에듀테크 교육 기획자 (Language & EdTech Curriculum Planner | JSOC-169): 공식 평균 연봉 $34,200, 신입 초봉 $24,800, 수요 보통 | JSOC 169 기준. 한국어·영어 교육 및 온라인 학습 플랫폼 수요 유지\n- [물류·무역] 종합상사·무역 실무 담당자 (Trading House & Export-Import Coordinator | JSOC-273): 공식 평균 연봉 $43,200, 신입 초봉 $29,400, 수요 높음 | JSOC 273 기준. 한·일 교역 및 아세안 거점 물류 실무 인재 수요 꾸준\n- [물류·무역] 물류·공급망(SCM) 코디네이터 (Logistics & SCM Coordinator | JSOC-274): 공식 평균 연봉 $38,400, 신입 초봉 $26,800, 수요 높음 | JSOC 274 기준. 물류 2024년 문제 대응 위한 효율화·자동화 기획 직무 수요 확대\n- [법률·행정] 기업 법무·인사(HR) 담당자 (Corporate Legal & HR Specialist | JSOC-251): 공식 평균 연봉 $42,200, 신입 초봉 $28,600, 수요 보통 | JSOC 251 기준. 외국인 채용 확대 기업 중심으로 글로벌 HRBP 직무 수요 증가\n- [법률·행정] 일반 경영지원·어드민 (Business Administration Specialist | JSOC-252): 공식 평균 연봉 $34,800, 신입 초봉 $25,200, 수요 보통 | JSOC 252 기준. 대기업 사무직 안정성 높으나 JLPT N1 비즈니스 일본어 필수\n- [관광·서비스] 특급호텔·리조트 프런트/매니저 (Luxury Hotel Front & Operations Manager | JSOC-361): 공식 평균 연봉 $31,200, 신입 초봉 $23,800, 수요 매우 높음 | JSOC 361 기준. 방일 외국인 관광객 사상 최대치 경신으로 다국어 호텔리어 구인 급증\n- [관광·서비스] 인바운드 여행·항공 지상직 (Inbound Travel & Aviation Ground Staff | JSOC-362): 공식 평균 연봉 $30,400, 신입 초봉 $23,200, 수요 높음 | JSOC 362 기준. 하네다·나리타·간사이 공항 및 여행사 한국어 가능 인력 채용 활발",
+    "text": "[국가별 세부 직무 공식 연봉·초봉·수요] 일본 (Japan, JPN) - 보건·의료 / 마케팅·영업 / 디자인·미디어 / 교육·연구 / 물류·무역 / 법률·행정 / 관광·서비스 세부 직무\n- 청년 기준 연령(youth_age_range): 만 15~29세 | 국가 청년 고용률: 63.7% (2025년, 일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025, 후생노동성 임금구조기본통계조사 일반+단시간 근로자 합산) · 직무 비중: 2020년 국세조사))\n- [보건·의료] 임상간호사·개호복지 전문가 (Clinical Nurse & Care Specialist | JSOC-133): 공식 평균 연봉 $36,200, 신입 초봉 $27,500, 수요 매우 높음 | JSOC 133 기준. 초고령사회 진입으로 의료·헬스케어 전 분야 만성 구인난 지속\n- [보건·의료] 제약·임상시험(CRA) 스페셜리스트 (Clinical Research Associate (CRA) | JSOC-052): 공식 평균 연봉 $44,600, 신입 초봉 $31,000, 수요 높음 | JSOC 052 기준. 글로벌 제약사 일본 법인 중심 신약 임상 인력 수요 꾸준\n- [마케팅·영업] 글로벌 B2B 법인영업(해외영업) (Global B2B Corporate Sales | JSOC-321): 공식 평균 연봉 $40,800, 신입 초봉 $28,200, 수요 높음 | JSOC 321 기준. 한·일·영 다국어 강점을 살린 무역상사·IT 솔루션 영업 채용 활발\n- [마케팅·영업] 디지털·SNS 크로스보더 마케터 (Cross-Border Digital Marketer | JSOC-262): 공식 평균 연봉 $39,200, 신입 초봉 $27,600, 수요 높음 | JSOC 262 기준. K-뷰티·콘텐츠·이커머스 일본 진출 기업 중심 한국인 마케터 수요 높음\n- [디자인·미디어] UI·UX 및 게임·웹 디자이너 (UI/UX & Game Designer | JSOC-224): 공식 평균 연봉 $40,500, 신입 초봉 $27,800, 수요 높음 | JSOC 224 기준. 일본 게임·엔터·SaaS 기업 중심 한국 디자이너 선호도 높음\n- [디자인·미디어] 캐릭터·영상 3D 크리에이터 (3D & Visual Content Creator | JSOC-222): 공식 평균 연봉 $35,800, 신입 초봉 $25,400, 수요 보통 | JSOC 222 기준. 애니메이션·게임·버추얼 IP 산업 성장으로 포트폴리오 기반 채용 활발\n- [교육·연구] 대학·기업 R&D 연구원 (University & Corporate R&D Researcher | JSOC-161): 공식 평균 연봉 $46,800, 신입 초봉 $32,500, 수요 보통 | JSOC 161 기준. 이공계 석·박사 우대, 고도인재 포인트 비자 취득에 유리\n- [교육·연구] 외국어·에듀테크 교육 기획자 (Language & EdTech Curriculum Planner | JSOC-169): 공식 평균 연봉 $34,200, 신입 초봉 $24,800, 수요 보통 | JSOC 169 기준. 한국어·영어 교육 및 온라인 학습 플랫폼 수요 유지\n- [물류·무역] 종합상사·무역 실무 담당자 (Trading House & Export-Import Coordinator | JSOC-273): 공식 평균 연봉 $43,200, 신입 초봉 $29,400, 수요 높음 | JSOC 273 기준. 한·일 교역 및 아세안 거점 물류 실무 인재 수요 꾸준\n- [물류·무역] 물류·공급망(SCM) 코디네이터 (Logistics & SCM Coordinator | JSOC-274): 공식 평균 연봉 $38,400, 신입 초봉 $26,800, 수요 높음 | JSOC 274 기준. 물류 2024년 문제 대응 위한 효율화·자동화 기획 직무 수요 확대\n- [법률·행정] 기업 법무·인사(HR) 담당자 (Corporate Legal & HR Specialist | JSOC-251): 공식 평균 연봉 $42,200, 신입 초봉 $28,600, 수요 보통 | JSOC 251 기준. 외국인 채용 확대 기업 중심으로 글로벌 HRBP 직무 수요 증가\n- [법률·행정] 일반 경영지원·어드민 (Business Administration Specialist | JSOC-252): 공식 평균 연봉 $34,800, 신입 초봉 $25,200, 수요 보통 | JSOC 252 기준. 대기업 사무직 안정성 높으나 JLPT N1 비즈니스 일본어 필수\n- [관광·서비스] 특급호텔·리조트 프런트/매니저 (Luxury Hotel Front & Operations Manager | JSOC-361): 공식 평균 연봉 $31,200, 신입 초봉 $23,800, 수요 매우 높음 | JSOC 361 기준. 방일 외국인 관광객 사상 최대치 경신으로 다국어 호텔리어 구인 급증\n- [관광·서비스] 인바운드 여행·항공 지상직 (Inbound Travel & Aviation Ground Staff | JSOC-362): 공식 평균 연봉 $30,400, 신입 초봉 $23,200, 수요 높음 | JSOC 362 기준. 하네다·나리타·간사이 공항 및 여행사 한국어 가능 인력 채용 활발",
     "metadata": {
       "iso_code": "JPN",
       "doc_type": "jobs_detail",
@@ -716,7 +716,7 @@
       "country_en": "Japan",
       "bundle": "extended",
       "data_year": 2025,
-      "source": "일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025))"
+      "source": "일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025, 후생노동성 임금구조기본통계조사 일반+단시간 근로자 합산) · 직무 비중: 2020년 국세조사)"
     }
   },
   {
@@ -841,7 +841,7 @@
   },
   {
     "id": "ISR_country_macro",
-    "text": "[국가 거시 청년고용 요약] 이스라엘 (Israel, ISR) | OECD 회원국 (중동)\n- 청년 기준 연령(youth_age_range): 만 15~29세\n- 청년 고용률: 50.8% | 청년 실업률: 4.8% (조사 연령: 만 15~29세)\n- 평균 연봉: 명목 $45,600 USD (한국 대비 1.27배) / PPP $46,400 USD (한국 대비 0.93배)\n- 출처 연도·기관: 2025년, CBS Israel / OECD·ILOSTAT (2025, 15~24세 참고 고용률 42.5%·실업률 4.7% · 15~24세 월임금 $2,924 PPP(2025))",
+    "text": "[국가 거시 청년고용 요약] 이스라엘 (Israel, ISR) | OECD 회원국 (중동)\n- 청년 기준 연령(youth_age_range): 만 15~29세\n- 청년 고용률: 50.8% | 청년 실업률: 4.8% (조사 연령: 만 15~29세)\n- 평균 연봉: 명목 $45,600 USD (한국 대비 1.27배) / PPP $46,400 USD (한국 대비 0.93배)\n- 출처 연도·기관: 2025년, CBS Israel / OECD·ILOSTAT (2025, 15~24세 참고 고용률 42.5%·실업률 4.7% · 24세 미만 월임금 $2,924 PPP · 청년 임금: Paylab(민간), 2026-12-01 조회)",
     "metadata": {
       "iso_code": "ISR",
       "doc_type": "country_macro",
@@ -849,7 +849,7 @@
       "youth_age_range": "만 15~29세",
       "country_en": "Israel",
       "data_year": 2025,
-      "source": "CBS Israel / OECD·ILOSTAT (2025, 15~24세 참고 고용률 42.5%·실업률 4.7% · 15~24세 월임금 $2,924 PPP(2025))"
+      "source": "CBS Israel / OECD·ILOSTAT (2025, 15~24세 참고 고용률 42.5%·실업률 4.7% · 24세 미만 월임금 $2,924 PPP · 청년 임금: Paylab(민간), 2026-12-01 조회)"
     }
   },
   {
@@ -862,7 +862,7 @@
       "youth_age_range": "만 15~29세",
       "country_en": "Israel",
       "data_year": 2025,
-      "source": "CBS Israel / OECD·ILOSTAT (2025, 15~24세 참고 고용률 42.5%·실업률 4.7% · 15~24세 월임금 $2,924 PPP(2025))"
+      "source": "CBS Israel / OECD·ILOSTAT (2025, 15~24세 참고 고용률 42.5%·실업률 4.7% · 24세 미만 월임금 $2,924 PPP · 청년 임금: Paylab(민간), 2026-12-01 조회)"
     }
   },
   {
@@ -921,7 +921,7 @@
   },
   {
     "id": "JPN_country_macro",
-    "text": "[국가 거시 청년고용 요약] 일본 (Japan, JPN) | OECD 회원국 (동아시아)\n- 청년 기준 연령(youth_age_range): 만 15~29세\n- 청년 고용률: 63.7% | 청년 실업률: 3.8% (조사 연령: 만 15~29세)\n- 평균 연봉: 명목 $33,400 USD (한국 대비 0.93배) / PPP $46,200 USD (한국 대비 0.93배)\n- 출처 연도·기관: 2025년, 일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025))",
+    "text": "[국가 거시 청년고용 요약] 일본 (Japan, JPN) | OECD 회원국 (동아시아)\n- 청년 기준 연령(youth_age_range): 만 15~29세\n- 청년 고용률: 63.7% | 청년 실업률: 3.8% (조사 연령: 만 15~29세)\n- 평균 연봉: 명목 $33,400 USD (한국 대비 0.93배) / PPP $46,200 USD (한국 대비 0.93배)\n- 출처 연도·기관: 2025년, 일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025, 후생노동성 임금구조기본통계조사 일반+단시간 근로자 합산) · 직무 비중: 2020년 국세조사)",
     "metadata": {
       "iso_code": "JPN",
       "doc_type": "country_macro",
@@ -929,7 +929,7 @@
       "youth_age_range": "만 15~29세",
       "country_en": "Japan",
       "data_year": 2025,
-      "source": "일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025))"
+      "source": "일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025, 후생노동성 임금구조기본통계조사 일반+단시간 근로자 합산) · 직무 비중: 2020년 국세조사)"
     }
   },
   {
@@ -942,7 +942,7 @@
       "youth_age_range": "만 15~29세",
       "country_en": "Japan",
       "data_year": 2025,
-      "source": "일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025))"
+      "source": "일본 총무성 e-Stat·후생노동성 / OECD·ILOSTAT (2025, 15~24세 참고 고용률 49.6%·실업률 3.8% · SDG시급 $17.60(2025) · 15~24세 월임금 $1,590 PPP(2025, 후생노동성 임금구조기본통계조사 일반+단시간 근로자 합산) · 직무 비중: 2020년 국세조사)"
     }
   },
   {

@@ -9,7 +9,7 @@
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
   />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=7" />
 </head>
 <body>
   <!-- 상단 기관 리포트 마스트헤드 -->
@@ -18,21 +18,44 @@
       <span class="brand-kicker">GLOBAL YOUTH LABOR INTELLIGENCE</span>
       <h1 class="brand-title">한국과 세계의 청년 고용 탐색 AI 대시보드</h1>
       <span class="brand-scope-pill">OECD 38개국 + 비OECD 주요 진출국 5개국 · 총 43개국</span>
+      <button type="button" id="jumpToCustomRankBtn" class="masthead-find-btn">
+        나에게 맞는 나라 찾기 ↓
+      </button>
     </div>
     <div class="masthead-benchmarks">
       <div class="bench-item">
         <span class="bench-label">대한민국(KOR) 기준 ({{ kor_baseline.youth_age_range }})</span>
         <strong class="bench-val">
-          고용률 {{ kor_baseline.youth_employment_rate }}% · PPP ${{ "{:,}".format(kor_baseline.avg_wage_ppp_usd) }}
+          고용률 {{ kor_baseline.youth_employment_rate }}% · 전 연령 PPP ${{ "{:,}".format(kor_baseline.avg_wage_ppp_usd) }}
         </strong>
       </div>
       <div class="bench-divider"></div>
-      <div class="bench-item">
-        <span class="bench-label">OECD 38개국 평균</span>
+      <div
+        class="bench-item has-tooltip"
+        tabindex="0"
+        title="고용률·실업률: OECD 공식 'OECD average country'(회원국 단순평균) 값. 인구로 가중한 OECD 전체 값은 2025년 고용률 54.8%, 실업률 9.1%. | 임금 평균($50,739 / 명목 $44,161): 앱에 들어간 38개국 값의 단순평균."
+      >
+        <span class="bench-label">
+          OECD 38개국 단순평균
+          <span class="info-tip-badge" aria-hidden="true">ⓘ</span>
+        </span>
         <strong class="bench-val">
-          고용률 {{ oecd_average.youth_employment_rate }}% · PPP ${{ "{:,}".format(oecd_average.avg_wage_ppp_usd) }}
+          고용률 {{ oecd_average.youth_employment_rate }}% · 전 연령 PPP ${{ "{:,}".format(oecd_average.avg_wage_ppp_usd) }}
         </strong>
+        <span class="bench-subnote">
+          회원국 단순평균(인구 가중 시 54.8%·실업률 9.1%) · 임금은 앱 38개국 단순평균
+        </span>
       </div>
+      <div class="bench-divider"></div>
+      <button
+        type="button"
+        id="openDataSourcesBtn"
+        class="masthead-source-btn"
+        aria-haspopup="dialog"
+        aria-controls="dataSourcesModal"
+      >
+        데이터 출처
+      </button>
     </div>
   </header>
 
@@ -60,7 +83,7 @@
               role="tab"
               aria-selected="false"
             >
-              명목 평균 임금
+              전 연령 명목 평균 임금
             </button>
             <button
               type="button"
@@ -69,7 +92,7 @@
               role="tab"
               aria-selected="false"
             >
-              물가보정(PPP) 임금
+              전 연령 물가보정(PPP) 임금
             </button>
           </div>
 
@@ -131,34 +154,46 @@
               <span id="detailIsoCode" class="iso-pill">KOR</span>
               <span id="detailOecdBadge" class="membership-badge oecd">OECD 회원국</span>
               <span id="detailRegionTag" class="region-tag">동아시아</span>
+              <span id="detailYearBadge" class="year-warn-badge" hidden>2024년 자료</span>
             </div>
+            <button
+              type="button"
+              id="detailAddCompareBtn"
+              class="detail-add-compare-btn"
+              title="현재 국가를 하단 '나라 비교' 목록에 추가합니다"
+            >
+              비교에 추가
+            </button>
           </div>
           <!-- 필수 불변 규칙: font-size 12px 차분한 보조 색상 청년 연령 범위 표시 -->
           <p id="detailYouthAgeMeta" class="youth-age-meta">
-            청년 집계 기준: 만 15~29세 &nbsp;|&nbsp; 기준연도: 2024년 &nbsp;|&nbsp; 출처: 통계청 KOSIS 경제활동인구조사 / OECD (2024)
+            청년 집계 기준: 만 15~29세 &nbsp;|&nbsp; 기준연도: 2025년 &nbsp;|&nbsp; 출처: 통계청·고용노동부 / OECD·ILOSTAT (2025)
           </p>
         </div>
+
+        <!-- 한국 대비 비교 시 연령 기준·연도 차이 경고 배너 -->
+        <div id="detailComparisonAlerts" class="comparison-alerts-box" hidden aria-live="polite"></div>
 
         <!-- 2) 핵심 거시 KPI 카드 4종 (2x2) -->
         <div class="kpi-grid">
           <article class="kpi-card">
             <span class="kpi-label">청년 고용률</span>
-            <strong id="kpiEmploymentVal" class="kpi-value">46.1%</strong>
+            <strong id="kpiEmploymentVal" class="kpi-value">45.0%</strong>
             <span id="kpiEmploymentGap" class="kpi-delta neutral">한국 기준값</span>
           </article>
           <article class="kpi-card">
             <span class="kpi-label">청년 실업률</span>
-            <strong id="kpiUnemploymentVal" class="kpi-value">5.9%</strong>
+            <strong id="kpiUnemploymentVal" class="kpi-value">6.1%</strong>
             <span id="kpiUnemploymentGap" class="kpi-delta neutral">한국 기준값</span>
           </article>
           <article class="kpi-card">
-            <span class="kpi-label">명목 평균 연봉</span>
-            <strong id="kpiNominalWageVal" class="kpi-value">$41,800</strong>
+            <span class="kpi-label">전 연령 명목 평균 연봉</span>
+            <strong id="kpiNominalWageVal" class="kpi-value">$35,800</strong>
             <span id="kpiNominalWageGap" class="kpi-delta neutral">한국 대비 0.0% (1.00배)</span>
           </article>
           <article class="kpi-card">
-            <span class="kpi-label">PPP 실질 연봉</span>
-            <strong id="kpiPppWageVal" class="kpi-value">$51,600</strong>
+            <span class="kpi-label">전 연령 PPP 실질 연봉</span>
+            <strong id="kpiPppWageVal" class="kpi-value">$49,900</strong>
             <span id="kpiPppWageGap" class="kpi-delta neutral">한국 대비 0.0% (1.00배)</span>
           </article>
         </div>
@@ -167,8 +202,13 @@
         <div class="jobs-chart-section">
           <div class="section-header-row">
             <div>
-              <h3 class="section-title">10대 공통 직무군 평균 임금 및 청년 비중</h3>
-              <p class="section-caption">막대를 클릭하면 하단에 세부 직무(Detail Jobs) 연봉·초봉 정보가 펼쳐집니다.</p>
+              <h3 class="section-title">
+                10대 공통 직무군 평균 임금 및 청년 비중
+                <span class="chart-est-badge">추정치</span>
+              </h3>
+              <p id="jobGroupSectionCaption" class="section-caption">
+                직무군 연봉·전망은 전 연령 연봉 기반 추정치입니다. 막대를 클릭하면 하단 카드가 펼쳐집니다.
+              </p>
             </div>
             <div class="wage-basis-switch" role="group" aria-label="직무 차트 임금 기준">
               <button type="button" class="basis-btn active" data-basis="nominal">명목($)</button>
@@ -184,6 +224,12 @@
             위 차트에서 직무군 막대를 클릭하면 해당 국가의 세부 직무·초봉·비자 여건이 표시됩니다.
           </div>
         </div>
+
+        <!-- 4-B) 한국 청년 해외취업자(공단 지원 기준) 카드 및 2013~2025 스파크라인 -->
+        <section id="detailHrdkCard" class="detail-hrdk-card" aria-label="한국 청년 해외취업자 현황"></section>
+
+        <!-- 4-C) 워킹홀리데이·청년교류제도(YMS) 비자 정보 카드 -->
+        <section id="detailWorkingHolidayCard" class="detail-wh-card" aria-label="워킹홀리데이 비자 정보"></section>
       </div>
 
       <!-- 5) 우측 하단 고정/토글형 AI 챗봇 UI 컨테이너 (열기 시 우측 상세 패널 전체 영역으로 확장) -->
@@ -262,6 +308,36 @@
               >
                 고용률 × 임금 분포 (점 그래프)
               </button>
+              <button
+                type="button"
+                id="tabCustomRankBtn"
+                class="bottom-view-tab"
+                data-view="custom_rank"
+                role="tab"
+                aria-selected="false"
+              >
+                나만의 국가 순위
+              </button>
+              <button
+                type="button"
+                id="tabCompareCountriesBtn"
+                class="bottom-view-tab"
+                data-view="compare"
+                role="tab"
+                aria-selected="false"
+              >
+                나라 비교
+              </button>
+              <button
+                type="button"
+                id="tabHrdkOverseasBtn"
+                class="bottom-view-tab"
+                data-view="hrdk"
+                role="tab"
+                aria-selected="false"
+              >
+                한국 청년 해외취업 현황
+              </button>
             </div>
             <span id="korRankSummaryBadge" class="kor-rank-summary-badge">대한민국(KOR) 순위 집계 중...</span>
           </div>
@@ -274,8 +350,8 @@
           <!-- 점 그래프 탭 전용: 가로축 임금 기준 스위치 + 배율 초기화 -->
           <div id="scatterExtraControls" class="scatter-extra-controls" hidden>
             <div class="wage-basis-switch" role="group" aria-label="점 그래프 가로축 임금 기준">
-              <button type="button" class="scatter-basis-btn active" data-scatter-basis="ppp">가로축: PPP($)</button>
-              <button type="button" class="scatter-basis-btn" data-scatter-basis="nominal">가로축: 명목($)</button>
+              <button type="button" class="scatter-basis-btn active" data-scatter-basis="ppp">가로축: 전 연령 PPP($)</button>
+              <button type="button" class="scatter-basis-btn" data-scatter-basis="nominal">가로축: 전 연령 명목($)</button>
             </div>
             <button type="button" id="resetScatterZoomBtn" class="btn-outline-sm" title="점 그래프 확대·축소 초기화">
               배율 초기화
@@ -317,6 +393,7 @@
                 <th class="col-rank">순위</th>
                 <th class="col-country">국가 (ISO)</th>
                 <th class="col-group">그룹 · 권역</th>
+                <th class="col-wh">워홀</th>
                 <th class="col-age">청년 기준 연령</th>
                 <th class="col-num sortable active-sort" data-sort-col="youth_employment_rate">
                   청년 고용률 <span class="sort-arrow">▼</span>
@@ -324,18 +401,18 @@
                 <th class="col-num sortable" data-sort-col="youth_unemployment_rate">
                   청년 실업률 <span class="sort-arrow">↕</span>
                 </th>
-                <th class="col-num sortable" data-sort-col="avg_wage_nominal_usd">
-                  명목 평균 연봉 <span class="sort-arrow">↕</span>
+                <th class="col-num sortable" data-sort-col="avg_wage_nominal_usd" title="전 연령 기준 명목 평균 연봉">
+                  전 연령 명목 평균 연봉 <span class="sort-arrow">↕</span>
                 </th>
-                <th class="col-num sortable" data-sort-col="avg_wage_ppp_usd">
-                  PPP 실질 연봉 <span class="sort-arrow">↕</span>
+                <th class="col-num sortable" data-sort-col="avg_wage_ppp_usd" title="전 연령 기준 PPP 실질 연봉">
+                  전 연령 PPP 실질 연봉 <span class="sort-arrow">↕</span>
                 </th>
                 <th class="col-vs-kr">한국(KOR) 대비</th>
               </tr>
             </thead>
             <tbody id="fullRankingTableBody">
               <tr>
-                <td colspan="9" class="ranking-empty-cell">43개국 순위 데이터를 불러오는 중입니다...</td>
+                <td colspan="10" class="ranking-empty-cell">43개국 순위 데이터를 불러오는 중입니다...</td>
               </tr>
             </tbody>
           </table>
@@ -349,21 +426,571 @@
             <span class="scatter-legend-item"><i class="dot-sample kor"></i> <strong>대한민국 (KOR · 기준 강조)</strong></span>
             <span class="scatter-legend-item"><i class="dot-sample oecd"></i> OECD 회원국</span>
             <span class="scatter-legend-item"><i class="dot-sample non-oecd"></i> 비OECD 주요 진출국</span>
-            <span class="scatter-legend-item"><i class="line-sample"></i> OECD 38개국 평균선 (4분면 기준)</span>
+            <span class="scatter-legend-item"><i class="line-sample"></i> OECD 38개국 단순평균선 (4분면 기준)</span>
           </div>
           <span class="scatter-guide-hint">
             마우스 휠로 밀집 구간 확대·축소가 가능하며, 국가 점을 클릭하면 상단 상세 패널이 전환됩니다.
           </span>
         </div>
         <div id="wageEmploymentScatterChart" class="scatter-plot-canvas"></div>
+        <div class="scatter-footnotes" aria-label="점 그래프 기준선 및 데이터 각주">
+          <p>
+            <strong>* 고용률 단순평균선(53.6%)</strong>: OECD 공식 'OECD average country'(회원국 단순평균) 값. 인구로 가중한 OECD 전체 값은 2025년 고용률 54.8%, 실업률 9.1%.
+          </p>
+          <p>
+            <strong>* 임금 평균선(PPP $50,739 / 명목 $44,161)</strong>: 앱에 들어간 38개국 값의 단순평균 (세로축 청년 고용률과 가로축 전 연령 임금을 함께 비교함).
+          </p>
+        </div>
+      </div>
+
+      <!-- 탭 패널 3: 가중치 맞춤형 '나만의 국가 순위' -->
+      <div id="bottomCustomRankPane" class="bottom-tab-pane custom-rank-pane" hidden>
+        <!-- 1) 빠른 선택 버튼 4개 -->
+        <div class="custom-preset-bar" role="group" aria-label="선호 유형 빠른 선택">
+          <span class="custom-control-label">빠른 선택</span>
+          <div class="custom-preset-btns">
+            <button type="button" class="custom-preset-btn active" data-preset="balanced">
+              균형형 <span class="preset-hint">(5·5·5)</span>
+            </button>
+            <button type="button" class="custom-preset-btn" data-preset="easy_job">
+              취업 쉬운 곳 <span class="preset-hint">(8·8·2)</span>
+            </button>
+            <button type="button" class="custom-preset-btn" data-preset="high_wage">
+              연봉 높은 곳 <span class="preset-hint">(2·2·8)</span>
+            </button>
+            <button type="button" class="custom-preset-btn wh-start-preset-btn" data-preset="wh_start">
+              워홀로 시작
+            </button>
+            <button type="button" class="custom-preset-btn" data-preset="custom">
+              직접 설정
+            </button>
+          </div>
+        </div>
+
+        <!-- 1-B) 내 조건 (만 나이 + 워킹홀리데이 필터: 순위와 비교 화면에 함께 적용) -->
+        <div class="custom-my-condition-bar" id="customMyConditionBar" aria-label="내 조건 설정">
+          <span class="custom-control-label">내 조건</span>
+          <div class="my-condition-controls">
+            <label class="wh-age-field" for="userAgeInput">
+              <span class="wh-age-label">만 나이</span>
+              <input
+                type="number"
+                id="userAgeInput"
+                class="wh-age-input"
+                min="15"
+                max="45"
+                step="1"
+                placeholder="예: 25"
+                inputmode="numeric"
+              />
+              <span class="wh-age-unit">세</span>
+            </label>
+            <label class="wh-only-check-label" for="whOnlyCheckbox">
+              <input type="checkbox" id="whOnlyCheckbox" class="wh-only-checkbox" />
+              <span>워킹홀리데이로 갈 수 있는 나라만 보기 (영국은 청년교류제도 YMS)</span>
+            </label>
+            <span id="whAgePromptHint" class="wh-age-prompt-hint" hidden>
+              만 나이를 넣으면 더 정확해요
+            </span>
+          </div>
+        </div>
+
+        <!-- 2) 중요도 슬라이더 3개 -->
+        <div class="custom-sliders-card">
+          <h3 class="custom-sliders-title">얼마나 중요한가요? (0 = 상관없음, 10 = 매우 중요)</h3>
+          <div class="custom-sliders-grid">
+            <div class="custom-slider-row">
+              <label for="weightEmpSlider" class="custom-slider-label">
+                <i class="contrib-dot emp"></i> 청년 고용률이 높은 곳
+              </label>
+              <input
+                type="range"
+                id="weightEmpSlider"
+                class="custom-range-input emp"
+                min="0"
+                max="10"
+                step="1"
+                value="5"
+              />
+              <span id="weightEmpDisplay" class="custom-weight-val"><strong>5</strong> <em>(33%)</em></span>
+            </div>
+
+            <div class="custom-slider-row">
+              <label for="weightUnempSlider" class="custom-slider-label">
+                <i class="contrib-dot unemp"></i> 청년 실업률이 낮은 곳
+              </label>
+              <input
+                type="range"
+                id="weightUnempSlider"
+                class="custom-range-input unemp"
+                min="0"
+                max="10"
+                step="1"
+                value="5"
+              />
+              <span id="weightUnempDisplay" class="custom-weight-val"><strong>5</strong> <em>(33%)</em></span>
+            </div>
+
+            <div class="custom-slider-row">
+              <label for="weightWageSlider" class="custom-slider-label">
+                <i class="contrib-dot wage"></i> 청년 임금이 높은 곳
+              </label>
+              <input
+                type="range"
+                id="weightWageSlider"
+                class="custom-range-input wage"
+                min="0"
+                max="10"
+                step="1"
+                value="5"
+              />
+              <span id="weightWageDisplay" class="custom-weight-val"><strong>5</strong> <em>(33%)</em></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3) 임금 기준 선택 -->
+        <div class="custom-wage-mode-bar">
+          <div class="custom-wage-mode-left">
+            <span class="custom-control-label">임금 기준</span>
+            <div class="wage-basis-switch" role="group" aria-label="나만의 순위 임금 기준 선택">
+              <button type="button" class="custom-wage-mode-btn active" data-custom-wage="youth">
+                청년 임금(15~24세)
+              </button>
+              <button type="button" class="custom-wage-mode-btn" data-custom-wage="all_age_ppp">
+                전 연령 평균 연봉(PPP)
+              </button>
+            </div>
+            <span id="customAllAgeNotice" class="custom-all-age-notice" hidden>
+              청년 임금이 아니라 전 연령 평균 연봉이에요
+            </span>
+          </div>
+          <div class="custom-contrib-legend" aria-label="점수 막대 색상 범례">
+            <span><i class="contrib-dot emp"></i> 고용률 기여도</span>
+            <span><i class="contrib-dot unemp"></i> 실업률 기여도</span>
+            <span><i class="contrib-dot wage"></i> 임금 기여도</span>
+          </div>
+        </div>
+
+        <!-- 4) 결과 목록 -->
+        <div class="custom-results-wrap">
+          <!-- 워홀만 보기 활성 시 목록 맨 위에 표시되는 회색 대한민국 기준 줄 -->
+          <div id="customWhKorRefBar" class="custom-wh-kor-ref-bar" hidden></div>
+
+          <!-- 대한민국이 상위 10개 밖일 때 상단에 고정 표시되는 배너 -->
+          <div id="customKorPinnedBanner" class="custom-kor-pinned-banner" hidden role="button" tabindex="0"></div>
+
+          <div id="customRankList" class="custom-rank-list" role="list"></div>
+
+          <div id="customShowAllWrap" class="custom-show-all-wrap" hidden>
+            <button type="button" id="toggleCustomShowAllBtn" class="btn-outline-sm custom-show-all-btn">
+              전체 보기
+            </button>
+          </div>
+        </div>
+
+        <!-- 5) 제외된 나라 (접었다 펼 수 있게) -->
+        <details id="customExcludedDetails" class="custom-excluded-details">
+          <summary id="customExcludedSummary" class="custom-excluded-summary">
+            제외된 나라 (0개국)
+          </summary>
+          <ul id="customExcludedList" class="custom-excluded-list"></ul>
+        </details>
+
+        <!-- 6) 계산 방법 안내 (항상 보이게, 짧게) -->
+        <div class="custom-method-box" aria-label="나만의 국가 순위 계산 방법 안내">
+          <h4 class="custom-method-title">계산 방법 안내</h4>
+          <ul class="custom-method-list">
+            <li>각 지표를 0~100점으로 바꿔요. 가장 낮은 나라가 0점, 가장 높은 나라가 100점이고, 실업률은 낮을수록 100점이에요.</li>
+            <li>종합 점수는 지표 점수를 중요도에 따라 가중평균한 값이에요.</li>
+            <li><strong>출처</strong>: 고용률·실업률은 OECD 2025년(15~29세). 청년 임금은 ILOSTAT와 각국 통계(15~24세, 2021 PPP 달러, 나라별로 2022~2025년 중 가장 최근 값).</li>
+            <li><strong>주의</strong>: 스페인·영국·미국은 16~29세, 중국은 16~24세 기준이에요. 중국·인도네시아·베트남은 2024년 자료예요.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 탭 패널 4: 최대 3개국 나란히 '나라 비교' -->
+      <div id="bottomComparePane" class="bottom-tab-pane compare-pane" hidden>
+        <!-- 1) 나라 검색·선택 바 -->
+        <div class="compare-toolbar">
+          <div class="compare-picker-group">
+            <label for="compareCountrySearchInput" class="custom-control-label">나라 선택 (최대 3개국)</label>
+            <div class="compare-combobox-wrap" id="compareComboboxWrap">
+              <input
+                type="text"
+                id="compareCountrySearchInput"
+                class="compare-search-input"
+                placeholder="나라 이름·영문·ISO 검색 (예: 일본, 미국, 중국)"
+                autocomplete="off"
+              />
+              <div id="compareSearchDropdown" class="compare-search-dropdown" role="listbox" hidden></div>
+            </div>
+            <select id="compareCountrySelect" class="compare-country-select" aria-label="비교에 추가할 나라 선택"></select>
+            <button type="button" id="compareAddCountryBtn" class="compare-add-submit-btn">
+              비교에 추가(＋)
+            </button>
+          </div>
+          <div class="compare-toolbar-right">
+            <label class="wh-age-field compact" for="compareAgeInput" title="나만의 국가 순위의 '내 조건' 만 나이와 자동 동기화됩니다">
+              <span class="wh-age-label">만 나이</span>
+              <input
+                type="number"
+                id="compareAgeInput"
+                class="wh-age-input"
+                min="15"
+                max="45"
+                step="1"
+                placeholder="예: 25"
+                inputmode="numeric"
+              />
+              <span class="wh-age-unit">세</span>
+            </label>
+            <span id="compareCountBadge" class="compare-count-badge">3 / 3개국 비교 중</span>
+            <button
+              type="button"
+              id="compareResetDefaultBtn"
+              class="btn-outline-sm"
+              title="대한민국 + 나만의 국가 순위 현재 1·2위 기본 상태로 초기화"
+            >
+              기본 조합으로 복귀
+            </button>
+          </div>
+        </div>
+
+        <!-- 중복/최대 3개 초과 안내 문구 배너 -->
+        <div id="compareFeedbackBanner" class="compare-feedback-banner" role="alert" aria-live="polite" hidden></div>
+
+        <!-- 2) 표 위 연령·기준연도 경고 (해당할 때만 노출) -->
+        <div id="compareWarningsBox" class="compare-warnings-box" aria-live="polite" hidden></div>
+
+        <!-- 3) 표 위 기준 나라 대비 자동 요약 문장 -->
+        <div id="compareSummaryBox" class="compare-summary-box" hidden></div>
+
+        <!-- 4) 최대 3개국 나란히 비교 표 (모바일 가로 스크롤 지원) -->
+        <div id="compareTableWrap" class="compare-table-wrap">
+          <table id="compareTable" class="compare-table">
+            <thead id="compareTableHead"></thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 5) 표 아래 3대 지표 점수 가로 막대 그래프 (ECharts) -->
+        <div id="compareChartSection" class="compare-chart-section">
+          <div class="compare-chart-header">
+            <div>
+              <h3 class="compare-chart-title">지표별 점수 비교 (0~100점 가로 막대)</h3>
+              <p class="compare-chart-caption">
+                '나만의 국가 순위'와 동일한 43개국 정규화 함수로 계산한 점수입니다 (실업률은 낮을수록 100점에 가까움, 청년 임금 미보유 국가는 '자료 없음' 처리).
+              </p>
+            </div>
+          </div>
+          <div id="compareScoresChart" class="compare-scores-canvas"></div>
+        </div>
+      </div>
+
+      <!-- 탭 패널 5: 2013~2025년 '한국 청년 해외취업 현황' -->
+      <div id="bottomHrdkPane" class="bottom-tab-pane hrdk-pane" hidden>
+        <!-- 1) 연도 선택 바 -->
+        <div class="hrdk-toolbar">
+          <div class="hrdk-year-picker">
+            <label for="hrdkYearSelect" class="custom-control-label">기준 연도</label>
+            <button type="button" id="hrdkPrevYearBtn" class="btn-outline-sm hrdk-step-btn" title="이전 연도">◀</button>
+            <select id="hrdkYearSelect" class="hrdk-year-select" aria-label="해외취업 통계 기준 연도 선택"></select>
+            <button type="button" id="hrdkNextYearBtn" class="btn-outline-sm hrdk-step-btn" title="다음 연도">▶</button>
+          </div>
+          <span id="hrdkCumulativeBadge" class="hrdk-cumulative-badge">
+            2013~2025년 누적 전체 59,658명 (일본 16,134명 · 미국 13,309명)
+          </span>
+        </div>
+
+        <!-- 2) 요약 카드 (선택 연도 기준 자동 계산, 2013년 선택 시 전년 증감 카드 숨김) -->
+        <div id="hrdkSummaryGrid" class="hrdk-summary-grid">
+          <article id="hrdkCardTotal" class="hrdk-stat-card"></article>
+          <article id="hrdkCardTop1" class="hrdk-stat-card"></article>
+          <article id="hrdkYoyCard" class="hrdk-stat-card"></article>
+          <article id="hrdkCardRecord" class="hrdk-stat-card"></article>
+        </div>
+
+        <!-- 3) 가로 막대 그래프 & 4) 2013~2025 추이 선 그래프 -->
+        <div class="hrdk-charts-grid">
+          <div class="hrdk-chart-card">
+            <div class="hrdk-chart-head">
+              <h3 id="hrdkBarChartTitle" class="compare-chart-title">2025년 국가별 해외취업 인원 및 비중</h3>
+              <p class="compare-chart-caption">
+                10개국 인원순 정렬 · 맨 아래 회색 막대는 '기타' 합계입니다 (국가 막대 클릭 시 상세 패널 열기).
+              </p>
+            </div>
+            <div id="hrdkBarChart" class="hrdk-bar-canvas"></div>
+          </div>
+
+          <div class="hrdk-chart-card">
+            <div class="hrdk-chart-head">
+              <h3 class="compare-chart-title">연도별 해외취업 추이 (2013~2025년)</h3>
+              <p class="compare-chart-caption">
+                기본 표시: 계·일본·미국·호주 — 위 범례를 눌러 다른 나라 선을 켜고 끌 수 있어요.
+              </p>
+            </div>
+            <div id="hrdkTrendChart" class="hrdk-trend-canvas"></div>
+          </div>
+        </div>
+
+        <!-- 5) '많이 가는 나라 vs 나만의 순위' 비교표 -->
+        <div class="hrdk-vs-rank-section">
+          <div class="hrdk-vs-rank-head">
+            <div>
+              <h3 class="compare-chart-title">많이 가는 나라 vs 나만의 순위 (10개국)</h3>
+              <p id="hrdkVsRankCaption" class="compare-chart-caption">
+                선택 연도 해외취업 인원이 많은 순으로 정렬되며, 현재 '나만의 국가 순위' 중요도 설정 점수와 나란히 비교합니다.
+              </p>
+            </div>
+          </div>
+          <div class="compare-table-wrap">
+            <table id="hrdkVsRankTable" class="hrdk-vs-rank-table">
+              <thead>
+                <tr>
+                  <th>나라</th>
+                  <th id="hrdkSelectedYearColLabel" class="col-num">2025년 인원 (비율)</th>
+                  <th class="col-num">2013~2025 누적 인원</th>
+                  <th>나만의 순위 점수 · 순위</th>
+                  <th>워홀 가능 여부</th>
+                  <th class="col-action">비교</th>
+                </tr>
+              </thead>
+              <tbody id="hrdkVsRankTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 6) 정의와 출처 안내 (항상 보이게) -->
+        <div class="custom-method-box hrdk-method-box" aria-label="해외취업 통계 정의와 출처 안내">
+          <h4 class="custom-method-title">정의와 출처 안내</h4>
+          <ul class="custom-method-list">
+            <li>한국산업인력공단의 해외취업 지원 프로그램(K-Move스쿨, 해외취업알선 등)을 통해 해외취업에 성공한 청년 수예요. 해외에서 일하는 모든 한국 청년 수는 아니에요.</li>
+            <li>'기타'는 10개국을 뺀 나머지 나라 합계라서, 그 밖의 나라는 나라별 숫자가 없어요.</li>
+            <li>
+              <strong>출처</strong>: 한국산업인력공단_해외취업 통계정보(공공데이터포털, 2013~2025년) ·
+              <a
+                href="https://www.data.go.kr/data/15083272/fileData.do"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="wh-official-link"
+              >
+                공공데이터포털 원자료 보기 ↗
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- 전역 토스트 알림 (비교 추가 안내 등) -->
+  <div id="compareToast" class="compare-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- 하단 데이터 출처 및 한계 안내 바 -->
+  <footer class="dashboard-footer-bar">
+    <div class="footer-note-text">
+      본 대시보드는 OECD·ILOSTAT·Eurostat·각국 통계청 공표 자료와 일부 가공·추정치를 함께 수록하고 있습니다.
+    </div>
+    <button
+      type="button"
+      id="openDataSourcesFooterBtn"
+      class="btn-outline-sm"
+      aria-haspopup="dialog"
+      aria-controls="dataSourcesModal"
+    >
+      데이터 출처 · 지표 정의 · 한계 보기
+    </button>
+  </footer>
+
+  <!-- 데이터 출처·계산식·한계 안내 모달 -->
+  <div id="dataSourcesModal" class="data-sources-modal" role="dialog" aria-modal="true" aria-labelledby="dataSourcesModalTitle" hidden>
+    <div class="data-sources-backdrop" id="dataSourcesBackdrop"></div>
+    <div class="data-sources-dialog" role="document">
+      <div class="data-sources-header">
+        <div>
+          <span class="brand-kicker">DATA SOURCES &amp; METHODOLOGY</span>
+          <h2 id="dataSourcesModalTitle" class="data-sources-title">데이터 출처 · 지표 정의 · 데이터 파일 및 한계</h2>
+        </div>
+        <button type="button" id="closeDataSourcesBtn" class="data-sources-close-btn" aria-label="데이터 출처 창 닫기">
+          닫기 ✕
+        </button>
+      </div>
+
+      <div class="data-sources-body">
+        <section class="ds-section">
+          <h3>1. 원자료 링크</h3>
+          <div class="ds-table-wrap">
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th>데이터</th>
+                  <th>기관</th>
+                  <th>링크</th>
+                  <th>연도</th>
+                  <th>연령</th>
+                  <th>앱에서 쓰인 곳</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>OECD 청년 고용률·실업률</td>
+                  <td>OECD</td>
+                  <td><a href="https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&amp;df[id]=DSD_LFS%40DF_LFS_INDIC&amp;df[ag]=OECD.ELS.SAE" target="_blank" rel="noopener noreferrer">OECD Data Explorer ↗</a></td>
+                  <td>2025</td>
+                  <td>만 15~29세 (ESP·GBR·USA·ISL 만 16~29세, 참고치 15~24세)</td>
+                  <td>OECD 38개국 청년 고용률·실업률, OECD 38개국 단순평균(53.6%·10.9%), 한국 15~24세 참고치(25.3%·6.4%)</td>
+                </tr>
+                <tr>
+                  <td>ILOSTAT 청년 월평균 임금 (<code>EAR_EMTA_SEX_AGE_CUR_NB_A</code>)</td>
+                  <td>ILO (ILOSTAT)</td>
+                  <td><a href="https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_AGE_CUR_NB_A&amp;format=.csv" target="_blank" rel="noopener noreferrer">ILOSTAT API CSV ↗</a></td>
+                  <td>2022~2025 (최신)</td>
+                  <td>만 15~24세</td>
+                  <td>청년(15~24세) 월평균 임금(2021 PPP 달러), 비유럽 청년 연봉 카드 실측치 및 국가 출처 줄</td>
+                </tr>
+                <tr>
+                  <td>Eurostat 30세 미만 직종별 연봉 (<code>earn_ses22_28</code>)</td>
+                  <td>Eurostat</td>
+                  <td><a href="https://ec.europa.eu/eurostat/databrowser/view/earn_ses22_28/default/table?lang=en" target="_blank" rel="noopener noreferrer">Eurostat SES 2022 ↗</a></td>
+                  <td>2022</td>
+                  <td>만 30세 미만 (10인 이상 사업체, 상여금 포함)</td>
+                  <td>유럽 25개국 30세 미만 연봉(출처 줄), 세부 직무 미수록 유럽 19개국 청년·주니어 연봉 카드 실측치</td>
+                </tr>
+                <tr>
+                  <td>세계은행 민간소비 PPP (<code>PA.NUS.PRVT.PP</code>)</td>
+                  <td>World Bank</td>
+                  <td><a href="https://data.worldbank.org/indicator/PA.NUS.PRVT.PP" target="_blank" rel="noopener noreferrer">World Bank PPP ↗</a></td>
+                  <td>2022~2025</td>
+                  <td>-</td>
+                  <td>각국 통계 대체 청년 임금(한국·일본·호주·뉴질랜드·이스라엘) 및 Eurostat 연봉의 PPP 환산</td>
+                </tr>
+                <tr>
+                  <td>KOSIS 고용형태별노동실태조사</td>
+                  <td>고용노동부 · 통계청</td>
+                  <td><a href="https://kosis.kr/statHtml/statHtml.do?orgId=118&amp;tblId=DT_118N_PAY0004" target="_blank" rel="noopener noreferrer">KOSIS 통계표 ↗</a></td>
+                  <td>2025</td>
+                  <td>만 19세 이하·20~24세·25~29세 (상용 5인 이상)</td>
+                  <td>대한민국 15~29세 평균월급(앱 표기 3,285천원 / 원표 가중평균 3,284천원), 15~24세 월임금($2,941 PPP), 한국 직무군 비중·임금비율 가공</td>
+                </tr>
+                <tr>
+                  <td>일본 임금구조기본통계조사</td>
+                  <td>일본 후생노동성 (e-Stat)</td>
+                  <td><a href="https://www.e-stat.go.jp/stat-search/files?toukei=00450091" target="_blank" rel="noopener noreferrer">e-Stat 임금구조조사 ↗</a></td>
+                  <td>2025</td>
+                  <td>만 19세 이하·20~24세 (일반+단시간 근로자)</td>
+                  <td>일본 15~24세 월임금($1,590 PPP, 일반+단시간 근로자 합산 가중평균 ÷ PPP)</td>
+                </tr>
+                <tr>
+                  <td>일본 국세조사 추출상세집계 (제20-1표)</td>
+                  <td>일본 총무성 통계국 (e-Stat)</td>
+                  <td><a href="https://www.e-stat.go.jp/dbview?sid=0003464372" target="_blank" rel="noopener noreferrer">e-Stat 국세조사 표 20-1 ↗</a></td>
+                  <td>2020</td>
+                  <td>만 15~24세</td>
+                  <td>일본 10대 직무군 청년 취업 비중(2020년 조사, JSOC 57개 중분류 매핑)</td>
+                </tr>
+                <tr>
+                  <td>호주 ABS Employee Earnings</td>
+                  <td>호주 통계청 (ABS)</td>
+                  <td><a href="https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings/latest-release" target="_blank" rel="noopener noreferrer">ABS Employee Earnings ↗</a></td>
+                  <td>2025 (8월)</td>
+                  <td>만 15~19세·20~24세</td>
+                  <td>호주 15~24세 중위임금 월 환산($2,080 PPP, 주당 중위임금 가중평균 × 52 ÷ 12 ÷ PPP)</td>
+                </tr>
+                <tr>
+                  <td>뉴질랜드 통계청 (가계노동력조사 소득)</td>
+                  <td>Stats NZ</td>
+                  <td><a href="https://explore.data.stats.govt.nz/" target="_blank" rel="noopener noreferrer">Stats NZ Data Explorer ↗</a></td>
+                  <td>2025 (6월)</td>
+                  <td>만 15~19세·20~24세</td>
+                  <td>뉴질랜드 15~24세 월평균 임금($2,423 PPP, 주당 평균 임금 가중평균 × 52 ÷ 12 ÷ PPP)</td>
+                </tr>
+                <tr>
+                  <td>이스라엘 Paylab 연봉 설문</td>
+                  <td>Paylab (민간 조사)</td>
+                  <td><a href="https://www.paylab.com/il/salaries-in-country" target="_blank" rel="noopener noreferrer">Paylab Israel ↗</a></td>
+                  <td>2026-12-01 조회 (2025 PPP)</td>
+                  <td>만 24세 미만</td>
+                  <td>이스라엘 청년 연봉 카드 민간 조사치(월 $2,924 PPP / 연 $35,090 PPP) 및 국가 출처 줄</td>
+                </tr>
+                <tr>
+                  <td>미국 BLS 직업전망서 (OOH)</td>
+                  <td>미 노동통계국 (BLS)</td>
+                  <td><a href="https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm" target="_blank" rel="noopener noreferrer">BLS OOH ↗</a></td>
+                  <td>2023년 5월</td>
+                  <td>전 연령</td>
+                  <td>미국(USA) 22개 세부 직무 카드의 중위 연봉 (예: 소프트웨어 개발자 SOC 15-1252 $132,270)</td>
+                </tr>
+                <tr>
+                  <td>인도네시아 BPS 주별·직종별 평균 월급</td>
+                  <td>인도네시아 통계청 (BPS)</td>
+                  <td><a href="https://www.bps.go.id/en/statistics-table/2/NTgzIzI=/rata-rata-upah-gaji-bersih-sebulan-buruh-karyawan-pegawai-menurut-provinsi-dan-jenis-pekerjaan-utama--rupiah-.html" target="_blank" rel="noopener noreferrer">BPS 직종별 월급 표 ↗</a></td>
+                  <td>2025 (2월·8월)</td>
+                  <td>전 연령</td>
+                  <td>인도네시아 세부 직무 카드 설명(<code>note</code>)의 자카르타·전국 루피아 월급 (예: 전문·기술직 7.42백만 IDR)</td>
+                </tr>
+                <tr>
+                  <td>인도네시아 BPS 2025년 8월 평균 임금 보도자료</td>
+                  <td>인도네시아 통계청 (BPS)</td>
+                  <td><a href="https://www.bps.go.id/id/pressrelease/2025/11/05/2479/keadaan-ketenagakerjaan-.html" target="_blank" rel="noopener noreferrer">BPS 보도자료 ↗</a></td>
+                  <td>2025년 8월</td>
+                  <td>전 연령</td>
+                  <td>인도네시아 국가 출처 줄의 전국 월평균 임금(3.33백만 IDR)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="ds-section">
+          <h3>2. 지표 정의와 계산 방법</h3>
+          <ul class="ds-list">
+            <li><strong>고용률</strong> = 취업자 ÷ 해당 연령 인구 × 100</li>
+            <li><strong>실업률</strong> = 실업자 ÷ (취업자 + 실업자) × 100</li>
+            <li><strong>OECD 38개국 단순평균</strong> = OECD 공식 <code>'OECD average country'</code>(회원국 38개국 단순평균: 고용률 53.6%, 실업률 10.9%; 인구로 가중한 OECD 전체 값은 2025년 고용률 54.8%, 실업률 9.1%). 점 그래프의 임금 평균선(PPP $50,739 / 명목 $44,161)은 앱에 들어간 38개국 전 연령 연봉 값의 단순평균.</li>
+            <li><strong>청년(15~24세) 연봉</strong> = 월평균 임금(2021 PPP 달러) × 12</li>
+            <li><strong>각국 통계로 대체한 나라(한국·일본·호주·뉴질랜드·이스라엘)</strong> = 19세 이하(또는 15~19세)와 20~24세 임금을 근로자 수로 가중평균한 뒤 세계은행 민간소비 PPP로 나눔. 호주(중위임금)와 뉴질랜드(평균임금)는 <code>주급 × 52 ÷ 12</code>로 월급을 만듦. 일본은 일반 근로자와 단시간 근로자를 합친 값이며, 이스라엘은 민간 조사(Paylab, 24세 미만, 2026-12-01 조회) 값을 PPP로 나눈 값임.</li>
+            <li><strong>Eurostat 연봉</strong> = 30세 미만 연평균 임금(상여금 포함, 10인 이상 사업체) ÷ 세계은행 PPP (유로 국가는 유로 값, 그 외 나라는 자국 통화 값 사용).</li>
+            <li><strong>청년 비율</strong> = 청년 임금(연 환산 PPP) ÷ 국가 전 연령 평균 연봉(PPP)</li>
+            <li><strong>직무군 추정치(26개국 청년 연봉 카드)</strong> = 직무군 평균 연봉 × 청년 비율</li>
+            <li><strong>10대 직무군 청년 비중(<code>youth_share_pct</code>) 매핑</strong>: 38개국은 ILOSTAT 15~24세(16~24세) ISCO-08 2자리 취업자 수를 10개 직무군(<code>IT_SW</code>: 25·35, <code>BIZ_FIN</code>: 12·24·33, <code>ENG_MFG</code>: 21·31·72·74·81·82, <code>HEALTH_MED</code>: 22·32·53, <code>MKT_SALES</code>: 52, <code>DESIGN_MEDIA</code>: 26·34, <code>EDU_RES</code>: 23, <code>LOGI_TRADE</code>: 43·83, <code>LAW_ADMIN</code>: 11·13·41·42·44, <code>TOUR_SVC</code>: 14·51; 농림어업·건설·단순노무·군인 등 제외)으로 합산해 10개 직무군 내 비중(100%)으로 정규화함. 한국(2025년 만 15~29세 KSCO 대분류 임의 가중 배분), 일본(2020년 국세조사 JSOC 57개 중분류 합산), 캐나다(2021년 인구총조사 NOC-2021 2자리), 중국·뉴질랜드(UNdata 인구총조사 ISCO-1 대분류 배분)는 별도 가공됨.</li>
+          </ul>
+        </section>
+
+        <section class="ds-section">
+          <h3>3. 분석용 데이터 파일 목록 (레포지토리 실제 파일명)</h3>
+          <ul class="ds-list">
+            <li><strong>표준 정제 CSV 3종 (앱 직접 로드)</strong>: <code>data/oecd_plus_macro.csv</code> (43개국 거시·청년고용), <code>data/country_jobs_macro.csv</code> (430행, 10대 직무군), <code>data/country_jobs_detail.csv</code> (17개국 344개 세부 직무)</li>
+            <li><strong>청년 임금 기준선 및 로컬 Vector DB</strong>: <code>data/raw/Eurostat_30세미만_직종별_연평균임금_2022.csv</code>, <code>data/raw/OECD_청년고용_국가별_2022-2025_청년임금반영.csv</code>, <code>data/raw/ILO_청년15-24세_연간평균임금_국가별_2022-2025.csv</code>, <code>vector_db/embeddings.npz</code>, <code>vector_db/documents.json</code></li>
+            <li><strong>기타 전처리 참조 원천 파일 (<code>data/raw/</code>)</strong>: <code>직종_연령계층별_임금계층_총액__성별_근로자수_및_근로시간_20261203222146.csv</code>, <code>일본_eStat_국세조사_15_24세_직업중분류_통합본.xlsx</code>, <code>인도네시아_주별_직종별_월평균임금_2025_한글.csv</code>, <code>최종_SDG_0851_임금데이터_한글제목_USD_.csv</code>, <code>01_43countries_youth_macro_verified_summary.csv</code> ~ <code>04_43countries_10jobgroups_youth_emp_unemp_compatible.csv</code>, <code>ilostat_*.csv</code></li>
+          </ul>
+        </section>
+
+        <section class="ds-section">
+          <h3>4. 데이터 한계</h3>
+          <ul class="ds-list">
+            <li><strong>연령 기준 혼재</strong>: 만 15~29세(대부분 38개국), 만 16~29세(스페인·영국·미국·아이슬란드), 만 16~24세(중국), 만 15~24세(청년 월임금 및 대다수 직무군 청년 비중), 만 24세 미만(이스라엘 청년 임금), 만 30세 미만(유럽 Eurostat 직종 연봉), 전 연령(국가 평균 연봉·직무군 연봉·세부 직무 연봉).</li>
+            <li><strong>조사 연도 혼재</strong>: 2025년(OECD 38개국, UAE, 싱가포르), 2024년(중국, 인도네시아, 베트남 거시 지표), 2022~2025년 중 최신(청년 15~24세 임금), 2022년(유럽 30세 미만 직종 연봉), 2023년 5월(미국 BLS 세부 직무 중위 연봉), 2020년(일본 국세조사 직무 비중).</li>
+            <li><strong>청년 임금 출처·통계량 차이</strong>: ILOSTAT·한국·일본·뉴질랜드는 평균값이나 <strong>호주만 중위임금</strong>(ABS 주당 중위임금 월 환산)이며, <strong>이스라엘은 민간 설문조사(Paylab)</strong> 값임.</li>
+            <li><strong>점 그래프 교차 비교 주의</strong>: 하단 점 그래프는 세로축 <strong>청년 고용률</strong>과 가로축 <strong>전 연령 평균 연봉</strong>을 함께 비교함.</li>
+            <li>
+              <strong>추정·가공 값 안내</strong>:
+              <ul>
+                <li>43개국 전 연령 명목·PPP 평균 연봉 (<code>oecd_plus_macro.csv</code>의 <code>avg_wage_nominal_usd</code>, <code>avg_wage_ppp_usd</code> — 초기 입력 테이블 수록치이며 OECD Average annual wages와 기준이 다름, 예: 한국 앱 $49,900 vs OECD 2025년 $61,259)</li>
+                <li>43개국 × 10대 직무군 평균 연봉(<code>avg_wage_usd</code>, <code>avg_wage_ppp_usd</code> — 국가 전 연령 평균 연봉에 직종 배수를 곱한 추정치), 성장 전망(<code>growth_outlook</code> — 산업 프로필 기준), 한국·중국·뉴질랜드의 1자리 대분류→10대 직무군 배분 가중치</li>
+                <li>17개국 전체 세부 직무 신입 초봉(<code>entry_wage_usd</code>, 344개 전 행 추정치) 및 미국을 제외한 16개국의 세부 직무 달러 연봉(<code>avg_wage_usd</code> — 인도네시아도 <code>note</code>의 루피아 월급만 BPS 표 값이고 달러 연봉·초봉은 추정치)</li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
   <!-- 로컬 Apache ECharts 5 번들 및 전 세계 한글 지명 사전 우선 로드 -->
   <script src="{{ url_for('static', filename='js/echarts.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/world_ko_names.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=7"></script>
   <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
 </body>
 </html>

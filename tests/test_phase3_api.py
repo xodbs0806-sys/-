@@ -50,11 +50,49 @@ class TestPhase3APIAndDashboard(unittest.TestCase):
             "iso_code", "country_kr", "echarts_name", "value", "is_oecd",
             "youth_age_range", "youth_employment_rate", "youth_unemployment_rate",
             "avg_wage_nominal_usd", "avg_wage_ppp_usd", "lat", "lon", "is_small_marker",
+            "youth_wage_ppp_monthly", "youth_wage_year", "youth_wage_source", "youth_wage_note",
+            "wh_status", "wh_program", "wh_age_min", "wh_age_max", "wh_age_note",
+            "wh_quota_text", "wh_quota", "wh_apply_period", "wh_stay_text",
+            "wh_work_limit", "wh_study_limit", "wh_source", "wh_source_url",
+            "hrdk_is_top10", "hrdk_2025_count", "hrdk_2025_share_pct", "hrdk_cumulative_count",
+        }
+        active_wh_count = sum(1 for c in data["countries"] if c["wh_status"] == "시행")
+        pending_wh_isos = {c["iso_code"] for c in data["countries"] if c["wh_status"] == "발효 예정"}
+        self.assertEqual(active_wh_count, 23)
+        self.assertEqual(pending_wh_isos, {"FIN"})
+
+        hrdk = data.get("hrdk_overseas")
+        self.assertIsNotNone(hrdk)
+        self.assertTrue(hrdk["integrity_ok"])
+        self.assertEqual(len(hrdk["years"]), 13)
+        self.assertEqual(hrdk["cumulative_total"], 59658)
+        self.assertEqual(hrdk["cumulative_by_iso"]["JPN"], 16134)
+        self.assertEqual(hrdk["cumulative_by_iso"]["USA"], 13309)
+        self.assertEqual(hrdk["cumulative_by_iso"]["DEU"], 1326)
+        null_wage_isos = {"ISL", "ARE", "CHN", "SGP"}
+        expected_special_notes = {
+            "KOR": "상용근로자·5인 이상 사업체만 포함해 아르바이트·단시간 근로자와 소규모 사업체가 빠져요. 그래서 다른 나라보다 높게 나올 수 있어요.",
+            "JPN": "일반 근로자와 단시간 근로자를 합친 값이에요.",
+            "AUS": "평균이 아니라 중위임금이에요.",
+            "NZL": "뉴질랜드 통계청 가계노동력조사(임금·급여 소득)의 주당 평균을 월로 바꾼 값이에요.",
+            "ISR": "민간 설문(Paylab) 값이라 공식 통계와 기준이 달라요. 24세 미만, 상여금 포함이에요.",
         }
         for country in data["countries"]:
             self.assertTrue(required_fields.issubset(country.keys()))
             self.assertTrue(str(country["youth_age_range"]).strip() != "")
             self.assertEqual(country["value"], country["avg_wage_ppp_usd"])
+            iso = country["iso_code"]
+            if iso in null_wage_isos:
+                self.assertIsNone(country["youth_wage_ppp_monthly"])
+                self.assertIsNone(country["youth_wage_year"])
+                self.assertIsNone(country["youth_wage_source"])
+                self.assertEqual(country["youth_wage_note"], "")
+            else:
+                self.assertIsInstance(country["youth_wage_ppp_monthly"], int)
+                self.assertIsInstance(country["youth_wage_year"], int)
+                self.assertTrue(bool(country["youth_wage_source"]))
+                expected_note = expected_special_notes.get(iso, "ILOSTAT 연령별 월평균 임금이에요.")
+                self.assertEqual(country["youth_wage_note"], expected_note)
 
         # 기타 metric 및 잘못된 metric 방어 검증
         for valid_m in ("employment", "wage_nominal"):

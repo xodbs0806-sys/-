@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import pandas as pd
@@ -57,10 +58,13 @@ class StatsEngine:
         oecd_df = self.macro_df.loc[self.macro_df["is_oecd"] == True]  # noqa: E712
         self.oecd_average: dict[str, Any] = {
             "country_count": int(len(oecd_df)),
+            "label": "OECD 38개국 단순평균",
             "youth_employment_rate": round(float(oecd_df["youth_employment_rate"].mean()), 1),
             "youth_unemployment_rate": round(float(oecd_df["youth_unemployment_rate"].mean()), 1),
             "avg_wage_nominal_usd": int(round(float(oecd_df["avg_wage_nominal_usd"].mean()))),
             "avg_wage_ppp_usd": int(round(float(oecd_df["avg_wage_ppp_usd"].mean()))),
+            "employment_note": "OECD 공식 'OECD average country'(회원국 단순평균) 값. 인구로 가중한 OECD 전체 값은 2025년 고용률 54.8%, 실업률 9.1%.",
+            "wage_note": "앱에 들어간 38개국 값의 단순평균",
         }
 
         # 빠른 조회를 위한 국가별 세부 직무 인덱스 {(iso_code, job_group_id): [detail_dict, ...]}
@@ -71,18 +75,232 @@ class StatsEngine:
             jg_id = str(d_row["job_group_id"])
             self._detail_countries.add(iso)
             key = (iso, jg_id)
+            is_usa = iso == "USA"
             self._detail_by_country_group.setdefault(key, []).append({
                 "detail_code": str(d_row["detail_code"]),
                 "detail_job_kr": str(d_row["detail_job_kr"]),
                 "detail_job_en": str(d_row["detail_job_en"]),
                 "avg_wage_usd": int(d_row["avg_wage_usd"]),
                 "entry_wage_usd": int(d_row["entry_wage_usd"]),
+                "wage_type": "median_bls_2023_05" if is_usa else "estimated",
+                "wage_label": "중위 연봉(BLS, 2023년 5월)" if is_usa else "추정 평균 연봉",
+                "entry_wage_type": "estimated",
+                "entry_wage_label": "추정 신입 초봉",
                 "demand_level": str(d_row["demand_level"]),
                 "note": str(d_row["note"]),
             })
 
+        # 국가별 청년(15~24세, 이스라엘 24세 미만) 월평균 PPP 임금 메타데이터 로드 (정규식 파싱 금지 준수)
+        self._youth_monthly_wages: dict[str, dict[str, int | str | None]] = self._load_youth_monthly_wages()
+
+        # 국가별 워킹홀리데이·YMS 비자 메타데이터 단일 로드 (data/working_holiday.json)
+        self._working_holiday_by_iso: dict[str, dict[str, Any]] = self._load_working_holiday_data()
+
+        # 한국산업인력공단 해외취업 통계(2013~2025년) 단일 로드 및 '10개국 + 기타 = 계' 무결성 검증
+        self.hrdk_data, self._hrdk_by_iso = self._load_hrdk_overseas_data()
+
         # 세부 직무 미수록 26개국 포함 공식 청년·주니어(Eurostat 30세 미만 / OECD·ILO 15~24세) 직무군 연봉 기준선 캐시
         self._youth_benchmarks: dict[tuple[str, str], dict[str, Any]] = self._build_youth_benchmarks()
+
+    def _load_youth_monthly_wages(self) -> dict[str, dict[str, int | str | None]]:
+        """data/youth_wage_monthly_ppp.csv에서 43개국 청년 월평균 임금(2021 PPP 달러)·연도·출처를 로드한다."""
+        wages_by_iso: dict[str, dict[str, int | str | None]] = {}
+        csv_path = config.YOUTH_WAGE_MONTHLY_CSV
+        if csv_path.exists():
+            yw_df = pd.read_csv(csv_path, encoding="utf-8")
+            for _, r in yw_df.iterrows():
+                iso = str(r["iso_code"]).strip().upper()
+                raw_w = r.get("youth_wage_ppp_monthly")
+                raw_y = r.get("youth_wage_year")
+                raw_s = r.get("youth_wage_source")
+                raw_n = r.get("youth_wage_note")
+                has_val = pd.notna(raw_w) and str(raw_w).strip() != ""
+                wages_by_iso[iso] = {
+                    "youth_wage_ppp_monthly": int(round(float(raw_w))) if has_val else None,
+                    "youth_wage_year": int(round(float(raw_y))) if (has_val and pd.notna(raw_y)) else None,
+                    "youth_wage_source": str(raw_s).strip() if (has_val and pd.notna(raw_s) and str(raw_s).strip()) else None,
+                    "youth_wage_note": str(raw_n).strip() if (has_val and pd.notna(raw_n) and str(raw_n).strip()) else "",
+                }
+        for iso in config.ALL_43_ISO3:
+            wages_by_iso.setdefault(
+                iso,
+                {
+                    "youth_wage_ppp_monthly": None,
+                    "youth_wage_year": None,
+                    "youth_wage_source": None,
+                    "youth_wage_note": "",
+                },
+            )
+        return wages_by_iso
+
+    def _load_working_holiday_data(self) -> dict[str, dict[str, Any]]:
+        """data/working_holiday.json에서 43개국 워킹홀리데이·YMS 비자 정보를 로드한다."""
+        default_source = "재외동포청 워킹홀리데이 인포센터, 2026년 7월 기준"
+        default_url = "https://whic.mofa.go.kr/whic/notice/data_view.jsp?idx=16941"
+        raw_countries: dict[str, Any] = {}
+
+        json_path = config.WORKING_HOLIDAY_JSON
+        if json_path.exists():
+            payload = json.loads(json_path.read_text(encoding="utf-8"))
+            meta = payload.get("meta") or {}
+            default_source = str(meta.get("wh_source") or default_source)
+            default_url = str(meta.get("wh_source_url") or default_url)
+            raw_countries = payload.get("countries") or {}
+
+        wh_by_iso: dict[str, dict[str, Any]] = {}
+        for iso in config.ALL_43_ISO3:
+            item = raw_countries.get(iso)
+            if item and item.get("wh_status"):
+                quota_val = item.get("wh_quota")
+                wh_by_iso[iso] = {
+                    "wh_status": str(item["wh_status"]),
+                    "wh_program": str(item["wh_program"]) if item.get("wh_program") else None,
+                    "wh_age_min": int(item["wh_age_min"]) if item.get("wh_age_min") is not None else None,
+                    "wh_age_max": int(item["wh_age_max"]) if item.get("wh_age_max") is not None else None,
+                    "wh_age_note": str(item.get("wh_age_note") or ""),
+                    "wh_quota_text": str(item["wh_quota_text"]) if item.get("wh_quota_text") else None,
+                    "wh_quota": int(quota_val) if quota_val is not None else None,
+                    "wh_apply_period": str(item["wh_apply_period"]) if item.get("wh_apply_period") else None,
+                    "wh_stay_text": str(item["wh_stay_text"]) if item.get("wh_stay_text") else "최대 1년",
+                    "wh_work_limit": str(item["wh_work_limit"]) if item.get("wh_work_limit") else None,
+                    "wh_study_limit": str(item["wh_study_limit"]) if item.get("wh_study_limit") else None,
+                    "wh_source": default_source,
+                    "wh_source_url": default_url,
+                }
+            else:
+                wh_by_iso[iso] = {
+                    "wh_status": None,
+                    "wh_program": None,
+                    "wh_age_min": None,
+                    "wh_age_max": None,
+                    "wh_age_note": "",
+                    "wh_quota_text": None,
+                    "wh_quota": None,
+                    "wh_apply_period": None,
+                    "wh_stay_text": None,
+                    "wh_work_limit": None,
+                    "wh_study_limit": None,
+                    "wh_source": default_source,
+                    "wh_source_url": default_url,
+                }
+        return wh_by_iso
+
+    def _load_hrdk_overseas_data(self) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+        """data/hrdk_overseas_employment_2013_2025.csv를 로드하고 매년 '10개국 + 기타 = 계'를 검증한다."""
+        col_to_iso: list[tuple[str, str]] = [
+            ("일본", "JPN"),
+            ("미국", "USA"),
+            ("싱가포르", "SGP"),
+            ("호주", "AUS"),
+            ("아랍에미리트", "ARE"),
+            ("중국", "CHN"),
+            ("캐나다", "CAN"),
+            ("베트남", "VNM"),
+            ("인도네시아", "IDN"),
+            ("독일", "DEU"),
+        ]
+        source_title = "한국산업인력공단_해외취업 통계정보(공공데이터포털, 2013~2025년)"
+        source_url = "https://www.data.go.kr/data/15083272/fileData.do"
+
+        csv_path = config.HRDK_OVERSEAS_CSV
+        years_list: list[dict[str, Any]] = []
+        cumulative_by_iso: dict[str, int] = {iso: 0 for _, iso in col_to_iso}
+        cumulative_total = 0
+        cumulative_etc = 0
+        integrity_ok = True
+        integrity_errors: list[str] = []
+
+        if csv_path.exists():
+            hrdk_df = pd.read_csv(csv_path, encoding="utf-8")
+            hrdk_df.columns = [str(c).strip() for c in hrdk_df.columns]
+            hrdk_df = hrdk_df.sort_values("연도")
+
+            for _, r in hrdk_df.iterrows():
+                yr = int(r["연도"])
+                tot = int(r["계"])
+                etc = int(r["기타"])
+                c_counts: dict[str, int] = {}
+                sum_10 = 0
+                for col_kr, iso in col_to_iso:
+                    v = int(r[col_kr])
+                    c_counts[iso] = v
+                    sum_10 += v
+                    cumulative_by_iso[iso] += v
+
+                if sum_10 + etc != tot:
+                    integrity_ok = False
+                    warn_msg = f"{yr}년 합계 불일치: 10개국({sum_10}) + 기타({etc}) = {sum_10 + etc} != 계({tot})"
+                    integrity_errors.append(warn_msg)
+                    print(f"[HRDK WARNING] {warn_msg}", flush=True)
+
+                cumulative_total += tot
+                cumulative_etc += etc
+                years_list.append({
+                    "year": yr,
+                    "total": tot,
+                    "etc": etc,
+                    "countries": c_counts,
+                })
+
+        latest_entry = years_list[-1] if years_list else None
+        latest_year = int(latest_entry["year"]) if latest_entry else 2025
+        latest_total = int(latest_entry["total"]) if latest_entry else 0
+
+        hrdk_by_iso: dict[str, dict[str, Any]] = {}
+        top10_iso_set = {iso for _, iso in col_to_iso}
+        for iso in config.ALL_43_ISO3:
+            if iso in top10_iso_set and latest_entry:
+                cnt_2025 = int(latest_entry["countries"][iso])
+                share_2025 = round(cnt_2025 / latest_total * 100.0, 1) if latest_total > 0 else 0.0
+                hrdk_by_iso[iso] = {
+                    "hrdk_is_top10": True,
+                    "hrdk_latest_year": latest_year,
+                    "hrdk_2025_count": cnt_2025,
+                    "hrdk_2025_share_pct": share_2025,
+                    "hrdk_cumulative_count": int(cumulative_by_iso[iso]),
+                    "hrdk_yearly": [
+                        {"year": int(y_row["year"]), "count": int(y_row["countries"][iso])}
+                        for y_row in years_list
+                    ],
+                }
+            elif iso == "KOR" and years_list:
+                hrdk_by_iso[iso] = {
+                    "hrdk_is_top10": False,
+                    "hrdk_latest_year": latest_year,
+                    "hrdk_2025_count": None,
+                    "hrdk_2025_share_pct": None,
+                    "hrdk_cumulative_count": cumulative_total,
+                    "hrdk_yearly": [
+                        {"year": int(y_row["year"]), "count": int(y_row["total"])}
+                        for y_row in years_list
+                    ],
+                }
+            else:
+                hrdk_by_iso[iso] = {
+                    "hrdk_is_top10": False,
+                    "hrdk_latest_year": latest_year,
+                    "hrdk_2025_count": None,
+                    "hrdk_2025_share_pct": None,
+                    "hrdk_cumulative_count": None,
+                    "hrdk_yearly": None,
+                }
+
+        hrdk_summary: dict[str, Any] = {
+            "source_title": source_title,
+            "source_url": source_url,
+            "updated_date": "2026-09-07",
+            "integrity_ok": integrity_ok,
+            "integrity_errors": integrity_errors,
+            "countries_meta": [
+                {"iso_code": iso, "country_kr": col_kr}
+                for col_kr, iso in col_to_iso
+            ],
+            "years": years_list,
+            "cumulative_total": cumulative_total,
+            "cumulative_etc": cumulative_etc,
+            "cumulative_by_iso": cumulative_by_iso,
+        }
+        return hrdk_summary, hrdk_by_iso
 
     def _build_youth_benchmarks(self) -> dict[tuple[str, str], dict[str, Any]]:
         """data/raw/ 공식 청년 연령대 임금 원본(Eurostat 30세 미만 / OECD·ILO 15~24세)으로 직무군별 초년생 연봉 기준선을 구축한다."""
@@ -195,6 +413,8 @@ class StatsEngine:
                 benchmarks[(iso, jg_id)] = {
                     "age_band_label": "만 30세 미만 (주니어·초년생)",
                     "is_measured": True,
+                    "is_official_source": True,
+                    "measured_badge_label": "공식 실측치",
                     "measure_scope": scope_label,
                     "measured_wage_ppp_usd": meas_ppp,
                     "measured_wage_usd": meas_nom,
@@ -208,7 +428,7 @@ class StatsEngine:
                     "official_ref_text": ref_txt,
                     "source_org": "Eurostat 임금구조조사(SES 2022, 30세 미만 직종 대분류 실측)",
                 }
-            # 2순위: 비유럽 7개국 — 15~24세 전직종 평균 실측 + 직무군 청년 환산 추정치 병기
+            # 2순위: 비유럽 7개국 등 — 15~24세(이스라엘은 24세 미만 민간조사) 전직종 실측 + 직무군 청년 환산 추정치 병기
             elif iso in oecd_yw_by_iso:
                 yw_yr, mo_ppp, yw_src = oecd_yw_by_iso[iso]
                 ann_ppp = mo_ppp * 12.0
@@ -218,10 +438,68 @@ class StatsEngine:
                 meas_ppp = int(round(ann_ppp))
                 meas_nom = int(round(ann_ppp * nom_per_ppp))
 
+                if iso == "ISR":
+                    age_band_label = "만 24세 미만 (민간 조사·추정)"
+                    is_official_source = False
+                    measured_badge_label = "민간 조사(Paylab)"
+                    measure_scope = "24세 미만 전직종 평균 (Paylab 민간 조사, 직무군별 미제공)"
+                    ref_txt = (
+                        f"민간 조사(Paylab) 24세 미만 전직종 월평균 ${int(round(mo_ppp)):,} PPP × 12개월 = "
+                        f"연 ${meas_ppp:,} PPP (2026-12-01 조회, {yw_yr}년 세계은행 PPP 환산). "
+                        f"공식 통계에 연령별 청년 임금이 없어 민간 조사 결과와 직무군 환산 추정치를 함께 제공합니다"
+                    )
+                    source_org = "청년 임금: Paylab(민간), 2026-12-01 조회"
+                elif iso == "AUS":
+                    age_band_label = "만 15~24세 (청년 공식·추정)"
+                    is_official_source = True
+                    measured_badge_label = "공식 실측치"
+                    measure_scope = "15~24세 전직종 중위임금(월 환산) 실측 (직무군별 청년 임금 미공표)"
+                    ref_txt = (
+                        f"공식 청년(15~24세) 전직종 중위임금(월 환산, ABS 주당 중위임금 기반) ${int(round(mo_ppp)):,} PPP × 12개월 = "
+                        f"연 ${meas_ppp:,} PPP ({yw_yr}년). 직무군별 청년 임금은 미공표되어 전직종 중위임금(월 환산)과 "
+                        f"직무군 환산 추정치를 함께 제공합니다"
+                    )
+                    source_org = "호주 통계청 ABS Employee Earnings (주당 중위임금 월 환산)"
+                elif iso == "JPN":
+                    age_band_label = "만 15~24세 (청년 공식·추정)"
+                    is_official_source = True
+                    measured_badge_label = "공식 실측치"
+                    measure_scope = "15~24세 전직종 평균 실측 (일반+단시간 근로자 합산, 직무군별 미공표)"
+                    ref_txt = (
+                        f"공식 청년(15~24세) 전직종 월평균 ${int(round(mo_ppp)):,} PPP × 12개월 = "
+                        f"연 ${meas_ppp:,} PPP ({yw_yr}년, 후생노동성 임금구조기본통계조사 일반 근로자+단시간 근로자 합산 가중평균 ÷ 세계은행 PPP). "
+                        f"직무군별 청년 임금은 미공표되어 전직종 실측과 직무군 환산 추정치를 함께 제공합니다"
+                    )
+                    source_org = "후생노동성 임금구조기본통계조사 (일반 근로자+단시간 근로자 합산)"
+                elif iso == "KOR":
+                    age_band_label = "만 15~24세 (청년 공식·추정)"
+                    is_official_source = True
+                    measured_badge_label = "공식 실측치"
+                    measure_scope = "15~24세 전직종 평균 실측 (상용 5인 이상, 직무군별 청년 임금 미공표)"
+                    ref_txt = (
+                        f"공식 청년(15~24세) 전직종 월평균 ${int(round(mo_ppp)):,} PPP × 12개월 = "
+                        f"연 ${meas_ppp:,} PPP ({yw_yr}년, KOSIS 고용형태별노동실태조사, 19세 이하·20~24세 가중평균 ÷ 세계은행 PPP). "
+                        f"직무군별 청년 임금은 미공표되어 전직종 실측과 직무군 환산 추정치를 함께 제공합니다"
+                    )
+                    source_org = "KOSIS 고용형태별노동실태조사 (19세 이하·20~24세 가중평균 ÷ 세계은행 PPP)"
+                else:
+                    age_band_label = "만 15~24세 (청년 공식·추정)"
+                    is_official_source = True
+                    measured_badge_label = "공식 실측치"
+                    measure_scope = "15~24세 전직종 평균 실측 (직무군별 청년 임금 미공표)"
+                    ref_txt = (
+                        f"공식 청년(15~24세) 전직종 월평균 ${int(round(mo_ppp)):,} PPP × 12개월 = "
+                        f"연 ${meas_ppp:,} PPP ({yw_yr}년). 직무군별 청년 임금은 미공표되어 전직종 실측과 "
+                        f"직무군 환산 추정치를 함께 제공합니다"
+                    )
+                    source_org = yw_src.split("(")[0].strip() or "OECD · ILOSTAT 공식 청년임금"
+
                 benchmarks[(iso, jg_id)] = {
-                    "age_band_label": "만 15~24세 (청년 공식·추정)",
+                    "age_band_label": age_band_label,
                     "is_measured": True,
-                    "measure_scope": "15~24세 전직종 평균 실측 (직무군별 청년 임금 미공표)",
+                    "is_official_source": is_official_source,
+                    "measured_badge_label": measured_badge_label,
+                    "measure_scope": measure_scope,
                     "measured_wage_ppp_usd": meas_ppp,
                     "measured_wage_usd": meas_nom,
                     "estimated_wage_ppp_usd": est_ppp,
@@ -230,12 +508,8 @@ class StatsEngine:
                     "youth_wage_ppp_usd": meas_ppp,
                     "youth_wage_usd": meas_nom,
                     "ratio_vs_all_age_pct": int(round(meas_ppp / grp_ppp * 100)) if grp_ppp > 0 else 0,
-                    "official_ref_text": (
-                        f"공식 청년(15~24세) 전직종 월평균 ${int(round(mo_ppp)):,} PPP × 12개월 = "
-                        f"연 ${meas_ppp:,} PPP ({yw_yr}년). 직무군별 청년 임금은 미공표되어 전직종 실측과 "
-                        f"직무군 환산 추정치를 함께 제공합니다"
-                    ),
-                    "source_org": yw_src.split("(")[0].strip() or "OECD · ILOSTAT 공식 청년임금",
+                    "official_ref_text": ref_txt,
+                    "source_org": source_org,
                 }
 
         return benchmarks
@@ -265,10 +539,14 @@ class StatsEngine:
 
         records: list[dict[str, Any]] = []
         for _, row in self.macro_df.iterrows():
+            iso = str(row["iso_code"])
             raw_val = row[col]
             val: int | float = int(raw_val) if is_int_metric else round(float(raw_val), 1)
+            yw_meta = self._youth_monthly_wages.get(iso, {})
+            wh_meta = self._working_holiday_by_iso.get(iso, {})
+            hrdk_meta = self._hrdk_by_iso.get(iso, {})
             records.append({
-                "iso_code": str(row["iso_code"]),
+                "iso_code": iso,
                 "country_kr": str(row["country_kr"]),
                 "echarts_name": str(row["echarts_name"]),
                 "value": val,
@@ -279,6 +557,12 @@ class StatsEngine:
                 "youth_unemployment_rate": round(float(row["youth_unemployment_rate"]), 1),
                 "avg_wage_nominal_usd": int(row["avg_wage_nominal_usd"]),
                 "avg_wage_ppp_usd": int(row["avg_wage_ppp_usd"]),
+                "youth_wage_ppp_monthly": yw_meta.get("youth_wage_ppp_monthly"),
+                "youth_wage_year": yw_meta.get("youth_wage_year"),
+                "youth_wage_source": yw_meta.get("youth_wage_source"),
+                "youth_wage_note": yw_meta.get("youth_wage_note", ""),
+                **wh_meta,
+                **hrdk_meta,
                 "lat": round(float(row["lat"]), 4),
                 "lon": round(float(row["lon"]), 4),
                 "is_small_marker": bool(row["is_small_marker"]),
@@ -343,7 +627,17 @@ class StatsEngine:
         ppp_usd = int(row["avg_wage_ppp_usd"])
         is_oecd = bool(row["is_oecd"])
 
+        age_range = str(row["youth_age_range"])
+        data_year = int(row["data_year"])
+        kor_age_range = str(self.kor_baseline["youth_age_range"])
+
         vs_korea, vs_oecd = self._compute_comparisons(emp, unemp, nom_usd, ppp_usd)
+        vs_korea["age_warning"] = (
+            f"연령 기준이 달라 직접 비교에 주의 (이 나라: {age_range} / 한국: {kor_age_range})"
+            if target_iso != "KOR" and age_range != kor_age_range
+            else ""
+        )
+        vs_korea["year_notice"] = f"{data_year}년 자료" if data_year != 2025 else ""
 
         country_groups_df = self.jobs_macro_df.loc[self.jobs_macro_df["iso_code"] == target_iso]
         job_groups: list[dict[str, Any]] = []
@@ -364,6 +658,21 @@ class StatsEngine:
 
         has_details = target_iso in self._detail_countries
 
+        detail_fallback_notice = ""
+        if not has_details:
+            if target_iso == "ISR":
+                detail_fallback_notice = (
+                    "공식 세부 직무 통계 미제공 국가입니다. 민간 조사(Paylab) 24세 미만 기준선 및 직무군 추정치를 확인하거나 AI 챗봇에서 최신 채용 정보를 검색해 보세요."
+                )
+            else:
+                detail_fallback_notice = (
+                    "공식 세부 직무 통계 미제공 국가입니다. AI 챗봇에서 최신 현지 채용 정보를 검색해 보세요."
+                )
+
+        yw_meta = self._youth_monthly_wages.get(target_iso, {})
+        wh_meta = self._working_holiday_by_iso.get(target_iso, {})
+        hrdk_meta = self._hrdk_by_iso.get(target_iso, {})
+
         return {
             "iso_code": target_iso,
             "country_kr": str(row["country_kr"]),
@@ -371,22 +680,25 @@ class StatsEngine:
             "is_oecd": is_oecd,
             "oecd_label": "OECD 회원국" if is_oecd else "비OECD 주요 진출국",
             "region": str(row["region"]),
-            "youth_age_range": str(row["youth_age_range"]),
+            "youth_age_range": age_range,
             "youth_employment_rate": emp,
             "youth_unemployment_rate": unemp,
             "avg_wage_nominal_usd": nom_usd,
             "avg_wage_ppp_usd": ppp_usd,
+            "youth_wage_ppp_monthly": yw_meta.get("youth_wage_ppp_monthly"),
+            "youth_wage_year": yw_meta.get("youth_wage_year"),
+            "youth_wage_source": yw_meta.get("youth_wage_source"),
+            "youth_wage_note": yw_meta.get("youth_wage_note", ""),
+            **wh_meta,
+            **hrdk_meta,
             "lat": round(float(row["lat"]), 4),
             "lon": round(float(row["lon"]), 4),
             "is_small_marker": bool(row["is_small_marker"]),
-            "data_year": int(row["data_year"]),
+            "data_year": data_year,
+            "year_badge_label": f"{data_year}년 자료" if data_year != 2025 else "",
             "source": str(row["source"]),
             "has_detail_jobs": has_details,
-            "detail_fallback_notice": (
-                ""
-                if has_details
-                else "공식 세부 직무 통계 미제공 국가입니다. AI 챗봇에서 최신 현지 채용 정보를 검색해 보세요."
-            ),
+            "detail_fallback_notice": detail_fallback_notice,
             "vs_korea": vs_korea,
             "vs_oecd": vs_oecd,
             "kor_baseline": dict(self.kor_baseline),

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 from flask import Flask, Response, jsonify, render_template, request
 
 import config
@@ -44,8 +46,14 @@ def create_app() -> Flask:
             "count": len(countries),
             "kor_baseline": stats_engine.kor_baseline,
             "oecd_average": stats_engine.oecd_average,
+            "hrdk_overseas": stats_engine.hrdk_data,
             "countries": countries,
         })
+
+    @flask_app.route("/api/hrdk", methods=["GET"])
+    def api_hrdk_overseas() -> Response:
+        """한국산업인력공단 해외취업 통계(2013~2025년) 전체 시계열 및 누적 데이터 반환."""
+        return jsonify(stats_engine.hrdk_data)
 
     @flask_app.route("/api/country/<string:iso_code>", methods=["GET"])
     def api_country_detail(iso_code: str) -> tuple[Response, int] | Response:
@@ -117,5 +125,6 @@ print_startup_diagnostics()
 
 
 if __name__ == "__main__":
-    print("[SERVER] 대시보드 실행 주소: http://127.0.0.1:5000", flush=True)
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    port = int(os.getenv("PORT", "5001"))
+    print(f"[SERVER] 대시보드 실행 주소: http://127.0.0.1:{port}", flush=True)
+    app.run(host="127.0.0.1", port=port, debug=True)

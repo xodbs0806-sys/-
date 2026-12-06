@@ -316,8 +316,23 @@ def _extract_youth_wage_notes_and_15_29_macro() -> tuple[dict[str, str], dict[st
     valid_oecd = oecd_yw[oecd_yw["청년(15-24세)_월평균임금(2021 PPP 달러)"].notna()]
     for iso, grp in valid_oecd.sort_values("연도").groupby("국가코드"):
         r = grp.iloc[-1]
+        iso_k = str(iso)
         mo_ppp = float(r["청년(15-24세)_월평균임금(2021 PPP 달러)"])
-        youth_notes[str(iso)] = f"15~24세 월임금 ${mo_ppp:,.0f} PPP({int(r['연도'])})"
+        yr_k = int(r["연도"])
+        if iso_k == "KOR":
+            youth_notes[iso_k] = (
+                f"15~24세 월임금 ${mo_ppp:,.0f} PPP({yr_k}, KOSIS 고용형태별노동실태조사, 19세 이하·20~24세 가중평균 ÷ 세계은행 PPP)"
+            )
+        elif iso_k == "AUS":
+            youth_notes[iso_k] = f"15~24세 중위임금(월 환산) ${mo_ppp:,.0f} PPP({yr_k}, ABS Employee Earnings)"
+        elif iso_k == "ISR":
+            youth_notes[iso_k] = f"24세 미만 월임금 ${mo_ppp:,.0f} PPP · 청년 임금: Paylab(민간), 2026-12-01 조회"
+        elif iso_k == "JPN":
+            youth_notes[iso_k] = (
+                f"15~24세 월임금 ${mo_ppp:,.0f} PPP({yr_k}, 후생노동성 임금구조기본통계조사 일반+단시간 근로자 합산) · 직무 비중: 2020년 국세조사"
+            )
+        else:
+            youth_notes[iso_k] = f"15~24세 월임금 ${mo_ppp:,.0f} PPP({yr_k})"
 
     # 2) ILO 청년(15-24세) 연간·월평균임금 PPP (IDN, VNM 등 비OECD 포함 보완)
     col_ann = ilo_yw.columns[4]
@@ -682,12 +697,15 @@ def build_oecd_plus_macro(kor_2025_mean_mo_k: float) -> pd.DataFrame:
 
         inst = INSTITUTION_BY_ISO.get(iso, str(base["source"]))
         notes: list[str] = []
-        if iso != "CHN":
+        if iso == "KOR":
+            notes.append("15~24세 참고 고용률 25.3%·실업률 6.4%(OECD)")
+            notes.append(
+                f"15~29세 평균월급 {int(kor_2025_mean_mo_k):,}천원(2025, KOSIS 고용형태별노동실태조사 상용 5인 이상 19세 이하·20~24세·25~29세 근로자수 가중평균)"
+            )
+        elif iso != "CHN":
             ref_band = "16~24세" if iso in AGE_16_START_ISOS else "15~24세"
             notes.append(f"{ref_band} 참고 고용률 {ilo_emp_24}%·실업률 {ilo_unemp_24}%")
-        if iso == "KOR":
-            notes.append(f"15~29세 평균월급 {int(kor_2025_mean_mo_k):,}천원(2025)")
-        elif iso == "SGP":
+        if iso == "SGP":
             notes.append("거주자 15~29세 가중합산")
         elif iso == "CHN":
             notes.append("비재학생 도시조사 기준·15~29세 통합 미공표")

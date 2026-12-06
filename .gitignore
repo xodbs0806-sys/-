@@ -22,3 +22,6 @@ env/
 # OS 생성 파일
 .DS_Store
 Thumbs.db
+
+# 로컬 단계별 백업 스냅샷 (커밋 제외)
+backups/

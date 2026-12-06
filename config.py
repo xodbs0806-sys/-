@@ -32,10 +32,13 @@ GEO_DIR: Path = STATIC_DIR / "geo"
 TEMPLATES_DIR: Path = BASE_DIR / "templates"
 TESTS_DIR: Path = BASE_DIR / "tests"
 
-# 표준 CSV 3종
+# 표준 CSV 3종, 청년 월평균 임금(PPP), 워킹홀리데이 JSON 및 공단 해외취업 통계 CSV
 OECD_PLUS_MACRO_CSV: Path = DATA_DIR / "oecd_plus_macro.csv"
 COUNTRY_JOBS_MACRO_CSV: Path = DATA_DIR / "country_jobs_macro.csv"
 COUNTRY_JOBS_DETAIL_CSV: Path = DATA_DIR / "country_jobs_detail.csv"
+YOUTH_WAGE_MONTHLY_CSV: Path = DATA_DIR / "youth_wage_monthly_ppp.csv"
+WORKING_HOLIDAY_JSON: Path = DATA_DIR / "working_holiday.json"
+HRDK_OVERSEAS_CSV: Path = DATA_DIR / "hrdk_overseas_employment_2013_2025.csv"
 
 # Zero-Dependency 로컬 Vector DB 파일
 VECTOR_EMBEDDINGS_NPZ: Path = VECTOR_DB_DIR / "embeddings.npz"

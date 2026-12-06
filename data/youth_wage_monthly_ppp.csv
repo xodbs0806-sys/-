@@ -1,0 +1,44 @@
+iso_code,youth_wage_ppp_monthly,youth_wage_year,youth_wage_source,youth_wage_note
+KOR,2941,2025,KOSIS 고용형태별노동실태조사,상용근로자·5인 이상 사업체만 포함해 아르바이트·단시간 근로자와 소규모 사업체가 빠져요. 그래서 다른 나라보다 높게 나올 수 있어요.
+AUS,2080,2025,호주 통계청(ABS) 중위임금,평균이 아니라 중위임금이에요.
+AUT,4037,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+BEL,5106,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+CAN,2113,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+CHE,2496,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+CHL,1150,2024,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+COL,845,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+CRI,1318,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+CZE,3098,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+DEU,3411,2022,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+DNK,2978,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+ESP,2926,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+EST,2645,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+FIN,4341,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+FRA,1787,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+GBR,2377,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+GRC,2592,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+HUN,1980,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+IRL,2630,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+ISL,,,,
+ISR,2924,2025,Paylab(민간 조사),"민간 설문(Paylab) 값이라 공식 통계와 기준이 달라요. 24세 미만, 상여금 포함이에요."
+ITA,3186,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+JPN,1590,2025,후생노동성 임금구조기본통계조사,일반 근로자와 단시간 근로자를 합친 값이에요.
+LTU,2332,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+LUX,3512,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+LVA,2952,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+MEX,710,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+NLD,3796,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+NOR,3600,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+NZL,2423,2025,뉴질랜드 통계청,뉴질랜드 통계청 가계노동력조사(임금·급여 소득)의 주당 평균을 월로 바꾼 값이에요.
+POL,3111,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+PRT,1590,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+SVK,3110,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+SVN,4272,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+SWE,3442,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+TUR,1387,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+USA,2743,2025,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+ARE,,,,
+CHN,,,,
+IDN,425,2024,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
+SGP,,,,
+VNM,976,2024,ILOSTAT,ILOSTAT 연령별 월평균 임금이에요.
