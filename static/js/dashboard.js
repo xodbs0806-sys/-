@@ -437,17 +437,11 @@
     }
 
     const mapDefEl = document.getElementById("mapChartDefText");
-    const mapCautionEl = document.getElementById("mapChartCautionText");
     const mapSourceEl = document.getElementById("mapChartSourceText");
     if (state.currentMetric === "wage_nominal" || state.currentMetric === "wage_ppp") {
       if (mapDefEl) {
         mapDefEl.textContent =
           "전 연령 평균 연봉 (명목 = 시장 환율 달러, PPP = 나라별 물가 차이를 반영한 달러)";
-      }
-      if (mapCautionEl) {
-        mapCautionEl.textContent =
-          "주의: 앱 초기 입력값이라 OECD 공식 평균 연봉(Average annual wages)과 기준이 달라요";
-        mapCautionEl.hidden = false;
       }
       if (mapSourceEl) {
         mapSourceEl.textContent =
@@ -457,9 +451,6 @@
       if (mapDefEl) {
         mapDefEl.textContent =
           "청년 인구 중 일하는 사람의 비율(%) · 대부분 만 15~29세 (스페인·영국·미국·아이슬란드 16~29세, 중국 16~24세)";
-      }
-      if (mapCautionEl) {
-        mapCautionEl.hidden = true;
       }
       if (mapSourceEl) {
         mapSourceEl.textContent =

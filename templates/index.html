@@ -168,14 +168,11 @@
           </span>
         </div>
 
-        <!-- 차트 1(세계 지도): 정의·주의 문장 및 저장·공유·전체화면 아이콘 -->
+        <!-- 차트 1(세계 지도): 정의 문장 및 저장·공유·전체화면 아이콘 -->
         <div class="chart-def-toolbar map-chart-def-toolbar">
           <div class="chart-def-texts">
             <p id="mapChartDefText" class="chart-def-line">
               청년 인구 중 일하는 사람의 비율(%) · 대부분 만 15~29세 (스페인·영국·미국·아이슬란드 16~29세, 중국 16~24세)
-            </p>
-            <p id="mapChartCautionText" class="chart-caution-line" hidden>
-              주의: 앱 초기 입력값이라 OECD 공식 평균 연봉(Average annual wages)과 기준이 달라요
             </p>
           </div>
           <div class="chart-action-btns" role="group" aria-label="세계 지도 차트 도구">
@@ -1265,7 +1262,7 @@
   <!-- 로컬 Apache ECharts 5 번들 및 전 세계 한글 지명 사전 우선 로드 -->
   <script src="{{ url_for('static', filename='js/echarts.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/world_ko_names.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=15"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=16"></script>
   <script src="{{ url_for('static', filename='js/chat.js') }}?v=14"></script>
 </body>
 </html>
