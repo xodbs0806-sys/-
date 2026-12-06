@@ -340,3 +340,115 @@
 #jobGroupChartCard .basis-btn + .basis-btn {
   border-top: 1px solid var(--border-strong);
 }
+
+/* ---------------- 인라인 용어 설명 버튼 및 펼침 안내 상자 ('직종 배수 ⓘ') ---------------- */
+.inline-term-btn {
+  display: inline;
+  padding: 0 2px;
+  margin: 0 1px;
+  border: none;
+  border-bottom: 1px dashed var(--brand-primary);
+  background: transparent;
+  color: var(--brand-primary);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: inherit;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.inline-term-btn:hover,
+.inline-term-btn[aria-expanded="true"] {
+  background: var(--brand-primary-soft);
+  color: #1e40af;
+}
+
+.inline-term-btn:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.inline-term-help-box {
+  margin: 4px 0 6px;
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-left: 3px solid var(--brand-primary);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.inline-term-help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.inline-term-help-head strong {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.inline-term-close-btn {
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.inline-term-close-btn:hover {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.inline-term-help-lead {
+  margin: 0 0 6px;
+  word-break: keep-all;
+}
+
+.inline-term-example {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.inline-term-help-subhead {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 6px 0 3px;
+}
+
+.inline-term-help-list {
+  margin: 0 0 6px;
+  padding-left: 17px;
+}
+
+.inline-term-help-list li {
+  margin-bottom: 2px;
+  word-break: keep-all;
+}
+
+.inline-term-help-foot {
+  margin: 0;
+  padding-top: 5px;
+  border-top: 1px dashed var(--border-light);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  word-break: keep-all;
+}

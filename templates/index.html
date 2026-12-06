@@ -298,7 +298,7 @@
                 10대 공통 직무군 평균 임금 및 청년 비중
               </h3>
               <p id="jobGroupSectionCaption" class="chart-def-line">
-                직무군 평균 연봉(나라 전 연령 평균 연봉 × 직종 배수로 만든 추정치)과 청년(15~24세) 취업자 비중
+                직무군 평균 연봉(나라 전 연령 평균 연봉 × <button type="button" id="jobMultHelpBtn" class="inline-term-btn" aria-expanded="false" aria-controls="jobMultHelpBox">직종 배수 ⓘ</button>로 만든 추정치)과 청년(15~24세) 취업자 비중<span id="jobGroupJapanNote" hidden> · 일본 비중은 2020년 국세조사 기준</span>
               </p>
             </div>
             <div class="section-header-tools">
@@ -312,6 +312,25 @@
                 <button type="button" class="chart-tool-btn" data-chart-action="fullscreen" data-chart-key="job_groups" aria-label="10대 직무군 차트 전체화면" title="전체화면">⛶</button>
               </div>
             </div>
+          </div>
+          <div id="jobMultHelpBox" class="inline-term-help-box" role="region" aria-label="직종 배수 계산 안내" hidden>
+            <div class="inline-term-help-head">
+              <strong>직종 배수란?</strong>
+              <button type="button" id="closeJobMultHelpBtn" class="inline-term-close-btn" aria-label="직종 배수 설명 닫기">닫기 ✕</button>
+            </div>
+            <p class="inline-term-help-lead">
+              <strong>"그 나라 전체 평균 연봉을 1배로 볼 때, 이 직업이 평균보다 몇 배를 받는지"</strong> 나타내는 비율이에요.
+              <span class="inline-term-example">(예: 한국 전체 평균 $35,800일 때 IT·소프트웨어 약 1.28배 → $46,000, 관광·서비스 약 0.72배 → $25,700)</span>
+            </p>
+            <div class="inline-term-help-subhead">왜 이렇게 계산하나요?</div>
+            <ul class="inline-term-help-list">
+              <li><strong>임금 단위가 나라마다 달라요:</strong> 유럽은 30세 미만 연봉, 미국·호주는 시급, 한국은 월급 구간, 인도네시아는 루피아 월급이라 그대로 나란히 비교할 수 없어요.</li>
+              <li><strong>직업 묶음이 나라마다 달라요:</strong> 어떤 통계는 IT·의료·교육이 한 덩어리로 묶여 있어 10대 직무군 기준으로 나누어 맞춰야 해요.</li>
+              <li><strong>직종 임금이 빠진 나라도 있어요:</strong> 일본·싱가포르·중국 등 6개국은 직종별 임금 원자료가 없어, 43개국 모두 똑같은 달러 연봉 기준으로 그리려면 이 방식이 필요해요.</li>
+            </ul>
+            <p class="inline-term-help-foot">
+              임의 숫자가 아니라 한국·유럽(Eurostat)·미국 등 37개국 공식 통계의 실제 직종별 임금 격차 비율을 반영해 계산했습니다.
+            </p>
           </div>
           <div id="jobGroupChart" class="job-group-canvas"></div>
           <div class="chart-source-footer">
@@ -1261,7 +1280,7 @@
   <!-- 로컬 Apache ECharts 5 번들 및 전 세계 한글 지명 사전 우선 로드 -->
   <script src="{{ url_for('static', filename='js/echarts.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/world_ko_names.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=16"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=17"></script>
   <script src="{{ url_for('static', filename='js/chat.js') }}?v=14"></script>
 </body>
 </html>

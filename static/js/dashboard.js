@@ -4324,15 +4324,17 @@
       }
     }
 
-    // 직무군 차트 정의 한 줄 (일본 2020 국세조사 표기 병기)
-    const jgCaptionEl = document.getElementById("jobGroupSectionCaption");
-    if (jgCaptionEl) {
-      if (d.iso_code === "JPN") {
+    // 직무군 차트 정의 한 줄 (일본 2020 국세조사 표기만 토글해 '직종 배수 ⓘ' 버튼 유지)
+    const jgJapanNoteEl = document.getElementById("jobGroupJapanNote");
+    if (jgJapanNoteEl) {
+      jgJapanNoteEl.hidden = d.iso_code !== "JPN";
+    } else {
+      const jgCaptionEl = document.getElementById("jobGroupSectionCaption");
+      if (jgCaptionEl) {
         jgCaptionEl.textContent =
-          "직무군 평균 연봉(나라 전 연령 평균 연봉 × 직종 배수로 만든 추정치)과 청년(15~24세) 취업자 비중 · 일본 비중은 2020년 국세조사 기준";
-      } else {
-        jgCaptionEl.textContent =
-          "직무군 평균 연봉(나라 전 연령 평균 연봉 × 직종 배수로 만든 추정치)과 청년(15~24세) 취업자 비중";
+          d.iso_code === "JPN"
+            ? "직무군 평균 연봉(나라 전 연령 평균 연봉 × 직종 배수로 만든 추정치)과 청년(15~24세) 취업자 비중 · 일본 비중은 2020년 국세조사 기준"
+            : "직무군 평균 연봉(나라 전 연령 평균 연봉 × 직종 배수로 만든 추정치)과 청년(15~24세) 취업자 비중";
       }
     }
 
@@ -5756,6 +5758,40 @@
       });
     }
 
+    // 10대 직무군 차트 '직종 배수 ⓘ' 펼침 설명 상자 토글
+    const jobMultHelpBtn = document.getElementById("jobMultHelpBtn");
+    const jobMultHelpBox = document.getElementById("jobMultHelpBox");
+    const closeJobMultHelpBtn = document.getElementById("closeJobMultHelpBtn");
+    const setJobMultHelpOpen = (open, opts = {}) => {
+      if (!jobMultHelpBtn || !jobMultHelpBox) return;
+      const isOpen = Boolean(open);
+      jobMultHelpBox.hidden = !isOpen;
+      jobMultHelpBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      if (!isOpen && opts.returnFocus) {
+        jobMultHelpBtn.focus();
+      }
+    };
+    if (jobMultHelpBtn && jobMultHelpBox) {
+      jobMultHelpBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setJobMultHelpOpen(jobMultHelpBox.hidden);
+      });
+      if (closeJobMultHelpBtn) {
+        closeJobMultHelpBtn.addEventListener("click", () => {
+          setJobMultHelpOpen(false, { returnFocus: true });
+        });
+      }
+      document.addEventListener("click", (e) => {
+        if (
+          !jobMultHelpBox.hidden &&
+          !jobMultHelpBox.contains(e.target) &&
+          !jobMultHelpBtn.contains(e.target)
+        ) {
+          setJobMultHelpOpen(false);
+        }
+      });
+    }
+
     // 국가 상세 패널 '비교에 추가' 버튼 (탭 전환·스크롤 없이 알림 토스트 표시)
     const detailAddCompareBtn = document.getElementById("detailAddCompareBtn");
     if (detailAddCompareBtn) {
@@ -6374,6 +6410,11 @@
         if (isChatbotExpanded()) {
           e.preventDefault();
           setChatbotExpanded(false, { returnFocus: true });
+          return;
+        }
+        if (jobMultHelpBox && !jobMultHelpBox.hidden) {
+          e.preventDefault();
+          setJobMultHelpOpen(false, { returnFocus: true });
         }
         return;
       }
