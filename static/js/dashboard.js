@@ -4711,10 +4711,10 @@
             detail.iso_code === "JPN" ? "청년 취업 비중(2020년 국세조사)" : "청년 취업 비중";
           return `
             <div style="font-family:Pretendard,sans-serif;font-size:12.5px;color:#0f172a;">
-              <strong>${escapeHtml(item.job_group_kr)}</strong> <span style="color:#64748b;">(${escapeHtml(item.isco_code)})</span><br/>
+              <strong>${escapeHtml(item.job_group_kr)}</strong><br/>
               전 연령 추정 명목 연봉: <strong>$${Math.round(item.avg_wage_usd).toLocaleString()}</strong><br/>
               전 연령 추정 PPP 연봉: <strong>$${Math.round(item.avg_wage_ppp_usd).toLocaleString()}</strong><br/>
-              ${shareLabel}: <strong>${Number(item.youth_share_pct).toFixed(1)}%</strong> · 추정 전망: <strong>${escapeHtml(item.growth_outlook)}</strong><br/>
+              ${shareLabel}: <strong>${Number(item.youth_share_pct).toFixed(1)}%</strong><br/>
               <span style="font-size:11px;color:#1d4ed8;">${clickHint}</span>
             </div>
           `;
@@ -4811,7 +4811,7 @@
             <div class="detail-job-top">
               <div>
                 <h4 class="detail-job-kr">${escapeHtml(groupObj.job_group_kr)} 청년·주니어 연봉 ${cardHeadingSuffix}</h4>
-                <p class="detail-job-en">${escapeHtml(bm.source_org)} · ${escapeHtml(groupObj.isco_code)}</p>
+                <p class="detail-job-en">${escapeHtml(bm.source_org)}</p>
               </div>
               <span class="demand-pill high">${escapeHtml(bm.age_band_label)}</span>
             </div>
@@ -4893,7 +4893,6 @@
 
     const cardsHtml = groupObj.detail_jobs
       .map((dj) => {
-        const demandCls = dj.demand_level.includes("높음") ? "high" : "mid";
         const wageLabel =
           dj.wage_label ||
           (detail.iso_code === "USA" ? "중위 연봉(BLS, 2023년 5월)" : "추정 평균 연봉");
@@ -4905,12 +4904,10 @@
                 <h4 class="detail-job-kr">${escapeHtml(dj.detail_job_kr)}</h4>
                 <p class="detail-job-en">${escapeHtml(dj.detail_job_en)}</p>
               </div>
-              <span class="demand-pill ${demandCls}">수요: ${escapeHtml(dj.demand_level)}</span>
             </div>
             <div class="detail-wage-row">
               <span>${escapeHtml(wageLabel)} <strong>$${Math.round(dj.avg_wage_usd).toLocaleString()}</strong></span>
               <span>${escapeHtml(entryLabel)} <strong>$${Math.round(dj.entry_wage_usd).toLocaleString()}</strong></span>
-              <span class="detail-code-tag">${escapeHtml(dj.detail_code)}</span>
             </div>
             <p class="detail-job-note">${escapeHtml(dj.note)}</p>
           </article>
