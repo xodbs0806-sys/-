@@ -302,3 +302,27 @@
     opacity: 0.65;
   }
 }
+
+/* ---------------- 직무군 차트 임금 기준 스위치 (현재환율$ / 체감구매력$ 위아래 배치) ---------------- */
+#jobGroupChartCard .section-header-tools {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+#jobGroupChartCard .wage-basis-switch {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+#jobGroupChartCard .basis-btn {
+  padding: 3px 9px;
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-align: center;
+}
+
+#jobGroupChartCard .basis-btn + .basis-btn {
+  border-top: 1px solid var(--border-strong);
+}
