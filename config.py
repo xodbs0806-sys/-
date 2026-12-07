@@ -19,7 +19,7 @@ SERPER_API_KEY: str = (os.getenv("SERPER_API_KEY") or "").strip()
 GEMINI_CHAT_MODEL: str = (os.getenv("GEMINI_CHAT_MODEL") or "gemini-3.5-flash-lite").strip()
 GEMINI_FALLBACK_MODEL: str = (os.getenv("GEMINI_FALLBACK_MODEL") or "gemini-3.8-flash").strip()
 GEMINI_EMBED_MODEL: str = (os.getenv("GEMINI_EMBED_MODEL") or "gemini-embedding-001").strip()
-SITE_ACCESS_PASSWORD: str = (os.getenv("SITE_ACCESS_PASSWORD") or "10004").strip()
+SITE_ACCESS_PASSWORD: str = (os.getenv("SITE_ACCESS_PASSWORD") or "1004").strip()
 
 # ---------------------------------------------------------------------------
 # 표준 디렉터리 및 파일 경로 규격

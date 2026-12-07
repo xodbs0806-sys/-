@@ -1,4 +1,4 @@
-"""웹 접속 비밀번호(10004) 인증 게이트 자동 검증 테스트."""
+"""웹 접속 비밀번호(1004) 인증 게이트 자동 검증 테스트."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from app import create_app  # noqa: E402
 
 
 class TestSitePasswordGate(unittest.TestCase):
-    """미인증 차단, 오답 거부, 10004 인증 성공, API 보호 및 로그아웃 검증."""
+    """미인증 차단, 오답 거부, 1004 인증 성공, API 보호 및 로그아웃 검증."""
 
     def setUp(self) -> None:
         self.app = create_app()
@@ -51,9 +51,9 @@ class TestSitePasswordGate(unittest.TestCase):
         self.assertEqual(self.client.get("/").status_code, 302)
         self.assertEqual(self.client.get("/api/overview").status_code, 401)
 
-    def test_03_correct_password_10004_unlocks_and_logout_relocks(self) -> None:
-        """비밀번호 10004 입력 시 대시보드·API 접근 허용, /logout 시 재차단."""
-        resp_login = self.client.post("/login", data={"password": "10004"})
+    def test_03_correct_password_1004_unlocks_and_logout_relocks(self) -> None:
+        """비밀번호 1004 입력 시 대시보드·API 접근 허용, /logout 시 재차단."""
+        resp_login = self.client.post("/login", data={"password": "1004"})
         self.assertEqual(resp_login.status_code, 302)
         self.assertEqual(resp_login.headers["Location"], "/")
 
@@ -76,7 +76,7 @@ class TestSitePasswordGate(unittest.TestCase):
         """외부 도메인 next 파라미터가 주입되어도 /로 안전하게 리다이렉트."""
         resp = self.client.post(
             "/login",
-            data={"password": "10004", "next": "https://evil.example.com/phish"},
+            data={"password": "1004", "next": "https://evil.example.com/phish"},
         )
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(resp.headers["Location"], "/")
