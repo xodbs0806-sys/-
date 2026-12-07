@@ -19,6 +19,7 @@ SERPER_API_KEY: str = (os.getenv("SERPER_API_KEY") or "").strip()
 GEMINI_CHAT_MODEL: str = (os.getenv("GEMINI_CHAT_MODEL") or "gemini-3.5-flash-lite").strip()
 GEMINI_FALLBACK_MODEL: str = (os.getenv("GEMINI_FALLBACK_MODEL") or "gemini-3.8-flash").strip()
 GEMINI_EMBED_MODEL: str = (os.getenv("GEMINI_EMBED_MODEL") or "gemini-embedding-001").strip()
+SITE_ACCESS_PASSWORD: str = (os.getenv("SITE_ACCESS_PASSWORD") or "10004").strip()
 
 # ---------------------------------------------------------------------------
 # 표준 디렉터리 및 파일 경로 규격
@@ -66,6 +67,9 @@ class Config:
 
     SECRET_KEY: str = (os.getenv("FLASK_SECRET_KEY") or "youth-jobs-ai-dashboard-dev").strip()
     JSON_AS_ASCII: bool = False
+    SITE_ACCESS_PASSWORD: str = SITE_ACCESS_PASSWORD
+    SESSION_COOKIE_HTTPONLY: bool = True
+    SESSION_COOKIE_SAMESITE: str = "Lax"
 
     GEMINI_API_KEY: str = GEMINI_API_KEY
     SERPER_API_KEY: str = SERPER_API_KEY

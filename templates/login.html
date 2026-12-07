@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>접속 비밀번호 확인 · 통계로 보는 해외 일자리</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap"
+  />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(30, 58, 138, 0.35), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.16), transparent 45%),
+        #0f172a;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      padding: 36px 32px 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+    }
+
+    .gate-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .gate-logo-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .gate-title {
+      margin: 0;
+      font-family: "Noto Serif KR", serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+
+    .gate-desc {
+      margin: 0 0 22px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #475569;
+      word-break: keep-all;
+    }
+
+    .gate-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .gate-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .gate-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      font-size: 16px;
+      letter-spacing: 0.12em;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .gate-input:focus {
+      background: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    .gate-error {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .gate-submit {
+      height: 46px;
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .gate-submit:hover {
+      background: #1e3a8a;
+    }
+
+    .gate-submit:focus-visible {
+      outline: 2px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="gate-card" aria-labelledby="gateTitle">
+    <div class="gate-brand">
+      <span class="gate-logo-badge" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="13.5" stroke="#fff" stroke-width="1.8" />
+          <ellipse cx="16" cy="16" rx="5.6" ry="13.5" stroke="#fff" stroke-width="1.8" />
+          <path d="M2.5 16h27" stroke="#fff" stroke-width="1.6" />
+        </svg>
+      </span>
+      <h1 id="gateTitle" class="gate-title">통계로 보는 해외 일자리</h1>
+    </div>
+
+    <p class="gate-desc">허가된 사용자만 접속할 수 있습니다. 비밀번호를 입력해 주세요.</p>
+
+    <form class="gate-form" method="post" action="{{ url_for('login') }}" autocomplete="off">
+      {% if next_url %}
+      <input type="hidden" name="next" value="{{ next_url }}" />
+      {% endif %}
+      <div>
+        <label for="accessPasswordInput" class="gate-label">접속 비밀번호</label>
+        <input
+          id="accessPasswordInput"
+          name="password"
+          type="password"
+          class="gate-input"
+          placeholder="비밀번호 입력"
+          inputmode="numeric"
+          autocomplete="current-password"
+          required
+          autofocus
+        />
+      </div>
+
+      {% if error %}
+      <p id="loginErrorMsg" class="gate-error" role="alert">{{ error }}</p>
+      {% endif %}
+
+      <button type="submit" id="loginSubmitBtn" class="gate-submit">접속하기</button>
+    </form>
+  </main>
+</body>
+</html>

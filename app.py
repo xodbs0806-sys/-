@@ -2,13 +2,40 @@
 
 from __future__ import annotations
 
+import hmac
 import os
+from datetime import timedelta
+from urllib.parse import urlsplit
 
-from flask import Flask, Response, jsonify, render_template, request
+from flask import (
+    Flask,
+    Response,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 import config
 from services.chatbot_agent import generate_chat_reply
 from services.stats_engine import stats_engine
+
+
+def _sanitize_next_url(raw_next: str | None) -> str:
+    """외부 도메인 리다이렉트를 차단하고 안전한 내부 경로만 허용한다."""
+    candidate = (raw_next or "").strip()
+    if not candidate:
+        return "/"
+    parsed = urlsplit(candidate)
+    if parsed.scheme or parsed.netloc:
+        return "/"
+    if not parsed.path.startswith("/") or parsed.path.startswith("//"):
+        return "/"
+    if parsed.path in {"/login", "/logout"}:
+        return "/"
+    return f"{parsed.path}?{parsed.query}" if parsed.query else parsed.path
 
 
 def create_app() -> Flask:
@@ -19,8 +46,80 @@ def create_app() -> Flask:
         template_folder=str(config.TEMPLATES_DIR),
     )
     flask_app.config.from_object(config.Config)
+    flask_app.permanent_session_lifetime = timedelta(days=7)
     # Flask 3.x 한글 UTF-8 직렬화 보장
     flask_app.json.ensure_ascii = False
+
+    @flask_app.before_request
+    def require_site_password() -> Response | tuple[Response, int] | None:
+        """비밀번호 인증이 완료되지 않은 사용자의 페이지·API 접근을 차단한다."""
+        if flask_app.config.get("TESTING") and not flask_app.config.get("ENFORCE_AUTH_IN_TESTS"):
+            return None
+
+        if request.endpoint in {"login", "logout", "health"} or request.path == "/favicon.ico":
+            return None
+
+        if session.get("authenticated") is True:
+            return None
+
+        if request.path.startswith("/api/"):
+            return (
+                jsonify({"error": "접근 권한이 없습니다. 비밀번호를 입력해 주세요."}),
+                401,
+            )
+
+        next_target = request.full_path.rstrip("?")
+        if next_target and next_target != "/":
+            return redirect(url_for("login", next=_sanitize_next_url(next_target)))
+        return redirect(url_for("login"))
+
+    @flask_app.route("/health", methods=["GET"])
+    def health() -> Response:
+        """서버 헬스체크 엔드포인트."""
+        return jsonify({"status": "ok"})
+
+    @flask_app.route("/login", methods=["GET", "POST"])
+    def login() -> Response | tuple[str, int] | str:
+        """웹 접속 비밀번호 확인 페이지 및 인증 처리."""
+        next_url = _sanitize_next_url(
+            request.form.get("next") if request.method == "POST" else request.args.get("next")
+        )
+
+        if request.method == "GET" and session.get("authenticated") is True:
+            return redirect(next_url)
+
+        error_msg = ""
+        if request.method == "POST":
+            submitted = (request.form.get("password") or "").strip()
+            expected = str(
+                flask_app.config.get("SITE_ACCESS_PASSWORD", config.SITE_ACCESS_PASSWORD)
+            ).strip()
+            if expected and hmac.compare_digest(submitted, expected):
+                session.clear()
+                session["authenticated"] = True
+                session.permanent = True
+                return redirect(next_url)
+            error_msg = "비밀번호가 올바르지 않습니다. 다시 입력해 주세요."
+            return (
+                render_template(
+                    "login.html",
+                    error=error_msg,
+                    next_url="" if next_url == "/" else next_url,
+                ),
+                401,
+            )
+
+        return render_template(
+            "login.html",
+            error=error_msg,
+            next_url="" if next_url == "/" else next_url,
+        )
+
+    @flask_app.route("/logout", methods=["GET", "POST"])
+    def logout() -> Response:
+        """세션 로그아웃 후 비밀번호 입력 화면으로 이동."""
+        session.clear()
+        return redirect(url_for("login"))
 
     @flask_app.route("/", methods=["GET"])
     def index() -> str:
